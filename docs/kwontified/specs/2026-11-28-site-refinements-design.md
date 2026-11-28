@@ -21,8 +21,8 @@
     meta description), llms.txt and the four translations.
   - Education stays in the full bios on Leadership and the author pages; only the About summaries
     drop it.
-  - The "P&L across 150+ luxury brands" claim (About story, Why Kwontified, author page) reads as
-    ownership of the business. It's removed until Jordan confirms it in this form.
+  - The "150+ luxury brands" line stays (Jordan, 2026-11-28). It sits with team wording ("on the
+    Amazon Fashion team"), so it never reads as heading the business.
   - What stays: Vendor Manager in watches and jewelry, the Corporate Holiday Free-Shipping program,
     McMaster-Carr. None of these were disputed.
 
@@ -223,12 +223,10 @@ Facts in this section were checked against the code and rendered pages on 2026-1
    - Author name, photo and role move into the article header byline.
    - A full author card follows the article ("Written by…", "More from Elaine").
    - The body then uses the full width. See open question 1 for how wide the text column runs.
-6. **Author thumbnails:** the square crops (`leadership-*-square-*.webp`) are cut so tight that the
-   top of the head is lost.
-   - Re-cut them from the full 4:5 portraits as head-and-shoulders squares with headroom, at every
-     size (112, 168, 240, 480).
-   - Use them everywhere a thumbnail shows: the Perspectives byline, the new article byline and
-     author cards.
+6. **Author thumbnails:** the square crops (`leadership-*-square-*.webp`) zoom in to the face only.
+   The thumbnails switch to the whole 4:5 portrait (`leadership-*-400.webp`) in a 4:5 frame
+   (48 × 60 px in bylines, larger in author cards), so the full profile photo shows. Measured on
+   2026-11-28: the squares have 9 to 12% headroom; the problem is the zoom.
 
 ### Contact (`scripts/site-contact.mjs`)
 
@@ -309,5 +307,4 @@ Facts in this section were checked against the code and rendered pages on 2026-1
 
 ## Open questions for Jordan
 
-1. Can "managed the P&L across 150+ luxury brands" stay in any form (for example, "worked across
-   150+ luxury brands")? Until Jordan answers, it's removed.
+None. All answered on 2026-11-28.

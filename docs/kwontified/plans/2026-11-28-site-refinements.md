@@ -49,7 +49,8 @@ the verification.
   - Use "worked on the Amazon Fashion team" or "Vendor Manager in Amazon's watches and jewelry
     category".
   - Never "head", "headed" or "led" Amazon Fashion or its luxury business.
-  - No "P&L across 150+ luxury brands" until Jordan confirms.
+  - Keep the 150+ luxury brands line (Jordan, 2026-11-28), with team wording, for example "managed the
+    P&L across 150+ luxury brands on the Amazon Fashion team".
 - About leadership summaries name no school or degree. The full bios keep education.
 - Office images:
   - GPT Image 2.6 on the Kwontified Team workspace, 4:3. Cap 30 credits.
@@ -96,7 +97,7 @@ the verification.
 | `site-src/pages/Careers.html`, `scripts/site-about.mjs` (values) | Who we hire 2 × 2; values 4 × 2 with meanings | 5 |
 | `scripts/site-capchan.mjs`, `site-src/pages/Capabilities.html` | Matrix redesign, Where we run it, What we do cards, no LOGOS on capability or channel pages | 6 |
 | `scripts/site-channel-content.mjs`, `scripts/site-content.mjs` | Choosing between channels cards, One strategy SVG | 7 |
-| `site-src/pages/Post.html`, `scripts/site-archive.mjs`, `site-src/pages/Author.html`, `site-src/pages/Leadership.html`, `scripts/site-llms.mjs`, `scripts/make-portrait-squares.mjs` (new), `public/assets/leadership-*-square-*` | Article width and byline, author card, re-cut squares, Elaine claims | 8 |
+| `site-src/pages/Post.html`, `scripts/site-archive.mjs`, `site-src/pages/Author.html`, `site-src/pages/Leadership.html`, `scripts/site-llms.mjs` | Article width and byline, author card, re-cut squares, Elaine claims | 8 |
 | `scripts/site-contact.mjs` | Remove Recent results, align the form | 8 |
 | `public/assets/office-{atlanta,new-york,seattle}-{800,1440}.webp` (new), `HANDOVER.md` | Office images and provenance | 9 |
 | `scripts/site-rhythm.mjs` (new), `scripts/build-all.mjs` | Background assignment and gate, placed before `site-i18n` | 10 |
@@ -128,8 +129,9 @@ the verification.
   - R10: no `kq-cc-where` on any route. Each of the six capability pages has `#where-we-run-it` with
     channel links matching the matrix row.
   - R11: on `/channels`, `#choosing` has 5 cards, each with an `<img>` and a date.
-  - R18: in the One strategy SVG on `/channels`, the centre circle `r ≥ 64` and the label's text box
-    fits inside it (checked in Task 12's render).
+  - R18 (rendered from `BASE_URL`, default `localhost:3100`): at 1440 and 390 px, the visible "One
+    strategy" label has ≥ 12px spare inside its filled circle. This covers the SVG version and the HTML
+    `.kq-hubn-c` version. Baseline: 0.5px spare at 1440.
   - R12: `/why-kwontified` has `#compare` as its own section with an H2, a `.kq-steps` list of 3 in
     `#how`, a two-column contrast in `#omni-channel`, and 3 columns in `#your-data`.
   - R13: "Founded in Atlanta" or "Founded, in Atlanta" appears on no route. `/about` contains
@@ -145,9 +147,9 @@ the verification.
   - R9: the Careers "Who we hire" grid has 4 items. `#values` has 8 cards, each with a `<p>`.
   - R7: no `<aside>` inside article pages. The article body `max-width` is 880px. The header byline has
     the author `<img>`.
-  - R6: the square portraits, sampled with sharp, have their top 6% rows mostly background. The
-    luminance of the head's top edge row is ≥ 6% below the top. The test compares the row where skin
-    or hair starts with the image height.
+  - R6: author thumbnails on `/perspectives` and the holiday article use the full 4:5 portrait
+    (`leadership-<name>-400.webp` or larger), not a `-square` file. Their width and height attributes
+    are 4:5.
   - R8: `/contact` has no "Recent results" and no `.kq-ct-res`.
   - R14/R19: imported from Task 10's gate.
   - R17: `/about#who`, `/about#story` and `/capabilities` "What we do" text differs from the
@@ -314,24 +316,21 @@ the verification.
 - Modify `site-src/pages/Post.html:443`, `scripts/site-archive.mjs`,
   `site-src/pages/Author.html:7,11,24,434`, `site-src/pages/Leadership.html:451`,
   `scripts/site-llms.mjs`, `scripts/site-contact.mjs:127`
-- Create `scripts/make-portrait-squares.mjs`
-- Replace `public/assets/leadership-{elaine-kwon,jordan-taylor}-square-{112,168,240,480}.webp` and
-  `-square.jpg`
 
 **Interfaces:**
 - Consumes: R6, R7, R8, R23 (Leadership, Author, llms).
 - Produces:
   - Article header byline `[data-art="byline"]` holding the author image (square 112), name and role.
   - An end-of-article author card.
-  - `make-portrait-squares.mjs <name>`, which writes the 5 square files from
-    `leadership-<name>-1440.webp`.
+  - Thumbnail markup `<img src="/assets/leadership-<name>-400.webp" width="48" height="60">`.
 
 - [ ] **Step 1: Run the failing checks** — `--only R6,R7,R8,R23` → expected: FAIL.
-- [ ] **Step 2: Portrait squares.**
-  - Crop a square from the 4:5 portrait: width = full width, top = 4% of height, so the hair has
-    headroom and the shoulders show.
-  - Resize to 112, 168, 240 and 480, webp q82, plus jpg.
-  - Check visually at 56px.
+- [ ] **Step 2: Thumbnails show the full portrait.**
+  - Every author thumbnail (Perspectives byline and featured card, article header byline, author
+    card) uses `leadership-<name>-400.webp`, with `srcset` 400/600, at 4:5. Bylines are 48 × 60.
+    Author cards are 96 × 120.
+  - `object-fit: cover` stays, but the frame is now 4:5, so nothing is cropped.
+  - No new image files are needed; `make-portrait-squares.mjs` is dropped.
 - [ ] **Step 3: Article layout.**
   - Remove the `<aside>`.
   - The article becomes `max-width:880px`, centred, with `figure, table, .kq-chart` up to `1312px`.
@@ -343,13 +342,14 @@ the verification.
     "Amazon — Vendor Manager, watches and jewelry, Amazon Fashion"; meta description.
   - Leadership bio.
   - `site-llms.mjs` source text.
-  - Remove "managed the P&L across 150+ luxury brands".
+  - Keep the 150+ luxury brands line, reworded to "managed the P&L across 150+ luxury brands on the
+    Amazon Fashion team".
 - [ ] **Step 5: Contact.** Delete `.kq-ct-res`. At ≥ 1024px, set the form card's `margin-top` so its
   top equals the H1 cap top. Compute it from the crumb, rule and H1 offsets in CSS; no script.
 - [ ] **Step 6: Build and run the checks** → expected: R6, R7, R8 and R23 (non-About/Why) PASS. The
   contact form submits to the mock email server (`node scratchpad/contact/c1.js`-style Playwright
   submit → thank-you page).
-- [ ] **Step 7: Commit** — `git commit -m "feat(articles,authors,contact): full-width articles, head-and-shoulders squares, Amazon Fashion wording, contact alignment"`
+- [ ] **Step 7: Commit** — `git commit -m "feat(articles,authors,contact): wider articles, full-portrait author thumbnails, Amazon Fashion wording, contact alignment"`
 
 ### Task 9: Office images (Claude)
 

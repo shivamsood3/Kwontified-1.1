@@ -1,0 +1,328 @@
+#!/usr/bin/env node
+// Proves the 2026-11-28 refinements on the built pages (public/_kq). One assertion per item (R1-R23).
+// Design: docs/kwontified/specs/2026-11-28-site-refinements-design.md
+// Plan:   docs/kwontified/plans/2026-11-28-site-refinements.md (Task 1)
+// Usage: node scripts/check-refine.mjs [--only R1,R5]   Exit 1 on any failure.
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "site-routes.json"), "utf8"));
+const only = (process.argv.find((a) => a.startsWith("--only=")) || "").slice(7) ||
+  (process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : "");
+const want = only ? new Set(only.split(",").map((s) => s.trim())) : null;
+
+const LANGS = ["", "/es", "/fr", "/ko", "/zh"];
+const fileOf = new Map(routes.map((r) => [r.route, path.join(ROOT, "public", r.file)]));
+const cache = new Map();
+const page = (route) => {
+  if (!cache.has(route)) {
+    const f = fileOf.get(route);
+    cache.set(route, f && fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null);
+  }
+  return cache.get(route);
+};
+const allRoutes = routes.map((r) => r.route);
+const text = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ")
+  .replace(/&nbsp;|\u00a0/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;|’/g, "'").replace(/&ldquo;|&rdquo;|“|”/g, '"')
+  .replace(/&hellip;|…/g, "...").replace(/\s+/g, " ");
+const norm = (s) => text(s).toLowerCase();
+// the <section> (or element) whose id is `id`, with nested sections balanced
+function section(html, id, tag = "section") {
+  if (!html) return null;
+  const m = new RegExp(`<${tag}\\b[^>]*\\bid="${id}"`).exec(html);
+  if (!m) return null;
+  const re = new RegExp(`<${tag}\\b|</${tag}>`, "g");
+  re.lastIndex = m.index + 1;
+  let depth = 1, x;
+  while ((x = re.exec(html))) { depth += x[0].startsWith("</") ? -1 : 1; if (!depth) return html.slice(m.index, x.index + x[0].length); }
+  return html.slice(m.index);
+}
+const count = (s, re) => (s ? (s.match(re) || []).length : 0);
+const topSections = (html) => {
+  const body = html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
+  const out = []; const re = /<section\b[^>]*>|<\/section>/g; let depth = 0, x, start = 0;
+  while ((x = re.exec(body))) {
+    if (!x[0].startsWith("</")) { if (depth === 0) start = x.index; depth++; }
+    else { depth--; if (depth === 0) out.push(body.slice(start, x.index + x[0].length)); }
+  }
+  return out;
+};
+
+const results = [];
+let rhythmMemo;
+function check(id, fn) {
+  if (want && !want.has(id)) return;
+  let fails = [];
+  try { fails = fn() || []; } catch (e) { fails = [`threw: ${e.message}`]; }
+  results.push([id, fails]);
+}
+
+const WILLIS = "thanks so much for the great work and for pushing our thinking on amz and in sun care overall. i definitely see opportunity.";
+const KANG = "i have not met people like elaine and jordan or kwontified... they were the very rare people who when i met them felt like a peer, felt like a colleague, felt like my business was their business.";
+const QUOTE_ORDER = ["David Kang", "Fritz Willis", "Emmanuele Vinciguerra", "Lisa Raggiri"];
+const CAP_PAGES = ["retail-media", "creative-studio", "marketplace-operations", "analytics-forecasting", "agentic-commerce", "revenue-recovery"].map((s) => `/capabilities/${s}`);
+
+check("R1", () => {
+  const s = section(page("/"), "results");
+  if (!s) return ["/: no #results section"];
+  const f = [];
+  if (/<blockquote/i.test(s)) f.push("/#results still holds a <blockquote>");
+  if (/What clients say/i.test(text(s))) f.push('/#results still says "What clients say"');
+  return f;
+});
+check("R2", () => {
+  const s = section(page("/"), "press");
+  if (!s) return ["/: no #press section"];
+  const f = [];
+  if (!/Featured in/i.test(text(s))) f.push('/#press has no "Featured in" heading');
+  if (/<blockquote|What clients say/i.test(s)) f.push("/#press still holds a quote");
+  const logos = count(s, /<(img|svg)\b/g);
+  if (logos < 15) f.push(`/#press has ${logos} logos, expected 15`);
+  return f;
+});
+check("R3", () => {
+  const h = page("/"), s = section(h, "clients-say");
+  if (!s) return ["/: no #clients-say section"];
+  const f = [];
+  if (h.indexOf('id="clients-say"') < h.indexOf('id="press"')) f.push("/#clients-say comes before #press");
+  const n = count(s, /<blockquote/g);
+  if (n !== 4) f.push(`/#clients-say has ${n} quotes, expected 4`);
+  const t = text(s), pos = QUOTE_ORDER.map((q) => t.indexOf(q));
+  if (pos.some((p) => p < 0) || pos.some((p, i) => i && p < pos[i - 1])) f.push(`/#clients-say order is not ${QUOTE_ORDER.join(", ")}`);
+  return f;
+});
+check("R21", () => {
+  const f = [];
+  for (const r of ["/", "/why-kwontified"]) {
+    const t = norm(page(r) || "");
+    if (!t.includes(WILLIS)) f.push(`${r}: Willis quote missing or altered`);
+    if (!t.includes(KANG)) f.push(`${r}: Kang quote missing or altered`);
+    if (!t.includes("fritz willis")) f.push(`${r}: "Fritz Willis" missing`);
+    if (!t.includes("david kang")) f.push(`${r}: "David Kang" missing`);
+  }
+  return f;
+});
+check("R22", () => {
+  const allowed = new Set(LANGS.flatMap((l) => [l || "/", `${l}/why-kwontified`]));
+  return allRoutes.filter((r) => !allowed.has(r) && page(r) && /id="clients-say"|>What clients say</.test(page(r))).map((r) => `${r}: has What clients say`);
+});
+check("R5", () => {
+  const allowed = new Set(LANGS.map((l) => l || "/"));
+  return allRoutes.filter((r) => !allowed.has(r) && page(r) && (/>Selected clients</.test(page(r)) || /\bid="clients"/.test(page(r)))).map((r) => `${r}: has Selected clients`);
+});
+check("R4", () => {
+  const s = section(page("/capabilities"), "by-channel");
+  if (!s) return ["/capabilities: no #by-channel"];
+  const f = [];
+  if (!/class="[^"]*\bkq-mx\b/.test(s)) f.push("matrix is not table.kq-mx");
+  for (const g of ["Amazon", "Marketplaces", "International", "Social commerce"]) if (!new RegExp(`kq-mx-g[^>]*>[^<]*${g}`).test(s)) f.push(`no group header "${g}"`);
+  const rows = count(s, /<th[^>]*scope="row"/g);
+  if (rows !== 6) f.push(`${rows} capability rows, expected 6`);
+  if (!/kq-mx-y/.test(s) || !/kq-mx-n/.test(s)) f.push("marks are not kq-mx-y checks and kq-mx-n dashes");
+  if (count(s, /kq-mx-y|kq-mx-n/g) < 60) f.push("fewer than 60 marked cells (6 x 10)");
+  return f;
+});
+check("R10", () => {
+  const f = allRoutes.filter((r) => page(r) && /kq-cc-where/.test(page(r))).map((r) => `${r}: still has the kq-cc-where strip`);
+  for (const r of CAP_PAGES) {
+    const s = section(page(r), "where-we-run-it");
+    if (!s) { f.push(`${r}: no #where-we-run-it`); continue; }
+    if (count(s, /href="\/channels\//g) < 1) f.push(`${r}: #where-we-run-it links no channel`);
+  }
+  return f;
+});
+check("R11", () => {
+  const s = section(page("/channels"), "choosing");
+  if (!s) return ["/channels: no #choosing section"];
+  const f = [], cards = s.split(/<(?:a|li|article)\b[^>]*class="[^"]*kq-ch-card/).slice(1);
+  if (cards.length !== 5) f.push(`#choosing has ${cards.length} .kq-ch-card cards, expected 5`);
+  for (const [i, c] of cards.entries()) { if (!/<img\b/.test(c)) f.push(`card ${i + 1} has no image`); if (!/<time\b/.test(c)) f.push(`card ${i + 1} has no <time>`); }
+  return f;
+});
+check("R18", () => {
+  // the One strategy label fits inside its circle with >= 12px to spare, at 1440 and 390 wide (rendered)
+  // needs the site served (next start -p 3100, or BASE_URL)
+  const file = (process.env.BASE_URL || "http://localhost:3100") + "/channels";
+  const out = execFileSync(process.execPath, ["-e", `
+    const { chromium } = require('playwright');
+    (async () => { const b = await chromium.launch(); const res = [];
+      for (const width of [1440, 390]) {
+        const p = await b.newPage({ viewport: { width, height: 900 } });
+        await p.goto(process.argv[1], { waitUntil: 'load' });
+        res.push(...await p.evaluate((width) => {
+          const out = []; let seen = 0;
+          for (const t of document.querySelectorAll('svg text')) if (/^One strategy$/.test(t.textContent.trim())) {
+            const svg = t.ownerSVGElement; if (!svg.getBoundingClientRect().width) continue; seen++;
+            const tb = t.getBBox(), tx = tb.x + tb.width / 2, ty = tb.y + tb.height / 2;
+            const c = [...svg.querySelectorAll('circle')]
+              .filter((c) => (c.getAttribute('fill') || 'none') !== 'none' && Math.abs(c.cx.baseVal.value - tx) < 4 && Math.abs(c.cy.baseVal.value - ty) < c.r.baseVal.value)
+              .sort((a, b) => a.r.baseVal.value - b.r.baseVal.value)[0];
+            const bb = t.getBoundingClientRect(), cb = c && c.getBoundingClientRect();
+            if (!cb) { out.push(width + ': SVG label has no circle'); continue; }
+            const spare = (cb.width - bb.width) / 2; if (spare < 12) out.push(width + ': SVG label has ' + spare.toFixed(1) + 'px spare');
+          }
+          for (const el of document.querySelectorAll('.kq-hubn-c')) {
+            const r = el.getBoundingClientRect(); if (!r.width) continue; seen++;
+            const range = document.createRange(); range.selectNodeContents(el.firstChild);
+            const tw = range.getBoundingClientRect().width, spare = (r.width - tw) / 2;
+            if (spare < 12) out.push(width + ': hub label has ' + spare.toFixed(1) + 'px spare');
+          }
+          if (!seen) out.push(width + ': no visible One strategy label found');
+          return out;
+        }, width));
+        await p.close();
+      }
+      console.log(JSON.stringify(res)); await b.close(); })();`, file], { cwd: ROOT }).toString().trim();
+  return JSON.parse(out.split("\n").pop());
+});
+check("R12", () => {
+  const h = page("/why-kwontified"), f = [];
+  const cmp = section(h, "compare");
+  if (!cmp) f.push("no #compare section"); else if (!/<h2\b/.test(cmp)) f.push("#compare has no H2");
+  if (section(h, "fit") && /Compared with the alternatives/.test(section(h, "fit"))) f.push("the comparison still sits inside #fit");
+  const how = section(h, "how");
+  if (!how || count(how, /<li\b/g) < 3 || !/kq-steps/.test(how)) f.push("#how has no .kq-steps list of 3");
+  const omni = section(h, "omni-channel");
+  if (!omni || !/kq-contrast/.test(omni)) f.push("#omni-channel has no .kq-contrast two-column block");
+  const data = section(h, "your-data");
+  if (!data || !/kq-cols3/.test(data)) f.push("#your-data has no .kq-cols3 three-column block");
+  return f;
+});
+check("R13", () => {
+  const f = allRoutes.filter((r) => page(r) && /Founded,? in Atlanta/i.test(text(page(r)))).map((r) => `${r}: says founded in Atlanta`);
+  const who = section(page("/about"), "who");
+  if (!who || !/2016[\s\S]{0,400}Seattle/.test(text(who))) f.push("/about: the 2016 tile does not name Seattle");
+  const ld = [...(page("/about") || "").matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(" ");
+  if (!/"foundingLocation"[\s\S]{0,120}Seattle/.test(ld)) f.push("/about: Organization JSON-LD has no foundingLocation Seattle");
+  return f;
+});
+check("R23", () => {
+  const bad = /head of luxury|headed the luxury|head of the luxury|luxury division|head of amazon fashion/i;
+  const f = allRoutes.filter((r) => page(r) && bad.test(text(page(r)))).map((r) => `${r}: describes Elaine as a head at Amazon Fashion`);
+  const llms = path.join(ROOT, "public/llms.txt");
+  if (fs.existsSync(llms) && bad.test(fs.readFileSync(llms, "utf8"))) f.push("public/llms.txt: head claim");
+  const lead = section(page("/about"), "leadership");
+  if (!lead) f.push("/about: no #leadership");
+  else if (/Cornell|Notre Dame|Pennsylvania|\bBA\b|\bJD\b|\bMIT\b/.test(text(lead))) f.push("/about#leadership summaries mention education");
+  return f;
+});
+check("R15", () => {
+  const s = section(page("/about"), "press");
+  if (!s) return ["/about: no #press"];
+  const f = [], cards = s.split(/class="[^"]*kq-press-card/).slice(1);
+  if (cards.length !== 6) f.push(`/about#press has ${cards.length} .kq-press-card cards, expected 6`);
+  for (const [i, c] of cards.entries()) if (!/<(img|svg)\b/.test(c.slice(0, 2500))) f.push(`press card ${i + 1} has no outlet logo`);
+  if (!/kq-logo-band/.test(s)) f.push("/about#press has no .kq-logo-band");
+  return f;
+});
+check("R16", () => {
+  const s = section(page("/about"), "offices");
+  if (!s) return ["/about: no #offices"];
+  const imgs = [...s.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((t) => /office-/.test(t));
+  const f = [];
+  if (imgs.length !== 3) f.push(`/about#offices has ${imgs.length} office- images, expected 3`);
+  for (const t of imgs) {
+    if (/alt="[^"]*\bAI\b/i.test(t)) f.push("office image alt text mentions AI");
+    const src = (t.match(/src="\/?([^"]+)"/) || [])[1];
+    if (src && !fs.existsSync(path.join(ROOT, "public", src.replace(/^\//, "")))) f.push(`missing file ${src}`);
+  }
+  return f;
+});
+check("R9", () => {
+  const h = page("/about/careers"), f = [];
+  if (count(h, /class="[^"]*\bkq-hire-card\b/g) !== 4) f.push("Careers: expected 4 .kq-hire-card");
+  const v = section(h, "values");
+  if (!v || count(v, /class="[^"]*\bkq-vcard\b/g) !== 8) f.push("Careers #values: expected 8 .kq-vcard");
+  else if (v.split(/kq-vcard\b/).slice(1).some((c) => !/<p\b/.test(c.slice(0, 1200)))) f.push("a value card has no meaning line");
+  return f;
+});
+check("R7", () => {
+  const arts = routes.filter((r) => /^(Post|PostNews|PostPressRelease)\.html/.test(r.source) && !/^\/(es|fr|ko|zh)\//.test(r.route)).map((r) => r.route);
+  const f = [];
+  for (const r of arts) {
+    const h = page(r); if (!h) continue;
+    const main = h.slice(h.indexOf("<main"), h.lastIndexOf("</main>"));
+    if (/<aside\b/.test(main)) { f.push(`${r}: article still has an <aside>`); if (f.length > 5) break; }
+  }
+  const h = page("/perspectives/holiday-season-starts-october") || "";
+  if (!/data-art="body"[^>]*max-width:\s*880px|max-width:\s*880px[^>]*data-art="body"|\[data-art="?body"?\][^{]*\{[^}]*max-width:\s*880px/.test(h)) f.push("holiday article: body is not max-width 880px");
+  const by = (h.match(/data-art="byline"[\s\S]{0,1500}/) || [""])[0];
+  if (!/<img\b[^>]*leadership-/.test(by)) f.push("holiday article: header byline has no author photo");
+  return f;
+});
+check("R6", () => {
+  // author thumbnails show the whole 4:5 portrait, not the face-only square crop
+  const f = [];
+  for (const r of ["/perspectives", "/perspectives/holiday-season-starts-october"]) {
+    const h = page(r) || "", main = h.slice(h.indexOf("<main"), h.lastIndexOf("</main>"));
+    const imgs = [...main.matchAll(/<img\b[^>]*leadership-[a-z-]+[^>]*>/g)].map((m) => m[0]);
+    if (!imgs.length) { f.push(`${r}: no author thumbnail`); continue; }
+    for (const t of imgs) {
+      if (/-square/.test(t)) f.push(`${r}: thumbnail uses the face-only square crop`);
+      const w = +(t.match(/\bwidth="(\d+)"/) || [])[1], hh = +(t.match(/\bheight="(\d+)"/) || [])[1];
+      if (w && hh && Math.abs(hh / w - 1.25) > 0.02) f.push(`${r}: thumbnail is ${w}x${hh}, expected 4:5`);
+    }
+  }
+  return f;
+});
+check("R8", () => {
+  const h = page("/contact") || "";
+  const f = [];
+  if (/Recent results/.test(text(h))) f.push('/contact still says "Recent results"');
+  if (/kq-ct-res/.test(h.slice(h.indexOf("<main")))) f.push("/contact still has .kq-ct-res");
+  return f;
+});
+check("R14", () => runRhythm());
+check("R19", () => runRhythm());
+function runRhythm() {
+  if (rhythmMemo) return rhythmMemo;
+  const s = path.join(ROOT, "scripts/site-rhythm.mjs");
+  if (!fs.existsSync(s)) return (rhythmMemo = ["scripts/site-rhythm.mjs does not exist yet (Task 10)"]);
+  try { execFileSync(process.execPath, [s, "--check"], { cwd: ROOT, stdio: "pipe" }); return (rhythmMemo = []); }
+  catch (e) { return (rhythmMemo = [String(e.stdout || e.message).split("\n").slice(0, 5).join(" | ")]); }
+}
+// "route#id" or "route@H2 text" -> that section's text
+function sectionText(key) {
+  if (key.includes("#")) { const [route, id] = key.split("#"); return text(section(page(route), id) || ""); }
+  const [route, h2] = key.split("@");
+  const sec = topSections(page(route) || "").find((x) => [...x.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].some((m) => text(m[1]).trim() === h2));
+  return sec ? text(sec) : "";
+}
+if (process.argv.includes("--write-snapshot")) {
+  // records the "before" copy for R17; run once on the pre-change build
+  const keys = ["/about#who", "/about#story", "/capabilities@What we do"];
+  const snap = Object.fromEntries(keys.map((k) => [k, sectionText(k)]));
+  for (const [k, v] of Object.entries(snap)) if (!v) { console.error(`empty section: ${k}`); process.exit(2); }
+  fs.writeFileSync(path.join(ROOT, "docs/kwontified/plans/refine-snapshot.json"), JSON.stringify(snap, null, 1));
+  console.log("snapshot written:", Object.keys(snap).join(", ")); process.exit(0);
+}
+check("R17", () => {
+  const snapFile = path.join(ROOT, "docs/kwontified/plans/refine-snapshot.json");
+  const snap = JSON.parse(fs.readFileSync(snapFile, "utf8"));
+  const f = [];
+  for (const [key, before] of Object.entries(snap)) {
+    const now = sectionText(key);
+    if (!now) { f.push(`${key}: section not found`); continue; }
+    if (now.trim() === before.trim()) f.push(`${key}: copy unchanged`);
+  }
+  return f;
+});
+check("R20", () => {
+  const h = page("/about") || "";
+  const hero = topSections(h)[0] || "";
+  const f = [], ps = [...hero.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].filter((m) => text(m[2]).trim().length > 30);
+  if (ps.length !== 2) f.push(`About hero has ${ps.length} paragraphs, expected a lead and one supporting line`);
+  if (/from Atlanta, Georgia/.test(text(hero))) f.push('About hero still says "from Atlanta, Georgia"');
+  if (ps[1] && !/line-height:\s*(1\.6|28\.8px)/.test(ps[1][1])) f.push("About hero supporting line is not line-height 1.6");
+  return f;
+});
+
+let bad = 0;
+for (const [id, fails] of results) {
+  if (!fails.length) console.log(`PASS ${id}`);
+  else { bad++; console.log(`FAIL ${id}: ${fails.slice(0, 6).join(" ;; ")}${fails.length > 6 ? ` (+${fails.length - 6} more)` : ""}`); }
+}
+console.log(`${results.length - bad} passed, ${bad} failed`);
+process.exit(bad ? 1 : 0);
