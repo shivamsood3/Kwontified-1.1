@@ -557,11 +557,11 @@ for (const [route, test] of Object.entries(READING)) addReading(page(route), tes
   if (items.length !== 5) fail(`${P.file}: expected five channel comparisons in Perspectives, found ${items.length}`);
   // each comparison card has its own still life (round 2, 2026-11-28); the articles keep their own heroes
   const CHOOSE = {
-    "amazon-europe-or-zalando-first": "A kraft parcel tied with twine beside an open white garment box holding a folded camel coat, on an oak shelf against a green wall",
-    "tiktok-demand-lands-on-amazon": "A phone on a stand playing a short video of a serum bottle, beside a delivery box holding the same bottle, against a lilac wall",
-    "walmart-shopper-not-amazon-shopper": "A grocery tote of everyday staples and two delivery boxes beside a laptop showing an online grocery aisle, against an ochre wall",
-    "zalando-defend-europe-shein-temu-vinted": "A cashmere sweater in a gift box, a top in a plastic mailer and a vintage denim jacket with a swing tag, on an oak shelf against a blue-grey wall",
-    "instagram-shop-versus-tiktok-shop-invest": "Two phones on stands, one showing a shop grid of products and one a product video with a buy button, against a terracotta wall",
+    "amazon-europe-or-zalando-first": "A kraft parcel tied with twine beside an open white garment box holding a folded camel coat, on a pale wood table against a pistachio wall",
+    "tiktok-demand-lands-on-amazon": "A phone on a stand playing a short video of a serum bottle, beside a delivery box holding the same bottle, against a lavender wall",
+    "walmart-shopper-not-amazon-shopper": "A grocery tote of everyday staples and two delivery boxes beside a laptop showing an online grocery aisle, against a butter yellow wall",
+    "zalando-defend-europe-shein-temu-vinted": "A cashmere sweater in a gift box, a top in a plastic mailer and a vintage denim jacket with a swing tag, on a pale wood bench against a powder blue wall",
+    "instagram-shop-versus-tiktok-shop-invest": "Two phones on stands, one showing a shop grid of products and one a product video with a buy button, against a peach wall",
   };
   const cards = items.map((x) => {
     // the picture is decorative inside a titled link, so its alt is empty (QA ux-r5-07); the scene stays on data-scene
