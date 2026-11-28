@@ -105,35 +105,57 @@ const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const A = page("about.html", ["Built by marketplace operators.", "Who we are", "Our story", "Our approach", "Results from recent engagements", "Leadership", "In the press", "Data and AI behind the work", "Credentials held across the team", "How an engagement starts", "Questions people ask about Kwontified", "Get a first read on your marketplace business."]);
 const W = page("why-kwontified.html", ["Why brands choose Kwontified.", "Built by operators", "How we solve problems", "One agile omni-channel strategy", "Decisions made from your data", "Service built for premium brands", "Our values", "Questions executives ask", "See how we would run your business."]);
 
-// Who we are: facts in the tiles, the six capabilities by their own names
+// Hero (2026-11-28, item 20): the lead stays; the supporting line drops "from Atlanta, Georgia"
+// (Kwontified was founded in Seattle; Atlanta is the headquarters) and takes the 1.6 line height
+// every other hero's supporting line has.
+let hero = A.by["Built by marketplace operators."];
+hero = once(hero, '<p style="margin: 20px 0 0; font-size: 18px; line-height: 1.5; max-width: 34em">Since 2016 we have run advertising, creative and operations for premium consumer brands on Amazon, Walmart, Target Plus and five more channels, from Atlanta, Georgia, with offices in New York and Seattle.</p>',
+  '<p style="margin: 20px 0 0; font-size: 18px; line-height: 1.6; max-width: 34em">Founded in Seattle in 2016 and headquartered in Atlanta, we run advertising, creative and operations for consumer brands on Amazon, Walmart, Target Plus and five more channels.</p>', "About: the hero's supporting line");
+
+// Who we are (2026-11-28, item 17): what Kwontified is and who it serves, the facts in four tiles
+// (founded in Seattle), and the six capabilities by their own names, each with its outcome.
 let who = A.by["Who we are"];
-const tiles = [["2016", "Founded, in Atlanta"], ["8", "Channels we manage: six marketplaces and two social commerce channels"], ["3", "Offices: Atlanta, New York and Seattle"], ["1P and 3P", "Vendor and seller accounts"]];
+const tiles = [["2016", "Founded in Seattle"], ["8", "Channels: six marketplaces and two social commerce channels"], ["3", "Offices: Atlanta (headquarters), New York and Seattle"], ["1P and 3P", "Vendor and seller accounts"]];
 const tile = who.match(/<li style="background: #FDFCFA; padding: 24px 28px"><p style="([^"]*)">Since 2016<\/p><p style="([^"]*)">[^<]*<\/p><\/li>/) || fail("About: the three tiles changed");
 who = who.replace(/(<ul style="margin: 48px 0 0;[^"]*">)[\s\S]*?(<\/ul>)/, (_, o, c) => o.replace("<ul ", '<ul class="kq-ab-tiles" ') + tiles.map(([n, l]) => `<li style="background: #FDFCFA; padding: 24px 28px"><p style="${tile[1]}">${n}</p><p style="${tile[2]}">${l}</p></li>`).join("") + c);
 const CAPS = [
-  ["/capabilities/retail-media", "Retail Media and Advertising", "Amazon, Walmart Connect and Target Roundel"],
-  ["/capabilities/creative-studio", "Creative Studio", "Product photography, video, A+ Content and Storefronts"],
-  ["/capabilities/marketplace-operations", "Marketplace Operations", "Catalog, inventory, demand planning and brand program launches"],
-  ["/capabilities/analytics-forecasting", "Analytics and Forecasting", "Sales forecasts, promotion planning and performance reporting"],
-  ["/capabilities/agentic-commerce", "Agentic Commerce", "Preparing brands for AI shopping assistants"],
-  ["/capabilities/revenue-recovery", "Revenue Recovery", "Shortage and price claims"],
+  ["/capabilities/retail-media", "Retail Media and Advertising", "Advertising on Amazon, Walmart, Target, Meta and TikTok, judged on the sales it adds."],
+  ["/capabilities/creative-studio", "Creative Studio", "Photography, video, A+ Content and Storefronts, briefed from what converts."],
+  ["/capabilities/marketplace-operations", "Marketplace Operations", "Catalog, inventory, promotions and compliance, run to protect margin."],
+  ["/capabilities/analytics-forecasting", "Analytics and Forecasting", "Forecasts and dashboards a finance team can plan against."],
+  ["/capabilities/agentic-commerce", "Agentic Commerce", "Product data that lets AI shopping assistants recommend your products accurately."],
+  ["/capabilities/revenue-recovery", "Revenue Recovery", "Shortage and price claims recovered from Amazon, and their causes fixed."],
 ];
 if (!who.includes("Reputation management</li></ul>")) fail('About: the "What we do" list changed');
 who = who.replace(/(<h3 style="[^"]*">What we do<\/h3><ul style="[^"]*">)[\s\S]*?(<\/ul>)/, (_, o, c) => o + CAPS.map(([href, name, line]) => `<li style="padding: 14px 0; border-top: 1px solid #D3D9DF"><a href="${href}" style="color: #102A4C; font-weight: 500">${name}</a><br><span style="font-size: 16px; color: #626366">${line}</span></li>`).join("") + c);
-who = once(who, "Kwontified runs marketplace businesses for premium consumer brands, with beauty, fashion and consumables at the core.", "Kwontified runs marketplace businesses for consumer brands in almost every category, from apparel, beauty and consumer packaged goods to consumer electronics, home goods and pet products.", "About: the Who we are opening sentence");
+{
+  const m = who.match(/<p style="(margin: 0; max-width: 36em;[^"]*)">Kwontified runs marketplace businesses for premium consumer brands[\s\S]*?<\/p><p style="([^"]*)">Our reporting covers sales and margin, and explains what moved them\.<\/p>/) || fail("About: the Who we are paragraphs changed");
+  who = who.replace(m[0], () => `<p style="${m[1]}">Kwontified is a marketplace agency. We run the marketplace and social commerce business for consumer brands in almost every category, from apparel, beauty and consumer packaged goods to consumer electronics, home goods and pet products.</p>` +
+    `<p style="${m[2]}">One team runs advertising, creative, operations, forecasting and reporting for vendor and seller accounts, reports on sales and margin with what moved them, and prepares brands for AI shopping assistants.</p>`);
+}
 who = withId(who, "who");
 
-// Our story: three short paragraphs and three dates; the city photographs move to Offices
+// Our story (2026-11-28, item 17): Seattle 2016, then the operators' background, then today.
 let story = A.by["Our story"];
 const cities = [...story.matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map((m) => m[0]);
-if (cities.length !== 3) fail("About: expected three city photographs in Our story");
+if (cities.length !== 3) fail("About: expected three city photographs in Our story (now replaced by the office images)");
 const storyH2 = (story.match(/<h2 id="story-title"[^>]*>Our story<\/h2>/) || fail("About: no Our story heading"))[0];
 story = section("story", "Our story", "#F8F6F1", two(
-  `${storyH2}<dl class="kq-ab-dates"><div><dt>2016</dt><dd>Founded in Atlanta</dd></div><div><dt>2017</dt><dd>First quoted in the national press</dd></div><div><dt>Today</dt><dd>Eight channels, three offices</dd></div></dl>`,
-  `<p style="${P}">Kwontified started in 2016 on one observation: brands that make excellent products often run marketplace businesses well below what those products could earn.</p>` +
-  `<p style="${P}; margin-top: 20px">The people who started it had run these businesses themselves: Amazon Fashion’s luxury goods P&amp;L across 150+ brands, and digital marketing teams serving 11,000+ clients. So we built one team that runs advertising, creative and operations to one agile omni-channel strategy, to close that gap.</p>` +
-  `<p style="${P}; margin-top: 20px">Today we manage eight channels for premium consumer brands, six marketplaces and two social commerce channels, from our headquarters in Atlanta, Georgia, and offices in New York and Seattle. We also prepare those brands for the AI assistants that now sit between the shopper and the purchase.</p>`,
+  `${storyH2}<dl class="kq-ab-dates"><div><dt>2016</dt><dd>Founded in Seattle</dd></div><div><dt>2017</dt><dd>First quoted in the national press</dd></div><div><dt>Today</dt><dd>Eight channels, three offices</dd></div></dl>`,
+  `<p style="${P}">Kwontified was founded in Seattle in 2016 on one observation: brands that make excellent products often run marketplace businesses well below what those products could earn.</p>` +
+  `<p style="${P}; margin-top: 20px">Its founders had run these businesses themselves. Elaine Kwon managed the P&amp;L across 150+ luxury brands on the Amazon Fashion team; Jordan Taylor led digital marketing teams serving 11,000+ clients. They built one team that runs advertising, creative and operations to one agile omni-channel strategy, to close that gap.</p>` +
+  `<p style="${P}; margin-top: 20px">Today that team manages eight channels, six marketplaces and two social commerce channels, from our headquarters in Atlanta and offices in New York and Seattle. We also prepare brands for the AI shopping assistants that now sit between the shopper and the purchase.</p>`,
 )).replace(' aria-labelledby="story-title-title"', ' aria-labelledby="story-title"');
+
+// Leadership (2026-11-28, item 23): the summaries carry no education, and Elaine worked on the
+// Amazon Fashion team (she did not head it). The full bios on /about/leadership keep education.
+let leaders = A.by["Leadership"];
+leaders = once(leaders, "Leads client engagements and e-commerce operations. Former head of luxury at Amazon Fashion; Industry Leader for Ecommerce and Agentic Commerce at KeyBanc Capital Markets.",
+  "Leads client engagements and e-commerce operations. On the Amazon Fashion team she managed the P&amp;L across 150+ luxury brands. Industry Leader for Ecommerce and Agentic Commerce at KeyBanc Capital Markets.", "About: Elaine's summary");
+leaders = once(leaders, "Leads retail media, analytics, business intelligence and AI. Cornell BA and Notre Dame JD; speaks for KeyBanc Capital Markets on AI in retail and e-commerce.",
+  "Leads retail media, analytics, business intelligence and AI. Co-founded Bergwind Marketing and led digital marketing teams serving 11,000+ clients. Speaks for KeyBanc Capital Markets on AI in retail and e-commerce.", "About: Jordan's summary");
+leaders = once(leaders, "background: #F8F6F1", "background: #EDE6D9", "About: the leadership background");
+if (/Cornell|Notre Dame|Pennsylvania|\bBA\b|\bJD\b|\bMIT\b|head of/i.test(text(leaders))) fail("About: a leadership summary names a school, a degree or a head claim");
 
 // Values: the whole section from Why Kwontified
 let values = withId(W.by["Our values"], "values");
@@ -147,23 +169,33 @@ creds = creds.replace(/(<ul style="flex: 999 1 560px;[^"]*">)([\s\S]*?)(<\/ul>)/
   if (lis.length !== 11 || first.length !== 2) fail("About: the credentials list changed");
   return o + [...first.sort((x) => (/Ads Partner/.test(x) ? -1 : 1)), ...lis.filter((l) => !first.includes(l))].join("") + c;
 });
+creds = once(creds, "background: #E1E9F1", "background: #EDE6D9", "About: the credentials background");
 
-// Press: the outlets as logos, the six pieces with their dates, and where press goes now
-let press = withId(A.by["In the press"], "press");
-press = once(press, "Our founders have been quoted on Amazon and marketplace retail since 2017 by the outlets executives read.</p>",
-  'Our founders have been quoted on Amazon and marketplace retail by the outlets executives read. Six of those pieces are here, each with its date.</p><p style="margin: 16px 0 0; max-width: 26em">For interviews and comment: <a href="mailto:press@kwontified.com" style="color: #102A4C">press@kwontified.com</a>. <a href="/perspectives?type=press" style="color: #102A4C">Press releases</a></p>', "About: the press introduction");
-press = press.replace(/<\/div><\/section>$/, () => '<h3 class="kq-ab-sub">Publications that have featured Kwontified</h3><!--kq-logos:press--></div></section>');
+// Press (2026-11-28, item 15): one section in two parts. Six article cards, each with the outlet's
+// logo (a marker site-logos.mjs fills from the home page's list), date and headline, three by
+// two; then the publications logo wall as a full-width band on Linen, five to a row as on Home.
+const pressSrc = A.by["In the press"];
+const pieces = [...pressSrc.matchAll(/<li><a href="([^"]+)" target="_blank" rel="noopener" class="kq-press-card"><span style="[^"]*">([^<]+?) <span aria-hidden="true">·<\/span> ([A-Z][a-z]{2} \d{4})<\/span><span style="[^"]*">([^<]+)<\/span><span class="kq-sr"> \(opens in a new tab\)<\/span><\/a><\/li>/g)];
+if (pieces.length !== 6) fail(`About: expected six press pieces, found ${pieces.length}`);
+const press = `<section id="press" class="kq-ab-flush" aria-labelledby="press-stage-title" style="padding: 0; background: #E1E9F1"><div style="${PAD}">${WRAP}` +
+  two(`<h2 id="press-stage-title" style="${H2}">In the press</h2>`,
+    `<p style="margin: 0; max-width: 34em; font-size: 18px; line-height: 1.55">Our founders have been quoted on Amazon and marketplace retail by the outlets executives read. Six of those pieces are here, each with its date.</p><p style="margin: 16px 0 0; max-width: 34em; font-size: 18px; line-height: 1.55">For interviews and comment: <a href="mailto:press@kwontified.com" style="color: #102A4C">press@kwontified.com</a>. <a href="/perspectives?type=press" style="color: #102A4C">Press releases</a></p>`) +
+  `<ul class="kq-ab-press">${pieces.map(([, href, outlet, date, title]) => `<li><a href="${href}" target="_blank" rel="noopener" class="kq-press-card"><span class="kq-press-logo"><!--kq-logo:${outlet.replace(/&amp;/g, "&")}--></span><span class="kq-press-date">${date}</span><span class="kq-press-title">${title}</span><span class="kq-sr"> (opens in a new tab)</span></a></li>`).join("")}</ul>` +
+  `</div></div><div class="kq-logo-band" style="background: #EDE6D9; padding: clamp(40px, 4.5vw, 64px) clamp(20px, 4.4vw, 64px)">${WRAP}<h3 class="kq-ab-band-title">Publications that have featured Kwontified</h3><!--kq-logos:press--></div></div></section>`;
 
-// Offices: the three city photographs, now with the addresses
-const OFFICES = [["Atlanta (headquarters)", "7000 Central Parkway, Suite 1100<br>Atlanta, GA 30328"], ["New York", "175 Greenwich Street, 38th Floor<br>New York, NY 10007"], ["Seattle", "1201 Third Avenue, Suite 2200<br>Seattle, WA 98101"]];
+// Offices (2026-11-28, item 16): one picture per city, the skyline from a sunlit window (JPEG in
+// site-src/assets; site-images.mjs writes the WebP sizes), with the addresses.
+const OFFICES = [
+  ["Atlanta (headquarters)", "7000 Central Parkway, Suite 1100<br>Atlanta, GA 30328", "office-atlanta", "Midtown Atlanta’s skyline above the tree canopy, seen from a sunlit window ledge with a cup and notebook"],
+  ["New York", "175 Greenwich Street, 38th Floor<br>New York, NY 10007", "office-new-york", "Lower Manhattan’s skyline across the river, seen from a sunlit window ledge with a cup and notebook"],
+  ["Seattle", "1201 Third Avenue, Suite 2200<br>Seattle, WA 98101", "office-seattle", "Seattle’s skyline and Mount Rainier, seen from a sunlit window ledge with a cup and notebook"],
+];
 const footer = A.html.slice(A.html.lastIndexOf("<footer"));
 for (const [, addr] of OFFICES) if (!text(footer).includes(text(addr.split("<br>")[0]))) fail("About: an office address differs from the footer's: " + addr);
 const offices = section("offices", "Offices", "#F8F6F1",
-  `<h2 id="offices-title" style="${H2}">Offices</h2><ul class="kq-ab-offices">${cities.map((fig, i) => `<li>${fig.replace(/<figcaption[\s\S]*?<\/figcaption>/, "").replace(/aspect-ratio: 3 \/ 5/, "aspect-ratio: 4 / 3")}<h3>${OFFICES[i][0]}</h3><p>${OFFICES[i][1]}</p></li>`).join("")}</ul>` +
+  `<h2 id="offices-title" style="${H2}">Offices</h2><ul class="kq-ab-offices">${OFFICES.map(([city, addr, img, alt]) => `<li><img loading="lazy" decoding="async" src="/assets/${img}.jpg" alt="${alt}" style="width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 2px; object-fit: cover"><h3>${city}</h3><p>${addr}</p></li>`).join("")}</ul>` +
   `<p class="kq-ab-reach"><a href="tel:+14048739148">404.873.9148</a> <a href="mailto:contact@kwontified.com">contact@kwontified.com</a> <a href="/contact">Request a marketplace review</a></p>`);
-for (const [i, c] of ["Atlanta", "New York", "Seattle"].entries()) if (!cities[i].includes(`>${c}</figcaption>`)) fail("About: the city photographs are not in the order Atlanta, New York, Seattle");
 
-const aboutClients = clients("clients", "", "");
 const results = withId(A.by["Results from recent engagements"], "results");
 // About's answer about categories: the same list, in a sentence
 let aboutFaq = withId(A.by["Questions people ask about Kwontified"], "questions");
@@ -171,10 +203,11 @@ let aboutFaq = withId(A.by["Questions people ask about Kwontified"], "questions"
   const old = aboutFaq.match(/Kwontified focuses on premium consumer brands in beauty, fashion and consumables[^<]*/) || fail("About: the answer about product categories changed");
   aboutFaq = aboutFaq.replace(old[0], () => "Kwontified works with consumer brands in almost every category that sells on marketplaces and social channels: " + CATEGORIES.map(([, items]) => lower(items)).join("; ") + ". If a product can be sold on these channels, we will most likely work with it.");
 }
+// No client logos or quotes on About (2026-11-28, items 5 and 22: Home only, and Home and Why Kwontified)
 const aboutMain = [
-  A.by["Built by marketplace operators."],
-  onPage([["#story", "Our story"], ["#leadership", "Leadership"], ["#values", "Values"], ["#clients", "Clients"], ["#credentials", "Credentials"], ["#press", "Press"], ["#offices", "Offices"], ["/about/careers", "Careers"]]),
-  who, story, A.by["Leadership"], values, aboutClients, results, creds, press, offices,
+  hero,
+  onPage([["#story", "Our story"], ["#leadership", "Leadership"], ["#values", "Values"], ["#results", "Results"], ["#credentials", "Credentials"], ["#press", "Press"], ["#offices", "Offices"], ["/about/careers", "Careers"]]),
+  who, story, leaders, values, results, creds, press, offices,
   aboutFaq, A.by["Get a first read on your marketplace business."],
 ].join("\n");
 
