@@ -24,6 +24,16 @@ const LIGHT = new Map([["#F8F6F1", "ivory"], ["#E1E9F1", "mist"], ["#D6E0EA", "h
 const CLASS_GROUND = [[/\bkq-close\b/, "navy"], [/\bkq-car\b/, "navy"], [/\bkq-hero-dark\b/, "navy"], [/\bkq-hero\b/, "image"], [/\bkq-cc-proof\b/, "porcelain"], [/\bkq-sib\b/, "porcelain"], [/\bkq-cc-where\b/, "porcelain"], [/\bkq-onpage\b/, "ivory"]];
 const PAGE_GROUND = "ivory"; // body background
 
+// Haze pages (Jordan, 2026-11-28): on these pages Haze is the alternate ground in place of Mist, so the page reads
+// in clearer blocks (Ivory to Haze is about 1.24:1, Ivory to Mist 1.14:1). Mist is not used on them at all, and their
+// Questions section is Haze with the same Porcelain cards. `pin` names sections that are Haze whatever they were.
+const HAZE_PAGES = new Map([
+  ["perspectives.html", []],
+  ["work.html", [/^Find a case study/]],
+  ["work--creative.html", [/^Filter the gallery/]],
+]);
+const hazePage = (file) => HAZE_PAGES.get(path.basename(file || "").replace(/^(es|fr|ko|zh)--/, ""));
+
 const clash = (a, b) => a === b || (a === "mist" && b === "haze") || (a === "haze" && b === "mist");
 
 // top-level children of <main> that are sections or navs, with their [start, end) offsets.
@@ -66,13 +76,15 @@ export function ground(blockHtml) {
   return { g: PAGE_GROUND, fixed: false };
 }
 
-export function sequence(html) {
+export function sequence(html, file) {
+  const hz = hazePage(file);
   return blocks(html).map((bl) => {
     const h = html.slice(bl.start, bl.end), g = ground(h);
     const q = !g.fixed && /<h2\b[^>]*>\s*(?:<[^>]+>\s*)*Questions\b/.test(h); // "Questions executives ask" and kin
     // an article body runs on from its header, which sits on the page ground: it stays Ivory (QA ux-r5-01)
     const art = !g.fixed && /<article\b[^>]*data-art="body"/.test(h);
-    return { ...bl, ...g, pinned: art ? "ivory" : q ? "mist" : undefined, label: label(h) }; // an article body that asks questions inside is still an article body
+    const lab = label(h), hp = hz && !g.fixed && hz.some((re) => re.test(lab));
+    return { ...bl, ...g, pinned: art ? "ivory" : hp ? "haze" : q ? (hz ? "haze" : "mist") : undefined, noMist: !!hz, label: lab }; // an article body that asks questions inside is still an article body
   }).filter((s) => !s.skip);
 }
 function label(h) {
@@ -91,7 +103,8 @@ export function assign(seq) {
     if (seq[i].fixed) { i++; continue; }
     let j = i; while (j < seq.length && !seq[j].fixed) j++;
     const run = seq.slice(i, j);
-    const cost = (s, g) => (s.pinned ? (g === s.pinned ? 0 : Infinity) : s.g === "porcelain" ? (g === "haze" ? 0 : 1) : g === s.g ? 0 : 1);
+    // on a Haze page Mist is not available, and a section that was Mist becomes Haze at no cost
+    const cost = (s, g) => (s.noMist && g === "mist" ? Infinity : s.pinned ? (g === s.pinned ? 0 : Infinity) : s.g === "porcelain" || (s.noMist && s.g === "mist") ? (g === "haze" ? 0 : 1) : g === s.g ? 0 : 1);
     let best = LIGHTS.map((g) => ({ c: cost(run[0], g), path: [g] }));
     for (let k = 1; k < run.length; k++) {
       best = LIGHTS.map((g) => {
@@ -121,10 +134,11 @@ function setGround(blockHtml, g) {
   return openTag + blockHtml.slice(end + 1);
 }
 
-export function problems(html) {
-  const seq = sequence(html), f = [];
+export function problems(html, file) {
+  const seq = sequence(html, file), f = [];
   for (let i = 0; i < seq.length; i++) {
     if (seq[i].g === "porcelain") f.push(`Porcelain section ground: ${seq[i].label}`);
+    if (seq[i].noMist && seq[i].g === "mist") f.push(`Mist on a Haze page: ${seq[i].label}`);
     if (seq[i].pinned && seq[i].g !== seq[i].pinned) f.push(`Questions section is ${seq[i].g}, not ${seq[i].pinned}: ${seq[i].label}`);
     if (i && !seq[i].fixed && !seq[i - 1].fixed && clash(seq[i].g, seq[i - 1].g)) f.push(`${seq[i - 1].label} | ${seq[i].label} (${seq[i - 1].g}/${seq[i].g})`);
   }
@@ -141,13 +155,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "site-routes.json"), "utf8"));
     const r = routes.find((x) => x.route === args[1]) || process.exit(2);
     const html = fs.readFileSync(path.join(ROOT, "public", r.file), "utf8");
-    for (const s of sequence(html)) console.log(`${s.fixed ? "fixed" : "light"}  ${s.g.padEnd(9)} ${s.label}`);
-    console.log(problems(html).join("\n") || "no problems");
+    for (const s of sequence(html, r.file)) console.log(`${s.fixed ? "fixed" : "light"}  ${s.g.padEnd(9)} ${s.label}`);
+    console.log(problems(html, r.file).join("\n") || "no problems");
   } else if (args[0] === "--check") {
     let n = 0, rep = 0, por = 0; const lines = [];
     for (const f of pages()) {
       n++;
-      for (const p of problems(fs.readFileSync(f, "utf8"))) { if (p.startsWith("Porcelain")) por++; else rep++; if (lines.length < 40) lines.push(`${path.relative(KQ, f)}: ${p}`); }
+      for (const p of problems(fs.readFileSync(f, "utf8"), f)) { if (p.startsWith("Porcelain")) por++; else rep++; if (lines.length < 40) lines.push(`${path.relative(KQ, f)}: ${p}`); }
     }
     if (rep || por) { console.log(`FAIL ${n} pages, ${rep} repeats, ${por} porcelain section grounds\n` + lines.join("\n")); process.exit(1); }
     console.log(`PASS ${n} pages, 0 repeats, 0 porcelain section grounds`);
@@ -155,7 +169,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let changed = 0, n = 0;
     for (const f of pages()) {
       let html = fs.readFileSync(f, "utf8");
-      const seq = sequence(html); if (!seq.length) continue;
+      const seq = sequence(html, f); if (!seq.length) continue;
       n++;
       const pick = assign(seq);
       let out = "", at = 0, touched = false;
@@ -167,9 +181,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         out += bl; at = s.end;
       });
       out += html.slice(at);
-      if (out.includes('data-ground="haze"') && !out.includes("data-kq-haze")) out = out.replace("</head>", () => `<style data-kq-haze>[data-ground="haze"] [style*="color: #626366"],[data-ground="haze"] [style*="color:#626366"]{color:#4E5A66!important}[data-ground="haze"] .kq-sib-a>span{color:#4E5A66!important}</style></head>`);
+      if (out.includes('data-ground="haze"') && !out.includes("data-kq-haze")) out = out.replace("</head>", () => `<style data-kq-haze>[data-ground="haze"] [style*="color: #626366"],[data-ground="haze"] [style*="color:#626366"]{color:#4E5A66!important}[data-ground="haze"] :is(.kq-sib-a>span,.kq-pg,.kq-more-wait,.kq-hubnav>p,.kq-gcount){color:#4E5A66!important}main [data-kq-questions][data-ground="haze"]:not(#kq-s):not(#kq-t){background:#D6E0EA!important}</style></head>`);
       if (touched) { fs.writeFileSync(f, out); changed++; }
-      const left = problems(out);
+      const left = problems(out, f);
       if (left.length) { console.error(`site-rhythm: ${path.relative(KQ, f)} still has: ${left[0]}`); process.exit(1); }
     }
     console.log(`site-rhythm: ${n} pages checked, ${changed} recoloured; no neighbouring sections share a ground`);

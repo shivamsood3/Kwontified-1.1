@@ -351,8 +351,9 @@ check("R25", () => {
 });
 check("R26", () => {
   // item 3: every "Questions ..." section is Mist with Porcelain question cards, like Retail Media
+  // (Haze on the Haze pages: Perspectives and Work, 2026-11-28)
   const routes = ["/", "/about", "/about/careers", "/capabilities", "/capabilities/retail-media", "/capabilities/creative-studio", "/channels", "/channels/amazon", "/contact", "/perspectives", "/why-kwontified", "/work"];
-  return rendered(`() => { const o = []; for (const h of document.querySelectorAll('main h2')) { if (!/^Questions/.test(h.textContent.trim())) continue; const s = h.closest('section'); const bg = getComputedStyle(s).backgroundColor; if (bg !== 'rgb(225, 233, 241)') o.push('section is ' + bg); const d = s.querySelector('details'); if (d && getComputedStyle(d).backgroundColor !== 'rgb(253, 252, 250)') o.push('question card is ' + getComputedStyle(d).backgroundColor); } return o; }`, routes, [1440]);
+  return rendered(`() => { const o = []; for (const h of document.querySelectorAll('main h2')) { if (!/^Questions/.test(h.textContent.trim())) continue; const s = h.closest('section'); const bg = getComputedStyle(s).backgroundColor; const want = ['/perspectives', '/work'].includes(location.pathname) ? 'rgb(214, 224, 234)' : 'rgb(225, 233, 241)'; if (bg !== want) o.push('section is ' + bg + ', expected ' + want); const d = s.querySelector('details'); if (d && getComputedStyle(d).backgroundColor !== 'rgb(253, 252, 250)') o.push('question card is ' + getComputedStyle(d).backgroundColor); } return o; }`, routes, [1440]);
 });
 check("R27", () => {
   // item 4: the five Choosing cards use their own new images (choose-*.jpg), which exist
@@ -457,6 +458,18 @@ check("R35", () => {
     const names = [...document.querySelectorAll('section[aria-labelledby],[role=region]')].map((e) => e.getAttribute('aria-label') || (document.getElementById(e.getAttribute('aria-labelledby')) || {}).textContent || '').filter(Boolean);
     const dup = names.find((n, i) => names.indexOf(n) !== i); if (dup) o.push('two landmarks named ' + dup.trim());
     return o; }`, ["/capabilities"], [1440, 1024, 768, 390]);
+});
+
+check("R36", () => {
+  // Haze pages (Jordan, 2026-11-28): Perspectives, Work and the gallery use Haze, not Mist, as their alternate
+  // ground; Haze covers at least a third of the light sections; no #626366 text sits on Haze
+  return rendered(`() => { const o = []; let haze = 0, all = 0; const page = getComputedStyle(document.body).backgroundColor;
+    const walk = (el) => { for (const c of el.children) { if (c.tagName === 'SECTION' || c.tagName === 'NAV') { const h = c.getBoundingClientRect().height; if (h < 2) continue; let bg = getComputedStyle(c).backgroundColor; if (bg === 'rgba(0, 0, 0, 0)') bg = page;
+        if (bg === 'rgb(225, 233, 241)') o.push('Mist section: ' + (c.querySelector('h2') || c).textContent.trim().slice(0, 30));
+        if (bg === 'rgb(214, 224, 234)') { haze += h; for (const e of c.querySelectorAll('*')) { if (!e.textContent.trim() || !e.getClientRects().length || getComputedStyle(e).color !== 'rgb(98, 99, 102)') continue; let k = e, own = false; while (k && k !== c) { if (getComputedStyle(k).backgroundColor !== 'rgba(0, 0, 0, 0)') { own = true; break; } k = k.parentElement; } if (!own) { o.push('#626366 on Haze: ' + e.textContent.trim().slice(0, 30)); break; } } }
+        if (bg === 'rgb(214, 224, 234)' || bg === 'rgb(248, 246, 241)') all += h; }
+      else if ((c.tagName === 'DIV' || c.tagName === 'ARTICLE') && c.querySelector(':scope section')) walk(c); } };
+    walk(document.querySelector('main')); if (!all || haze / all < 0.33) o.push('Haze covers ' + Math.round(100 * haze / (all || 1)) + '% of the light sections'); return o; }`, ["/perspectives", "/work", "/work/creative", "/es/perspectives"], [1440]);
 });
 
 let bad = 0;

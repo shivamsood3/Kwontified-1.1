@@ -261,9 +261,10 @@ fs.writeFileSync(PAGE, html);
   const ROLE = "Co-Founder and Managing Partner";
   for (const slug of Object.values(AUTHORS)) for (const w of [400, 600]) if (!fs.existsSync(path.join(ROOT, "public/assets", `leadership-${slug}-${w}.webp`))) fail(`missing /assets/leadership-${slug}-${w}.webp`);
   // the photo links to the author's profile like the name beside it; the name is the link people hear, so the photo's
-  // link is hidden from screen readers and skipped by Tab, and its alt stays empty. Both photos load lazily: on desktop
+  // link is hidden from screen readers and skipped by Tab; its alt is the author's name, which gives the link text for
+  // search engines (QA seo-r6-01) and is not announced, the link being aria-hidden. Both photos load lazily: on desktop
   // the byline sits below the first screen, under the hero picture (page harness, round 5).
-  const face = (slug, w, ht, cls) => `<a class="kq-art-pic" href="/about/leadership/${slug}" tabindex="-1" aria-hidden="true"><img class="${cls}" src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="${w}px" width="${w}" height="${ht}" alt="" loading="lazy" decoding="async"></a>`;
+  const face = (slug, w, ht, cls) => `<a class="kq-art-pic" href="/about/leadership/${slug}" tabindex="-1" aria-hidden="true"><img class="${cls}" src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="${w}px" width="${w}" height="${ht}" alt="${slug.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}" loading="lazy" decoding="async"></a>`;
   const ART_CSS = `<style data-kq-art>
 /* articles, news and press releases (scripts/site-archive.mjs): one centred column, the author in the byline and after the text */
 main article[data-art="body"]{max-width:880px;margin-inline:auto}

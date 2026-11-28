@@ -268,6 +268,11 @@ Not done on purpose: parallax, scroll-jacking, auto-rotating carousels, custom c
 - Headquarters is written as Atlanta, Georgia (address 7000 Central Parkway, Suite 1100, Atlanta, GA 30328; Atlanta and Sandy Springs are interchangeable for 30328). Changed from Sandy Springs everywhere on the site on 2026-11-26; press datelines read "ATLANTA —". The archive sheets still say Sandy Springs in press datelines; the importer accepts both.
 - Contact address is contact@kwontified.com; press is press@kwontified.com; phone 404.873.9148. sales@kwontified.com is not used: every reference in the archive and on the site was changed to contact@ (2026-11-26).
 
+## Haze pages (added 2026-11-28, `scripts/site-rhythm.mjs`)
+
+- On Perspectives, Work and the creative gallery, Haze `#D6E0EA` is the alternate ground in place of Mist (Jordan: more Haze, less Ivory; Ivory to Haze is about 1.24:1, Ivory to Mist 1.14:1). Mist is not used on these pages, and their "Questions" section is Haze with the same Porcelain cards. The list is `HAZE_PAGES` in `site-rhythm.mjs`; add a page there to extend it. Every other page keeps Mist, with Questions sections on Mist.
+- Grey `#626366` text that sits directly on Haze is darkened to `#4E5A66` by the rule in the same step (pager counts, gallery count, archive links). Check R36 guards it.
+
 ## Open items
 
 - FAQ additions: Jordan is approving the 33 questions in `kwontified-faq-additions.xlsx` five at a time in the Claude session instead of filling in the workbook. Progress and placement are in `FAQ-ADDITIONS.md`. All batches reviewed 2026-11-27: 24 questions live, 9 omitted, the duplicate Zalando entry removed. Jordan's decision (2026-11-27): the FAQs do not state Kwontified's fees, so the two fee entries were removed and fee wording was taken out of two other answers.
