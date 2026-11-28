@@ -31,6 +31,7 @@ const STEPS = [
   "site-perspectives.mjs",
   "site-nav.mjs",
   "site-effects.mjs",
+  "site-rhythm.mjs", //          section grounds alternate; Porcelain only on cards (gate: --check)
   "site-i18n.mjs",
   "site-capchan.mjs --check", //  final checks on the finished pages
   "site-llms.mjs", //            llms.txt and feed.xml from the finished pages; structured-data and description gates
