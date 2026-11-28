@@ -1,6 +1,30 @@
 # Site refinements (22 items) design
 
-**Date:** 2026-11-28 · **Author:** Claude with Jordan · **Size:** Project · **Status:** Draft, awaiting approval
+**Date:** 2026-11-28 · **Author:** Claude with Jordan · **Size:** Project · **Status:** Approved 2026-11-28 (answers recorded under Decisions)
+
+## Decisions (Jordan, 2026-11-28)
+
+- Article width: the recommended option. No sidebar, text column about 880 px, figures full width.
+- Office images: approved, up to 30 credits. **Not marked AI-generated on the site** (no label, no
+  "AI-generated" in alt text). Alt text describes the scene and never calls it a photograph of our
+  office. The internal provenance record (model, prompt, job ID) stays in HANDOVER.md as for every
+  other generated asset.
+- Item 17 covers every "Who we are", "What we do" and "Our story" section: About's three sections
+  and the "What we do" cards on Capabilities.
+- Item 20: no other size problem reported. Fix the line height and do the rewrite.
+- **Item 23 (new):** rewrite the leadership summaries on About.
+  - The summaries carry no education.
+  - Elaine is never described as head of Amazon Fashion, or of its luxury division. She worked on
+    the Amazon Fashion team.
+  - The false "head" claim is corrected everywhere it appears: About, Why Kwontified (body and
+    description), Leadership, Elaine's author page (summary, bio, highlight chips, experience list,
+    meta description), llms.txt and the four translations.
+  - Education stays in the full bios on Leadership and the author pages; only the About summaries
+    drop it.
+  - The "P&L across 150+ luxury brands" claim (About story, Why Kwontified, author page) reads as
+    ownership of the business. It's removed until Jordan confirms it in this form.
+  - What stays: Vendor Manager in watches and jewelry, the Corporate Holiday Free-Shipping program,
+    McMaster-Carr. None of these were disputed.
 
 ## Intent
 
@@ -152,8 +176,8 @@ Facts in this section were checked against the code and rendered pages on 2026-1
       150+ brands; digital marketing teams serving 11,000+ clients) → today (eight channels, three
       offices, AI shopping assistants).
     - Draft copy goes through the voice pass and comes back for review before push.
-    - **(my call:** this is the About page's sections only. The "What we do" cards on Capabilities
-      stay unchanged unless Jordan says otherwise.)
+    - Capabilities' "What we do" cards are rewritten too: each card's description tightened around
+      its outcome, with the same six capabilities, figures and case links (Jordan's answer).
 20. **Built by marketplace operators (About hero):** rewrite the two paragraphs into one lead
     paragraph and one supporting line, without the "from Atlanta, Georgia" founding implication.
     - Font sizes: I measured 56 / 22 / 18 px (title / lead / supporting), the same as every other
@@ -173,7 +197,8 @@ Facts in this section were checked against the code and rendered pages on 2026-1
     - Drafts: 2 per city at medium 1K, 1 credit each. Finals: 1 per city at high 2K, 2 credits each.
       The plan is 12 credits, with a hard cap of 30 credits including up to two regeneration rounds.
       Billed to the Kwontified Team workspace.
-    - Each image is marked AI-generated in its alt text and in HANDOVER.md, with job IDs and prompts.
+    - Not labelled on the site (Jordan's decision). The model, prompts and job IDs are recorded in
+    HANDOVER.md.
     - Prompts describe the look in plain terms (light, palette, composition) and don't name any
       photographer.
 
@@ -241,7 +266,10 @@ Facts in this section were checked against the code and rendered pages on 2026-1
   - No `kq-cc-where` strip.
   - No `aside` in articles.
   - Square portraits not cropped above the hairline (headroom ≥ 8% of height in the source crop).
-  - The office images exist with AI-generated alt text.
+  - The office images exist with descriptive alt text.
+  - "head of luxury", "headed the luxury" and "luxury goods P&L" appear on no route, in any
+    language.
+  - The About leadership summaries name no university or degree.
 - **`site-rhythm` gate:** zero repeated neighbouring backgrounds and zero porcelain section
   backgrounds on all 1,094 routes (English and translated).
 - **Render checks:** desktop and phone screenshots of every changed section. The contact alignment is
@@ -274,14 +302,5 @@ Facts in this section were checked against the code and rendered pages on 2026-1
 
 ## Open questions for Jordan
 
-1. **Article text width (item 7).** Full width at 1440 px is about 1,300 px, roughly 130 characters
-   per line, which is hard to read and tends to raise bounce on long articles.
-   - **Recommended:** remove the sidebar, widen the text to about 880 px (about 80 characters, around
-     a third less scrolling than today), and let images, charts and tables run the full 1,312 px.
-   - **Alternative:** text across the full container width, as asked.
-2. **Higgsfield spend (item 16).** A yes to up to 30 credits from the Kwontified Team workspace (12
-   planned), with the concept above.
-3. **"What we do" scope (item 17).** About page only (recommended), or also the "What we do" cards on
-   Capabilities?
-4. **Hero font sizes (item 20).** The About hero already uses the site's sizes. Did a particular
-   screen (laptop or phone) look wrong? If not, the fix is the line height plus the rewrite.
+1. Can "managed the P&L across 150+ luxury brands" stay in any form (for example, "worked across
+   150+ luxury brands")? Until Jordan answers, it's removed.
