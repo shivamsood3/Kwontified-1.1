@@ -564,14 +564,14 @@ for (const [route, test] of Object.entries(READING)) addReading(page(route), tes
     "instagram-shop-versus-tiktok-shop-invest": "Two phones on stands, one showing a shop grid of products and one a product video with a buy button",
   };
   const cards = items.map((x) => {
+    // the picture is decorative inside a titled link, so its alt is empty (QA ux-r5-07); the scene stays on data-scene
     const slug = x.url.split("/").pop(), own = CHOOSE[slug] || fail(`${x.url}: no Choosing image for this comparison`);
     if (!fs.existsSync(path.join(ROOT, "public/assets", `choose-${slug}.jpg`)) && !fs.existsSync(path.join(ROOT, "site-src/assets", `choose-${slug}.jpg`))) fail(`missing choose-${slug}.jpg`);
     const art = read(fileOf(x.url));
     const img = art.match(/<img\b[^>]*\bdata-art="img"[^>]*>/) || fail(`${x.url}: the article has no picture`);
     const src = (img[0].match(/\ssrc="(\/assets\/[^"]+\.(?:jpe?g|png))"/) || fail(`${x.url}: the article picture is not a photo in /assets`))[1];
-    const alt = (img[0].match(/\salt="([^"]*)"/) || fail(`${x.url}: the article picture has no alt text`))[1];
     if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`${x.url}: ${src} does not exist`);
-    return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="/assets/choose-${slug}.jpg" alt="${own}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
+    return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="/assets/choose-${slug}.jpg" alt="" data-scene="${own}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
   });
   const sec = `<section id="choosing" aria-labelledby="choosing-title" style="${PAD}; background: #D6E0EA"><div style="max-width: 1312px; margin: 0 auto"><h2 id="choosing-title" style="${H2}">Choosing between channels</h2><p class="kq-ch-lead">Our latest comparisons of channels and marketplaces, for brands deciding where to sell next.</p>` +
     `<div class="kq-ch-scroll" role="region" tabindex="0" aria-label="Channel comparisons"><ul class="kq-ch-grid">${cards.join("")}</ul></div><p class="kq-ch-all">All articles in <a href="/perspectives">Perspectives</a> ${ARROW}</p></div></section>`;

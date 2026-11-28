@@ -56,6 +56,10 @@ Read this first. It carries over the state of a long chat session with Jordan Ta
 - `next start`: every route returns 200 (1,094 English routes plus 16 translated previews as of 2026-11-27); redirects land on 200 pages; unknown addresses return the 404 page with status 404; every sitemap URL carries a real last-change date (publication date, the last commit to the page's sources, or for the Perspectives index and archive hubs the newest piece they list; never the build date).
 - `npx next build --webpack` works in a git worktree; the default Turbopack build does not (symlinked `node_modules`).
 - Cookie banner and tag loading: nine visitor scenarios passed in the chat session (not changed since).
+- Site checks against a running build (they need Playwright, which is not a project dependency: use a machine where `require('playwright')` works, or `npx playwright` once):
+  - `npm run check:refine` runs `scripts/check-refine.mjs`: the 2026-11-28 refinement contract (R1 to R35), against `BASE_URL` (default `http://localhost:3100`). `--only R5,R24` runs some; `--write-snapshot` records the page-text snapshot it compares against.
+  - `npm run check:spacing` runs `scripts/check-spacing.mjs`: every template's section spacing against the one scale (standard, compact, gutters) at 1440 and 390, and no sideways scroll at 1440, 1024, 768, 390 and 320.
+  - `node scripts/site-rhythm.mjs --check` (no browser): no two neighbouring sections share a ground, Porcelain is never a section ground, Questions sections are Mist and article bodies Ivory.
 
 ## Newsletter confirmation page (rebuilt 2026-11-27)
 

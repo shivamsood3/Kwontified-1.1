@@ -70,7 +70,9 @@ export function sequence(html) {
   return blocks(html).map((bl) => {
     const h = html.slice(bl.start, bl.end), g = ground(h);
     const q = !g.fixed && /<h2\b[^>]*>\s*(?:<[^>]+>\s*)*Questions\b/.test(h); // "Questions executives ask" and kin
-    return { ...bl, ...g, pinned: q ? "mist" : undefined, label: label(h) };
+    // an article body runs on from its header, which sits on the page ground: it stays Ivory (QA ux-r5-01)
+    const art = !g.fixed && /<article\b[^>]*data-art="body"/.test(h);
+    return { ...bl, ...g, pinned: art ? "ivory" : q ? "mist" : undefined, label: label(h) }; // an article body that asks questions inside is still an article body
   }).filter((s) => !s.skip);
 }
 function label(h) {
@@ -145,7 +147,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let n = 0, rep = 0, por = 0; const lines = [];
     for (const f of pages()) {
       n++;
-      for (const p of problems(fs.readFileSync(f, "utf8"))) { p.startsWith("Porcelain") ? por++ : rep++; if (lines.length < 40) lines.push(`${path.relative(KQ, f)}: ${p}`); }
+      for (const p of problems(fs.readFileSync(f, "utf8"))) { if (p.startsWith("Porcelain")) por++; else rep++; if (lines.length < 40) lines.push(`${path.relative(KQ, f)}: ${p}`); }
     }
     if (rep || por) { console.log(`FAIL ${n} pages, ${rep} repeats, ${por} porcelain section grounds\n` + lines.join("\n")); process.exit(1); }
     console.log(`PASS ${n} pages, 0 repeats, 0 porcelain section grounds`);
@@ -165,7 +167,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         out += bl; at = s.end;
       });
       out += html.slice(at);
-      if (out.includes('data-ground="haze"') && !out.includes("data-kq-haze")) out = out.replace("</head>", () => `<style data-kq-haze>[data-ground="haze"] [style*="color: #626366"],[data-ground="haze"] [style*="color:#626366"]{color:#4E5A66!important}</style></head>`);
+      if (out.includes('data-ground="haze"') && !out.includes("data-kq-haze")) out = out.replace("</head>", () => `<style data-kq-haze>[data-ground="haze"] [style*="color: #626366"],[data-ground="haze"] [style*="color:#626366"]{color:#4E5A66!important}[data-ground="haze"] .kq-sib-a>span{color:#4E5A66!important}</style></head>`);
       if (touched) { fs.writeFileSync(f, out); changed++; }
       const left = problems(out);
       if (left.length) { console.error(`site-rhythm: ${path.relative(KQ, f)} still has: ${left[0]}`); process.exit(1); }

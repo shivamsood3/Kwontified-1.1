@@ -310,6 +310,16 @@ function header(html, route, f) {
   const menu = m[0], rest = head.replace(menu, "\u0000");
   if (rest.split("\u0000").length !== 2) fail(`${f}: expected one phone menu`);
   head = desktop(rest, route, f).replace("\u0000", () => mobile(menu, route, f));
+  // the current section's top link is gold on desktop (navy in the phone menu) and the others plain. The pages
+  // wrote these colours inline and two had them on the wrong link (QA ux-r5-04), so they follow the route here.
+  const TOP = ["/capabilities", "/channels", "/work", "/why-kwontified", "/perspectives", "/about"];
+  const sec = TOP.find((t) => route === t || route.startsWith(t + "/"));
+  head = head.replace(/<a href="(\/[a-z-]*)"([^>]*?)style="color: #(F8F6F1|DCBF85|262524|102A4C); text-decoration: none">/g, (all, href, mid, col) => {
+    if (!TOP.includes(href)) return all;
+    const desk = col === "F8F6F1" || col === "DCBF85";
+    const want = href === sec ? (desk ? "DCBF85" : "102A4C") : desk ? "F8F6F1" : "262524";
+    return `<a href="${href}"${mid}style="color: #${want}; text-decoration: none">`;
+  });
   // the header button is the current page on the contact page
   if (route === "/contact") head = head.replace(/<a (class="kq-btn" )?href="\/contact"/g, (x) => x.replace("<a ", '<a aria-current="page" '));
   return html.slice(0, a) + head + html.slice(b);

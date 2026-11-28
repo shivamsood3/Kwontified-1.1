@@ -172,6 +172,16 @@ function renderArchive(template, a) {
   h = setMeta(h, 'link rel="canonical"', "href", a.canon);
   h = setMeta(h, 'meta property="og:url"', "content", a.canon);
   // page regions
+  // a short breadcrumb label that is only the start of the title (cut mid-phrase in the source, e.g. "A Brand
+  // Store as the") reads as broken in the trail and in search results: the trail uses the whole title (QA seo-r5-02)
+  const plain = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  // A label that is a clean head of the title ("Holiday 2026" before ": the season ...") stays; one ending in a colon
+  // drops it.
+  {
+    const c = plain(a.crumb), t = plain(a.title);
+    if (c.endsWith(":")) a = { ...a, crumb: String(a.crumb).replace(/:\s*$/, "") };
+    else if (c && c !== t && t.startsWith(c) && t[c.length] !== ":") a = { ...a, crumb: a.title };
+  }
   for (const k of ["crumb", "kicker", "title", "byline"]) h = setInner(h, k, a[k]);
   if (h.includes('data-art="img"')) {
     h = setOpenAttr(h, "img", "src", a.img);

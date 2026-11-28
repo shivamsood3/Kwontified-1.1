@@ -341,7 +341,7 @@ ${salesRec}</section>`;
   const wkCols = WK.spend.map((s, i) => `<span class="col"><b style="bottom:calc(${h(WK.adSales[i] * 1000, MAXW)} + 2px)">${WK.roas[i].toFixed(2)}x</b><i class="c0" style="height:${h(s * 1000, MAXW)}"></i><i class="c2" style="height:${h(WK.adSales[i] * 1000, MAXW)}"></i></span>`).join("");
   const k = (v) => usd(r100(v * 1000));
   const wkAlt = `Ad spend and ad sales by week, Aug 25 to Oct 19, all channels: spend went from ${k(WK.spend[0])} to ${k(WK.spend[7])} a week and ad sales from ${k(WK.adSales[0])} to ${k(WK.adSales[7])}, a ROAS of ${WK.roas[0].toFixed(2)}x to ${WK.roas[7].toFixed(2)}x.`;
-  const adChart = card("Ad spend and ad sales by week, all channels", legend([["c0", "Ad spend"], ["c2", "Ad sales"], ["rl", "ROAS"]]),
+  const adChart = card("Ad spend and ad sales by week, all channels", legend([["c0", "Ad spend"], ["c2", "Ad sales"], ["rn", "ROAS above each week"]]),
     `<div class="kq-pt-chart kq-pt-weeks" role="img" aria-label="${wkAlt}"><div class="kq-pt-plot">${axis(MAXW, [0, 50000, 100000, 150000])}<span class="cols">${wkCols}</span></div><p class="xl">${WK.start.map((s) => `<small>${s}</small>`).join("")}</p></div>`);
   const TC = ["c0", "c1", "c2", "c3"];
   const typeAlt = `Amazon ad spend by ad type: ${TYPES.map(([kk, t]) => `${t} ${usd(typeSpend[kk])}`).join(", ")}.`;
@@ -497,7 +497,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt-leg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .kq-pt-leg i{width:12px;height:12px;border-radius:3px}
 .kq-pt .c0{background:#00618D}.kq-pt .c1{background:#4D8FB0}.kq-pt .c2{background:#99C0D1}.kq-pt .c3{background:#102A4C}.kq-pt .late{background:#C4242A}
-.kq-pt-leg .fc{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #4D8FB0}.kq-pt-leg .rl{width:14px;height:2px;border-radius:0;background:#102A4C}
+.kq-pt-leg .fc{background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #4D8FB0}.kq-pt-leg .rl{width:14px;height:2px;border-radius:0;background:#102A4C}.kq-pt-leg .rn{display:none}
 .kq-pt-leg .band{background:#D3E0E7}.kq-pt-leg .low{background:#C4242A}
 .kq-pt .kq-pt-btn{position:relative;display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #CFD5D9;border-radius:8px;background:#FFFFFF;white-space:nowrap;font-size:14px}
 .kq-pt .kq-pt-btn::after{content:"";position:absolute;inset:-4px 0}
@@ -542,6 +542,8 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt-cover .cb b{position:absolute;top:0;bottom:0;background:#D3E0E7}
 .kq-pt-cover .cb i{position:absolute;top:2px;bottom:2px;left:0;border-radius:2px;background:#00618D}.kq-pt-cover .cb i.low{background:#C4242A}
 .kq-pt .xl.cx{margin:6px 52px 0 162px!important}
+/* the middle label sits where 8 weeks falls on the track, not halfway between the outer labels (QA visual-25) */
+.kq-pt .xl.cx{display:block;height:18px}.kq-pt .xl.cx small{position:absolute;top:0;left:50%;transform:translateX(-50%)}.kq-pt .xl.cx small:first-child{left:0;transform:none}.kq-pt .xl.cx small:last-child{left:auto;right:0;transform:none}
 /* the campaign filter */
 .kq-pt-chips{display:flex;flex-wrap:wrap;gap:6px}
 .kq-pt-chips label{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid #CFD5D9;border-radius:999px;background:#FFFFFF;font-size:14px;cursor:pointer;white-space:nowrap}
@@ -571,7 +573,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 @media (max-width:760px){.kq-pt-search{display:none}.kq-pt-top{justify-content:space-between;height:56px}
 .kq-pt-sheet{padding:20px 16px}.kq-pt-h1{font-size:24px}.kq-pt-kpis{gap:8px;margin-top:16px!important}.kq-pt .kv{font-size:26px;line-height:34px}
 .kq-pt-kpis>li{padding:12px 16px}.kq-pt .kr{margin-top:2px;min-height:36px}.kq-pt .kd{margin-top:2px}
-.kq-pt-card{padding:16px}.kq-pt-plot{height:180px}.kq-pt-weeks .cols{gap:6px}.kq-pt-weeks .col>b{display:none}.kq-pt-leg .rl,.kq-pt-leg .rl+*{display:none}.kq-pt-leg span:has(.rl){display:none}
+.kq-pt-card{padding:16px}.kq-pt-plot{height:180px}.kq-pt-weeks .cols{gap:6px}.kq-pt-weeks .col>b{display:none}.kq-pt-leg span:has(.rn){display:none}
 .kq-pt-weeks .xl small{flex:none;display:none}.kq-pt-weeks .xl small:first-child,.kq-pt-weeks .xl small:last-child{display:block}
 #kq-pt-prod,#kq-pt-camp,#kq-pt-inv{min-width:560px}.kq-pt tbody th{position:sticky;left:0;z-index:1;background:#FFFFFF;padding-right:12px;box-shadow:1px 0 0 var(--rule);white-space:normal;min-width:118px;max-width:150px}
 .kq-pt-cover li{grid-template-columns:118px minmax(0,1fr) 36px;gap:8px}.kq-pt .xl.cx{margin:6px 44px 0 126px!important}

@@ -403,6 +403,62 @@ check("R31", () => {
   catch (e) { return [String(e.stdout || e.message).split("\n").slice(0, 6).join(" | ")]; }
 });
 
+// ---------------------------------------------------------------- round-5 QA fixes (2026-11-28)
+check("R32", () => {
+  // ux-r5-01 / ux-r5-03: an article body runs on from its header (same ground) and ends with space before the
+  // next band; no #626366 text on Haze anywhere on the article (the previous / next labels)
+  const news = allRoutes.find((r) => /^\/perspectives\/news\/./.test(r)), press = allRoutes.find((r) => /^\/perspectives\/press-releases\/./.test(r));
+  const routes = ["/perspectives/holiday-season-starts-october", news, press, "/es/perspectives/holiday-season-starts-october"].filter(Boolean);
+  return rendered(`(w) => { const o = []; const body = document.querySelector('main [data-space-art]'); if (!body) return ['no article body marked data-space-art'];
+    const head = body.previousElementSibling; const bg = (e) => getComputedStyle(e).backgroundColor; const page = bg(document.body);
+    const hb = head && bg(head) !== 'rgba(0, 0, 0, 0)' ? bg(head) : page, bb = bg(body) !== 'rgba(0, 0, 0, 0)' ? bg(body) : page;
+    if (hb !== bb) o.push('article body ' + bb + ' differs from its header ' + hb);
+    const pb = parseFloat(getComputedStyle(body).paddingBottom); if (pb < (w < 761 ? 56 : 64) - 1) o.push('article body ends with ' + pb + 'px');
+    for (const s of document.querySelectorAll('main section, main nav')) { if (bg(s) !== 'rgb(214, 224, 234)') continue;
+      for (const e of s.querySelectorAll('p,span,li,a,time,strong')) if (getComputedStyle(e).color === 'rgb(98, 99, 102)' && e.textContent.trim()) { o.push('#626366 on Haze: ' + e.textContent.trim().slice(0, 30)); break; } }
+    return o; }`, routes, [1440, 390]);
+});
+check("R33", () => {
+  // content-48 / seo-r5-01: "Where we run it" counts channels as About and Home do (eight); no page says 9 or 10 channels
+  const f = [];
+  for (const r of allRoutes.filter((x) => /^\/capabilities\/./.test(x))) {
+    const m = (page(r) || "").match(/<p class="kq-wr-lead">([\s\S]*?)<\/p>/);
+    if (!m) continue;
+    const t = m[1].replace(/<[^>]+>/g, "");
+    if (/\b(9|10|nine|ten)\b/.test(t) || !/eight channels|^Run on [A-Z]/.test(t)) f.push(`${r}: "${t}"`);
+  }
+  for (const r of allRoutes) if (/Run on (9|10) channels/.test(page(r) || "")) f.push(`${r}: says 9 or 10 channels`);
+  return f;
+});
+check("R34", () => {
+  // ux-r5-04: the gold top link in the header is the page's own section, on every page
+  const TOP = ["/capabilities", "/channels", "/work", "/why-kwontified", "/perspectives", "/about"], f = [];
+  for (const r of allRoutes) {
+    const h = page(r); if (!h) continue;
+    const a = h.indexOf("<header"), b = h.indexOf("</header>"); if (a < 0) continue;
+    const route = r.replace(/^\/(es|fr|ko|zh)(?=\/|$)/, "") || "/";
+    const sec = TOP.find((t) => route === t || route.startsWith(t + "/"));
+    for (const m of h.slice(a, b).matchAll(/<a href="(\/[a-z-]*)"[^>]*style="color: #(DCBF85|102A4C); text-decoration: none"/g))
+      if (TOP.includes(m[1]) && m[1] !== sec) { f.push(`${r}: ${m[1]} is highlighted`); break; }
+  }
+  return f;
+});
+check("R35", () => {
+  // ux-r5-02 / function-r5-01 / ux-r5-05: the Capabilities matrix by keyboard. Every focusable link is visible when
+  // focused (not under the sticky column, not clipped), at 1440, 1024, 768 and 390; one landmark per name
+  return rendered(`(w) => { const o = []; const t = document.querySelector('#by-channel table'); if (!t) return ['no matrix'];
+    const st = document.createElement('style'); st.textContent = '*{scroll-behavior:auto!important}'; document.head.appendChild(st);
+    const links = [...t.querySelectorAll('a')].filter((a) => a.getClientRects().length && getComputedStyle(a).visibility !== 'hidden');
+    let hid = 0; for (const a of links) { a.focus(); const r = a.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y < 0 || y > innerHeight) { a.scrollIntoView({ block: 'center' }); }
+      const r2 = a.getBoundingClientRect(); const e = document.elementFromPoint(r2.left + r2.width / 2, r2.top + r2.height / 2);
+      if (r2.width < 4 || !e || !(e === a || a.contains(e))) { if (hid++ < 3) o.push('focused link not visible: ' + a.textContent.trim().slice(0, 30)); } }
+    if (hid > 3) o.push((hid - 3) + ' more');
+    const names = [...document.querySelectorAll('section[aria-labelledby],[role=region]')].map((e) => e.getAttribute('aria-label') || (document.getElementById(e.getAttribute('aria-labelledby')) || {}).textContent || '').filter(Boolean);
+    const dup = names.find((n, i) => names.indexOf(n) !== i); if (dup) o.push('two landmarks named ' + dup.trim());
+    return o; }`, ["/capabilities"], [1440, 1024, 768, 390]);
+});
+
 let bad = 0;
 for (const [id, fails] of results) {
   if (!fails.length) console.log(`PASS ${id}`);

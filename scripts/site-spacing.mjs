@@ -67,7 +67,8 @@ export function role(block, ctx) {
   const open = block.slice(0, block.indexOf(">") + 1);
   const cls = attr(open, "class"), id = attr(open, "id"), label = attr(open, "aria-label") + " " + attr(open, "data-kq-label");
   if (/\bkq-(hero|fh|close|ct|car|onpage)\b/.test(cls)) return "none";
-  if (/Article header/.test(label) || /data-art="body"/.test(block)) return "none";
+  if (/Article header/.test(label)) return "none";
+  if (/<article\b[^>]*data-art="body"/.test(block)) return "article"; // keeps its sides and top; standard space below (QA ux-r5-01)
   if (id === "by-channel") return "none"; // the Capabilities matrix keeps its own (the client portal section is standard)
   if (/<h1\b/.test(block) && !ctx.only) return "none"; // a page header (a page whose one section is its whole body is standard)
   // a long-form body with full-bleed pictures (a job description): like an article body it keeps its
@@ -102,9 +103,10 @@ export function apply(html, file) {
     const end = block.indexOf(">") + 1;
     let open = block.slice(0, end), rest = block.slice(end);
     const r = role(block, ctx);
-    open = setAttr(open, "data-space", r === "body" ? "none" : r);
+    open = setAttr(open, "data-space", r === "body" || r === "article" ? "none" : r);
     if (r === "body") open = setAttr(open, "data-space-body", "");
-    if (r !== "none" && r !== "body") {
+    if (r === "article") open = setAttr(open, "data-space-art", "");
+    if (r !== "none" && r !== "body" && r !== "article") {
       // padding written on the inner wrapper (Home's sections) moves to the section
       rest = rest.replace(/^(\s*<div\b)([^>]*)>/, (all, tag, attrs) => {
         const st = attr(attrs, "style");
@@ -153,7 +155,10 @@ main [data-space="standard"]>div>div[aria-hidden="true"][style*="height: 3px"]:f
 /* a picture box the same navy as its section adds invisible space (Agentic Commerce's opening) */
 main [data-space][style*="background: #102A4C"] div[style*="background: #102A4C; padding:"]{padding:0!important}
 main [data-space="compact"]:not(#kq-s):not(#kq-t).kq-sib .kq-sib-a{padding-top:0!important;padding-bottom:0!important}
+/* an article body runs on from its header (same ground), and ends with standard space before the next band */
+main [data-space-art]:not(#kq-s):not(#kq-t){padding-bottom:${S}!important}
 @media (max-width:760px){
+main [data-space-art]:not(#kq-s):not(#kq-t){padding-bottom:56px!important}
 main [data-space="standard"]:not(#kq-s):not(#kq-t),main [data-space-body]:not(#kq-s):not(#kq-t){padding-top:56px!important;padding-bottom:56px!important}
 main [data-space="compact"]:not(#kq-s):not(#kq-t){padding-top:48px!important;padding-bottom:48px!important}
 main [data-space="compact"]:not(#kq-s):not(#kq-t).kq-sib .kq-sib-all{padding:20px 0 0!important}

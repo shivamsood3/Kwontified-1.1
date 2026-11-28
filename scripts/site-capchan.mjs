@@ -213,6 +213,9 @@ const CSS = `<style data-kq-capchan>
 .kq-mx-card{margin-top:40px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px;overflow:hidden}
 /* position: relative keeps the cells' absolutely placed labels inside the scroller, so only it scrolls (the page scrolled sideways at 768) */
 .kq-mx-scroll{overflow-x:auto;overscroll-behavior-x:contain;position:relative}
+/* keyboard: a focused cell scrolls clear of the sticky first column (QA function-r5-01) */
+.kq-mx-scroll{scroll-padding-inline-start:244px;scroll-padding-inline-end:8px}
+table.kq-mx td a{scroll-margin-inline:8px}
 /* table.kq-mx: the header's menu button is also .kq-mx, so every rule here names the table */
 table.kq-mx:hover{background:none}
 table.kq-mx{display:table;flex:none;width:100%;min-width:1000px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:auto;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.3}
@@ -246,6 +249,8 @@ table.kq-mx:has(tbody tr>:nth-child(10):is(:hover,:focus-within),.kq-mx-ch>:nth-
 table.kq-mx:has(tbody tr>:nth-child(11):is(:hover,:focus-within),.kq-mx-ch>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr>:nth-child(11),.kq-mx-ch>:nth-child(10)){background:#EDF1F5}
 table.kq-mx a:focus-visible{outline:3px solid #00618D;outline-offset:-3px}
 .kq-mx-note{margin:16px 0 0;font-size:15px;color:#626366}
+/* forced colours: the marks and dashes use system colours (QA ux-r5-06) */
+@media (forced-colors:active){table.kq-mx .kq-mx-y circle{fill:CanvasText}table.kq-mx .kq-mx-y path{stroke:Canvas}.kq-mx-n{background:none;height:0;border-top:2px solid CanvasText}}
 /* a channel's figure on its index card */
 .kq-cc-tfig{display:block;margin-top:18px;padding-top:16px;border-top:1px solid #C5CCD3}
 .kq-cc-tn{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;color:#102A4C;font-variant-numeric:tabular-nums;transition:color .2s}
@@ -271,7 +276,8 @@ main a[href="/work/creative"]{min-height:44px;display:inline-flex;align-items:ce
 .kq-mx-card{background:none;border:0;border-radius:0;overflow:visible;margin-top:28px}
 .kq-mx-scroll{overflow:visible}
 table.kq-mx{min-width:0}
-table.kq-mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* the channel header row is not shown on cards; each chip names its channel (QA ux-r5-02: hidden links left the tab order) */
+table.kq-mx thead{display:none}
 table.kq-mx,table.kq-mx tbody,table.kq-mx tr{display:block}
 table.kq-mx tbody tr{margin-top:12px;padding:16px 20px 20px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px}
 table.kq-mx tbody tr>*{background:none!important;border:0!important}
@@ -621,7 +627,13 @@ for (const c of CAPS) {
   // "Where we run it": the same channels, grouped, after the services and before the featured case
   // (refinement 10; it replaces the "Where this applies" chips under the hero)
   const own = c.route === "/capabilities/agentic-commerce" ? ", and on your brand’s own site" : "";
-  const lead = chans.length === 1 ? `Run on ${chans[0].name}${note ? ", for Vendor Central and Seller Central accounts" : ""}.` : `Run on ${chans.length} channels${own}.`;
+  // the count is of channels, as About and Home count them (eight): Amazon brand programs and International
+  // are pages about Amazon, not channels of their own (QA content-48, seo-r5-01)
+  const PAGES_NOT_CHANNELS = ["/channels/amazon/brand-programs", "/channels/international"];
+  const nCh = chans.filter((ch) => !PAGES_NOT_CHANNELS.includes(ch.route)).length;
+  const nAll = CHANNELS.length - PAGES_NOT_CHANNELS.length;
+  const WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+  const lead = chans.length === 1 ? `Run on ${chans[0].name}${note ? ", for Vendor Central and Seller Central accounts" : ""}.` : nCh === nAll ? `Run on all ${WORD[nAll]} channels we manage${own}.` : `Run on ${WORD[nCh]} of the ${WORD[nAll]} channels we manage${own}.`;
   const groups = GROUPS.map(([g, rs]) => [g, chans.filter((ch) => rs.includes(ch.route))]).filter(([, cs]) => cs.length);
   const wr = `<section id="where-we-run-it" class="kq-wr" aria-labelledby="where-we-run-it-title">${WRAP}<h2 id="where-we-run-it-title" style="${H2}">Where we run it</h2><p class="kq-wr-lead">${lead}</p>` +
     `<div class="kq-wr-g">${groups.map(([g, cs]) => `<div><h3>${g}</h3><ul>${cs.map((ch) => `<li><a href="${ch.route}#capabilities">${ch.name}</a></li>`).join("")}</ul></div>`).join("")}</div></div></section>`;
@@ -665,14 +677,18 @@ if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on"
   const cell = (cap, ch) => {
     const k = firstOf.has(ch.route) ? "kq-mx-gs " : "";
     return TRUTH.get(ch.route).has(cap.route)
-      ? `<td role="cell"${k ? ` class="${k.trim()}"` : ""}><a href="${ch.route}#capabilities">${CHECK}<span class="kq-mx-cn">${ch.short || ch.name}<span class="kq-sr">: ${cap.name}</span></span></a></td>`
-      : `<td role="cell" class="${k}kq-mx-no"><span class="kq-mx-n" aria-hidden="true"></span><span class="kq-sr">${ch.short || ch.name}: not listed</span></td>`;
+      ? `<td role="cell"${k ? ` class="${k.trim()}"` : ""}><a href="${ch.route}#capabilities">${CHECK}<span class="kq-mx-cn">${ch.name}<span class="kq-sr">: ${cap.name}</span></span></a></td>`
+      : `<td role="cell" class="${k}kq-mx-no"><span class="kq-mx-n" aria-hidden="true"></span><span class="kq-sr">${ch.name}: not listed</span></td>`;
   };
-  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px); background: #D6E0EA">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">A mark means that channel’s page describes how we run the capability there. Choose one to read it.</p>` +
-    `<div class="kq-mx-card"><div class="kq-mx-scroll" role="region" tabindex="0" aria-labelledby="by-channel-title"><table class="kq-mx" role="table" aria-labelledby="by-channel-title"><thead role="rowgroup">` +
+  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px); background: #D6E0EA">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">Each capability links to the channels whose pages describe how we run it there.</p>` +
+    `<div class="kq-mx-card"><div class="kq-mx-scroll" role="region" tabindex="0" aria-label="Table, scrolls sideways"><table class="kq-mx" role="table" aria-labelledby="by-channel-title"><thead role="rowgroup">` +
     `<tr role="row"><td role="cell" class="kq-mx-corner" rowspan="2"></td>${GROUPS.map(([g, rs]) => `<th role="columnheader" scope="colgroup" colspan="${rs.length}" class="kq-mx-g kq-mx-gs">${g}</th>`).join("")}</tr>` +
     `<tr role="row" class="kq-mx-ch">${CHANNELS.map((ch) => `<th role="columnheader" scope="col"${gs(ch)}><a href="${ch.route}">${ch.short || ch.name}</a></th>`).join("")}</tr></thead><tbody role="rowgroup">` +
-    CAPS.map((cap) => `<tr role="row"><th role="rowheader" scope="row"><a href="${cap.route}">${cap.name}</a></th>${CHANNELS.map((ch) => cell(cap, ch)).join("")}</tr>`).join("") + "</tbody></table></div></div></div></section>";
+    CAPS.map((cap) => `<tr role="row"><th role="rowheader" scope="row"><a href="${cap.route}">${cap.name}</a></th>${CHANNELS.map((ch) => cell(cap, ch)).join("")}</tr>`).join("") + "</tbody></table></div></div>" +
+    // keyboard: a focused cell that is cut off at either side of the scroller, or sits under the sticky first
+    // column, scrolls fully into view (browsers leave partly visible cells where they are; QA function-r5-01)
+    `<script>(function(){var s=document.querySelector('#by-channel .kq-mx-scroll');if(!s)return;s.addEventListener('focusin',function(e){var a=e.target;if(!a.closest||!a.closest('td,thead th')||s.scrollWidth<=s.clientWidth)return;var b=s.getBoundingClientRect(),r=a.getBoundingClientRect(),h=s.querySelector('tbody th'),l=b.left+(h?h.getBoundingClientRect().width:0)+4,rt=b.right-4;if(r.right>rt)s.scrollLeft+=Math.ceil(r.right-rt);else if(r.left<l)s.scrollLeft-=Math.ceil(l-r.left);});})();</script>` +
+    "</div></section>";
   if (count(table, 'class="kq-mx-y"') + count(table, 'class="kq-mx-n"') !== CAPS.length * CHANNELS.length) fail(`${P.file}: a capability-by-channel cell has no mark`);
   P.parts.splice(i + 1, 0, table);
 }

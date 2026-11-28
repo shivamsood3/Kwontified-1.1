@@ -128,7 +128,7 @@ who = who.replace(/(<h3 style="[^"]*">What we do<\/h3><ul style="[^"]*">)[\s\S]*
 {
   const m = who.match(/<p style="(margin: 0; max-width: 36em;[^"]*)">Kwontified runs marketplace businesses for premium consumer brands[\s\S]*?<\/p><p style="([^"]*)">Our reporting covers sales and margin, and explains what moved them\.<\/p>/) || fail("About: the Who we are paragraphs changed");
   who = who.replace(m[0], () => `<p style="${m[1]}">Kwontified is a marketplace agency. We run the marketplace and social commerce business for consumer brands in almost every category, from apparel, beauty and consumer packaged goods to consumer electronics, home goods and pet products.</p>` +
-    `<p style="${m[2]}">One team runs advertising, creative, operations, forecasting and reporting for vendor and seller accounts, reports on sales and margin with what moved them, and prepares brands for AI shopping assistants.</p>`);
+    `<p style="${m[2]}">One team runs advertising, creative, operations and forecasting for vendor and seller accounts, reports sales and margin with what moved them, and prepares brands for AI shopping assistants.</p>`);
 }
 who = withId(who, "who");
 
@@ -497,13 +497,24 @@ const whyWords = finish(W, whyMain, "why-kwontified.html");
   let h = read(f);
   const vals = [...W.by["Our values"].matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [m[1].trim(), m[2].trim()]);
   if (vals.length !== 8) fail("expected eight values with their meanings, found " + vals.length);
-  const first = (t) => (t.match(/^[\s\S]*?[.!?](?=\s|$)/) || [t])[0];
+  // each value as it applies to the person doing the work (the page is written to candidates; QA content-50).
+  // Same meaning as Our values on About, which speaks to clients.
+  const FOR_YOU = {
+    "Trust": "You do what you say, when you say you will.",
+    "Radical Transparency & Accountability": "You raise a problem the day you see it, with what you are doing about it.",
+    "Ownership Mentality": "You don’t wait to be asked.",
+    "Bias for Action": "When you see a risk, you deal with it before it causes harm.",
+    "White Gloves, Dirty Hands": "You bring senior-level polish to every meeting and deliverable, and you still read the search-term reports and case logs yourself.",
+    "We Raise the Bar Together": "Your work is reviewed before it reaches a client, and you say plainly when something can be better, including your own work.",
+    "Curious with Care": "You learn a client’s brand, customers and margins before you act, and you test ideas instead of assuming them.",
+    "Same Team, Same Mission": "You work to one shared plan with the client’s team, and you step up when a quarter gets hard.",
+  };
   const at = h.indexOf("Questions candidates ask"), sec = h.lastIndexOf("<section", at);
   if (at < 0 || sec < 0) fail("Careers: no questions section to put the values before");
   if ((h.match(/class="kq-hire-card"/g) || []).length !== 4) fail('Careers: expected the four "Who we hire" cards (class kq-hire-card) in Careers.html');
   h = h.slice(0, sec) + section("values", "values", "#F8F6F1",
     `<h2 id="values-title" style="${H2}">The values we hire and work by</h2>` +
-    `<ul class="kq-vcards">${vals.map(([n, m]) => `<li class="kq-vcard"><h3>${n}</h3><p>${first(m)}</p></li>`).join("")}</ul><p style="margin: 32px 0 0"><a href="/about#values" style="font-size: 18px; color: #102A4C">What each one means in practice</a></p>`,
+    `<ul class="kq-vcards">${vals.map(([n]) => `<li class="kq-vcard"><h3>${n}</h3><p>${FOR_YOU[text(n)] || fail(`Careers: no candidate line for the value "${text(n)}"`)}</p></li>`).join("")}</ul><p style="margin: 32px 0 0"><a href="/about#values" style="font-size: 18px; color: #102A4C">What each one means in practice</a></p>`,
   ) + "\n" + h.slice(sec);
   const CCSS = `<style data-kq-careers>
 /* Careers (scripts/site-about.mjs): Who we hire, two by two; the values, four / two / one to a row */

@@ -70,6 +70,9 @@ const SLOTS = [
   ["channel results row", /< div\{1 1 300px\} </, sized(410, "92vw")],
   ["sign-in picture", /< div\{1 1 380px\} < div\[mw1040\]/, sized(500, 700)],
   ["half-width still life", /< div\{1 1 520px\} </, sized(520)],
+  // Why Kwontified: a picture beside its text (half of 1312), and the small picture under a heading (QA visual-24)
+  ["Why split picture", /< div\.kq-ab-split-pic\b/, sized(650, "92vw")],
+  ["Why heading picture", /< div\.kq-ab-headpic\b/, sized(360, 640)],
 ];
 
 // The open elements around each <img>, read with a small tokenizer (the pages are generated, so
