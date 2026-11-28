@@ -20,11 +20,21 @@
 // written the logo files. The capability, channel and case study pages get a link to Why
 // Kwontified beside their review button, and Careers gets the values in short.
 //
+// 2026-11-28 refinements (design 2026-11-28-site-refinements, items 5, 9, 12, 13, 15, 16, 17, 20,
+// 22, 23): About drops the client logos and quotes, says Kwontified was founded in Seattle (Atlanta
+// is the headquarters), rewrites Who we are, What we do, Our story, the hero's supporting line and
+// the leadership summaries (no education, Elaine on the Amazon Fashion team), shows the press as six
+// logo cards plus a logo band, and shows one skyline picture per office. Why Kwontified splits the
+// comparison into its own section, turns how we work, the omni-channel strategy and the data
+// section into steps, contrasts and columns with figure callouts, and shows the four client quotes
+// (QUOTES in site-logos.mjs) in place of the logos. Careers gets value cards with their meanings.
+//
 // Runs after site-contact.mjs and before site-seo.mjs. Fails if a section it expects is
 // missing or renamed, so a new export is looked at before this rearranges it.
 import fs from "node:fs";
 import path from "node:path";
 import { portalSection, PORTAL_CSS } from "./portal-example.mjs";
+import { quotesBlock, QUOTES_CSS } from "./site-logos.mjs";
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "public/_kq");
@@ -69,19 +79,6 @@ const P = "margin: 0; max-width: 36em; font-size: clamp(18px, 1.53vw, 22px); lin
 const two = (left, right) => `<div style="display: flex; flex-wrap: wrap; gap: 40px 80px"><div style="flex: 1 1 360px; min-width: 0">${left}</div><div style="flex: 999 1 620px; min-width: 0">${right}</div></div>`;
 const section = (id, title, bg, body, dark = false) => `<section id="${id}" aria-labelledby="${id}-title" style="${PAD}; background: ${bg}${dark ? "; color: #F8F6F1" : ""}">${WRAP}${body}</div></section>`;
 const onPage = (items) => `<nav class="kq-onpage" aria-label="On this page"><ul>${items.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul></nav>`;
-
-const home = read("index.html");
-// the two client quotes, exactly as the home page has them
-const quotesAt = home.indexOf("What clients say");
-const quotes = [...home.slice(quotesAt, home.indexOf("</section>", quotesAt)).matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map((m) => m[0]);
-if (quotes.length !== 2 || !/Dr\. Brandt/.test(quotes[0]) || !/Vilebrequin/.test(quotes[1])) fail("the home page no longer has the two client quotes");
-for (const l of ["Selected clients", "Publications that have featured Kwontified"]) if (!home.includes(`<ul aria-label="${l}"`)) fail(`the home page list "${l}" is missing`);
-// Two sections, so the names and the words read as different things: the logos on the
-// lightest ground, then the two quotes on navy with a gold rule over each. `after` is whatever
-// follows the quotes inside the navy section (on Why Kwontified, the mid-page review button).
-const clients = (id, more, after) =>
-  section(id, "Selected clients", "#FDFCFA", `<h2 id="${id}-title" style="${H2}">Selected clients</h2><!--kq-logos:clients-->${more}`) + "\n" +
-  `<section id="${id}-say" class="kq-ab-say" aria-labelledby="${id}-say-title" style="${PAD}; background: #102A4C; color: #F8F6F1">${WRAP}<h2 id="${id}-say-title" style="${H2}; color: #F8F6F1">What clients say</h2><div class="kq-ab-quotes">${quotes.join("")}</div>${after}</div></section>`;
 
 need("/capabilities/retail-media", "/capabilities/creative-studio", "/capabilities/marketplace-operations", "/capabilities/analytics-forecasting", "/capabilities/agentic-commerce", "/capabilities/revenue-recovery",
   "/work", "/work/shortage-claims", "/work/sales-up-22-while-tacos-fell-3-7-points", "/about/careers", "/about/leadership", "/contact", "/client-sign-in", "/why-kwontified", "/about", "/perspectives");
@@ -214,33 +211,76 @@ const aboutMain = [
 // =====================================================================================
 // Why Kwontified
 // =====================================================================================
+// Who it suits (2026-11-28, item 12): the four fit statements as a 2 x 2 of short cards, the six
+// categories as a grid of tiles, the "Not on the list?" note under it.
 const fit = section("fit", "fit", "#E1E9F1", two(
   `<h2 id="fit-title" style="${H2}">Who we are the right fit for</h2><p style="margin: 24px 0 0; max-width: 26em">Kwontified is an agency. Our team runs your marketplace accounts from inside them; we do not sell software.</p>`,
   `<ul class="kq-ab-fit"><li>Consumer brands in almost any category that sells on marketplaces and social channels.</li><li>Sellers and vendors alike: seller accounts, vendor accounts or both, on one marketplace or several.</li><li>Brands at every stage, from launch to established.</li><li>Teams that want one partner accountable for advertising, creative, operations and reporting, working to a plan they approve.</li></ul>` +
   `<h3 class="kq-ab-sub kq-ab-catsh">Categories we work in</h3><dl class="kq-ab-cats">${CATEGORIES.map(([g, items]) => `<div><dt>${g}</dt><dd>${items}</dd></div>`).join("")}</dl><p class="kq-ab-catnote">Not on the list? If a product can be sold on these marketplaces and social channels, we will most likely work with it.</p>`,
-) + `<h3 class="kq-ab-sub" id="compare-title">Compared with the alternatives</h3><p style="margin: 10px 0 0; max-width: 40em">How the three usually differ.</p>
+));
+// Compared with the alternatives: its own section and heading; the Kwontified column stays navy,
+// with a check in each of its cells.
+const CHECK = '<svg class="kq-ab-ck" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.25" fill="#F8F6F1"></circle><path d="M6 10.3l2.7 2.7L14.2 7.4" fill="none" stroke="#102A4C" stroke-width="1.8" stroke-linecap="square"></path></svg>';
+const kq = (t) => `<td data-th="Kwontified"><span class="kq-ab-kq">${CHECK}<span>${t}</span></span></td>`;
+const compare = section("compare", "compare", "#F8F6F1", `<h2 id="compare-title" style="${H2}">Compared with the alternatives</h2><p style="margin: 24px 0 0; max-width: 40em">How the three usually differ.</p>
 <table class="kq-ab-cmp" aria-labelledby="compare-title"><thead><tr><td></td><th scope="col">An in-house team alone</th><th scope="col">Several specialist agencies</th><th scope="col">Kwontified</th></tr></thead><tbody>
-<tr><th scope="row">Who owns the plan</th><td data-th="An in-house team alone">Your team, alongside everything else it runs</td><td data-th="Several specialist agencies">Each agency, for its own channel or service</td><td data-th="Kwontified">One team, to one plan you approve across every marketplace</td></tr>
-<tr><th scope="row">Advertising, creative and operations</th><td data-th="An in-house team alone">Hired and managed role by role</td><td data-th="Several specialist agencies">Split across vendors, so advertising can outrun the stock behind it</td><td data-th="Kwontified">Run together: the team that plans your advertising also runs the account behind it</td></tr>
-<tr><th scope="row">Reporting</th><td data-th="An in-house team alone">Built and maintained by your team</td><td data-th="Several specialist agencies">A separate report from each vendor</td><td data-th="Kwontified">One portal: a dashboard for each channel and a written update every week</td></tr>
-<tr><th scope="row">Marketplace experience</th><td data-th="An in-house team alone">Depends on who you can hire</td><td data-th="Several specialist agencies">Deep in one specialty</td><td data-th="Kwontified">Led by operators who ran Amazon Fashion’s luxury goods P&amp;L</td></tr>
+<tr><th scope="row">Who owns the plan</th><td data-th="An in-house team alone">Your team, alongside everything else it runs</td><td data-th="Several specialist agencies">Each agency, for its own channel or service</td>${kq("One team, to one plan you approve across every marketplace")}</tr>
+<tr><th scope="row">Advertising, creative and operations</th><td data-th="An in-house team alone">Hired and managed role by role</td><td data-th="Several specialist agencies">Split across vendors, so advertising can outrun the stock behind it</td>${kq("Run together: the team that plans your advertising also runs the account behind it")}</tr>
+<tr><th scope="row">Reporting</th><td data-th="An in-house team alone">Built and maintained by your team</td><td data-th="Several specialist agencies">A separate report from each vendor</td>${kq("One portal: a dashboard for each channel and a written update every week")}</tr>
+<tr><th scope="row">Marketplace experience</th><td data-th="An in-house team alone">Depends on who you can hire</td><td data-th="Several specialist agencies">Deep in one specialty</td>${kq("Led by operators from the Amazon Fashion team and from digital marketing teams serving 11,000+ clients")}</tr>
 </tbody></table>`);
 
 let ops = withId(W.by["Built by operators"], "operators");
 ops = once(ops, ">Built by operators</h2>", ">Led by people who ran these businesses</h2>", "Why: the operators heading");
-let solve = withId(W.by["How we solve problems"], "how");
-solve = once(solve, "we recovered $781K in shortage claims", 'we <a href="/work/shortage-claims" style="color: #102A4C">recovered $781K in shortage claims</a>', "Why: the shortage claims result");
-let omni = W.by["One agile omni-channel strategy"];
+
+// The three restructured sections share their pieces: the export's still life and its "What you
+// see" box, a figure callout for the linked result.
+const partsOf = (sec, what) => ({
+  img: (sec.match(/<img\b[^>]*>/) || fail(`Why: ${what} has no picture`))[0],
+  see: (sec.match(/<div style="margin-top: 40px; padding: 28px 32px;[^"]*">\s*<p[^>]*>What you see<\/p>[\s\S]*?<\/div>/) || fail(`Why: ${what} has no "What you see" box`))[0].replace('<div style="margin-top: 40px; ', '<div class="kq-ab-see" style="margin-top: 0; '),
+  paras: [...sec.matchAll(/<p style="margin: 0; max-width: 36em;[^"]*">([\s\S]*?)<\/p>/g)].map((m) => m[1]),
+});
+const figure = (nums, caption) => `<figure class="kq-ab-fig"><div class="kq-ab-fign">${nums.map(([n, l]) => `<p><span>${n}</span>${l}</p>`).join("")}</div><figcaption>${caption}</figcaption></figure>`;
+const split = (img, right) => `<div class="kq-ab-split"><div class="kq-ab-split-pic">${img}</div><div class="kq-ab-split-txt">${right}</div></div>`;
+const sameText = (got, want, what) => { if (text(got) !== text(want)) fail(`Why: the ${what} changed.\n   expected: ${text(want)}\n   found:    ${text(got)}`); };
+
+// How we solve problems (item 12): three steps from the existing sentences, then the $781K result
+// as a figure callout, then "What you see".
+const solveSrc = W.by["How we solve problems"], sv = partsOf(solveSrc, "How we solve problems");
+sameText(sv.paras.join(" "), "We find the cause before we choose the fix. A drop in sales gets traced through traffic, conversion, price, Buy Box, inventory and ad delivery until the data shows why it happened. Then we fix the problem and the process that allowed it. For a kitchen appliance vendor, we recovered $781K in shortage claims, then fixed the causes and cut the shortage rate 72%.", "How we solve problems paragraph");
+const solve = section("how", "approach", "#E1E9F1", `<h2 id="how-title" style="${H2}">How we solve problems</h2>` +
+  `<ol class="kq-steps"><li><h3>Find the cause</h3><p>We find the cause before we choose the fix. A drop in sales gets traced through traffic, conversion, price, Buy Box, inventory and ad delivery until the data shows why it happened.</p></li>` +
+  `<li><h3>Fix the problem</h3><p>We fix the problem itself, with a recommendation and the numbers behind it.</p></li>` +
+  `<li><h3>Fix the process that allowed it</h3><p>Then we fix the process that allowed the problem, so it stops recurring.</p></li></ol>` +
+  split(sv.img, figure([["$781K", "recovered in shortage claims"], ["72%", "cut in the shortage rate"]], 'For a kitchen appliance vendor, we <a href="/work/shortage-claims">recovered $781K in shortage claims</a>, then fixed the causes and cut the shortage rate 72%.') + sv.see));
+
+// One agile omni-channel strategy (item 12): the old plan against ours, from the first two
+// paragraphs; three principles from the third and fourth; "What you see".
+const omniSrc = W.by["One agile omni-channel strategy"], om = partsOf(omniSrc, "One agile omni-channel strategy");
+let oparts;
 {
-  const m = omni.match(/<p style="(margin: 0; max-width: 36em;[^"]*)">(A traditional multi-channel plan[\s\S]*?)<\/p>/) || fail("Why: the omni-channel paragraph changed");
-  const cuts = ["We work differently.", "It is agile because", "Within a channel we work the way you prefer."];
-  let rest = m[2]; const parts = [];
-  for (const c of cuts) { const i = rest.indexOf(c); if (i < 1) fail(`Why: the omni-channel paragraph no longer has "${c}"`); parts.push(rest.slice(0, i).trim()); rest = rest.slice(i); }
-  parts.push(rest.trim());
-  omni = omni.replace(m[0], () => parts.map((p, i) => `<p style="${i ? m[1].replace("margin: 0;", "margin: 18px 0 0;") : m[1]}">${p}</p>`).join(""));
+  const all = om.paras.join(" ");
+  const cuts = ["We work differently.", "It is agile because", "It stays yours:", "Within a channel we work the way you prefer."];
+  let rest = all; oparts = [];
+  for (const c of cuts) { const i = rest.indexOf(c); if (i < 1) fail(`Why: the omni-channel paragraph no longer has "${c}"`); oparts.push(rest.slice(0, i).trim()); rest = rest.slice(i); }
+  oparts.push(rest.trim());
+  if (!oparts[0].startsWith("A traditional multi-channel plan")) fail("Why: the omni-channel paragraph no longer starts with the traditional plan");
 }
-let data = W.by["Decisions made from your data"];
-data = once(data, "Amazon sales grew 22% while TACoS fell 3.7 points", '<a href="/work/sales-up-22-while-tacos-fell-3-7-points" style="color: #102A4C">Amazon sales grew 22% while TACoS fell 3.7 points</a>', "Why: the pet supplements result");
+const omni = section("omni-channel", "omni", "#F8F6F1", two(
+  `<h2 id="omni-channel-title" style="${H2}">One agile omni-channel strategy</h2><div class="kq-ab-headpic">${om.img}</div>`,
+  `<div class="kq-contrast"><div><h3>A traditional multi-channel plan</h3><p>${oparts[0]}</p></div><div class="kq-contrast-ours"><h3>One agile omni-channel strategy</h3><p>${oparts[1].replace(/^We work differently\.\s*/, "")}</p></div></div>`,
+)) .replace(/<\/div><\/section>$/, () => `<ul class="kq-ab-principles"><li><h3>Built per channel</h3><p>${oparts[4]}</p></li><li><h3>Reviewed weekly</h3><p>${oparts[2]}</p></li><li><h3>Your approval</h3><p>${oparts[3]}</p></li></ul>${om.see}</div></section>`);
+
+// Decisions made from your data (item 12): three columns from the existing sentences, the pet
+// supplements result as a figure callout linked to its case study, "What you see".
+const dataSrc = W.by["Decisions made from your data"], dt = partsOf(dataSrc, "Decisions made from your data");
+sameText(dt.paras.join(" "), "Every recommendation starts with your own account data: sales, traffic, search terms, inventory and ad performance across every marketplace you sell on. Benchmarks give context. Your data decides. We judge spend on profit and incrementality. For a pet supplements brand, Amazon sales grew 22% while TACoS fell 3.7 points. Forecasts come in conservative, standard and reach scenarios, so you plan against a range.", "data paragraph");
+if (!dataSrc.includes('<a href="/work" style="font-size: 18px">See the case studies</a>')) fail("Why: the data section's case studies link changed");
+const data = section("your-data", "data", "#E1E9F1", `<h2 id="your-data-title" style="${H2}">Decisions made from your data</h2>` +
+  `<div class="kq-cols3"><div><h3>Your account data</h3><p>Every recommendation starts with your own account data: sales, traffic, search terms, inventory and ad performance across every marketplace you sell on.</p></div>` +
+  `<div><h3>Benchmarks for context</h3><p>Benchmarks give context. Your data decides. We judge spend on profit and incrementality.</p></div>` +
+  `<div><h3>Forecasts as ranges</h3><p>Forecasts come in conservative, standard and reach scenarios, so you plan against a range.</p></div></div>` +
+  split(dt.img, figure([["+22%", "Amazon sales"], ["−3.7 pts", "TACoS"]], 'For a pet supplements brand, <a href="/work/sales-up-22-while-tacos-fell-3-7-points">Amazon sales grew 22% while TACoS fell 3.7 points</a>. <a href="/work">See the case studies</a>') + dt.see));
 
 const btn = (A.by["Get a first read on your marketplace business."].match(/<a class="kq-btn kq-btn-light" href="\/contact"[^>]*>/) || fail("no review button to copy"))[0];
 const midCta = `<div class="kq-ab-ask"><p>Want to see where we would start on your account? A senior team member reads every request.</p>${btn}Request a marketplace review</a></div>`;
@@ -274,11 +314,13 @@ let faq = withId(W.by["Questions executives ask"], "questions");
   faq = once(faq, "Tables export to CSV or Excel.", "Tables export to CSV.", "Why: the portal question's export sentence");
 }
 
-const whyClients = clients("clients", `<p style="margin: 32px 0 0"><a href="/work" style="font-size: 18px; color: #102A4C">See the case studies</a></p>`, midCta);
+// What clients say (items 21, 22): the four quotes on navy, the same block as Home, then the
+// mid-page review button. No client logos here (item 5: Home only).
+const clientsSay = `<section id="clients-say" class="kq-ab-say" aria-labelledby="clients-say-title" style="${PAD}; background: #102A4C; color: #F8F6F1">${WRAP}<h2 id="clients-say-title" style="${H2}; color: #F8F6F1">What clients say</h2><div class="kq-ab-quotewrap">${quotesBlock()}</div>${midCta}</div></section>`;
 const whyMain = [
   W.by["Why brands choose Kwontified."],
-  onPage([["#fit", "Who it suits"], ["#how", "How we work"], ["#clients", "Clients"], ["#portal", "The portal"], ["#first-50-days", "First 50 days"], ["#commitments", "Commitments"], ["#questions", "Questions"]]),
-  fit, ops, solve, withId(omni, "omni-channel"), withId(data, "your-data"), whyClients, portal,
+  onPage([["#fit", "Who it suits"], ["#how", "How we work"], ["#clients-say", "Clients"], ["#portal", "The portal"], ["#first-50-days", "First 50 days"], ["#commitments", "Commitments"], ["#questions", "Questions"]]),
+  fit, compare, ops, solve, omni, data, clientsSay, portal,
   withId(A.by["Data and AI behind the work"], "data-ai"), withId(A.by["How an engagement starts"], "first-50-days"), commitments, faq, W.by["See how we would run your business."],
 ].join("\n");
 
@@ -287,9 +329,8 @@ const CSS = `<style data-kq-about>
 /* About and Why Kwontified (scripts/site-about.mjs) */
 main section[id]{scroll-margin-top:96px}
 /* these two pages carry many sections: closer together than the export's default */
-main>section:not(.kq-hero):not(.kq-close):not(.kq-ab-mid){padding-top:clamp(56px,6.2vw,96px)!important;padding-bottom:clamp(56px,6.2vw,96px)!important}
-.kq-ab-logowrap ul{gap:14px 40px!important;justify-content:center}
-.kq-ab-logowrap li{flex:0 1 180px!important}
+main>section:not(.kq-hero):not(.kq-close):not(.kq-ab-mid):not(.kq-ab-flush){padding-top:clamp(56px,6.2vw,96px)!important;padding-bottom:clamp(56px,6.2vw,96px)!important}
+.kq-ab-flush>div:first-child{padding-top:clamp(56px,6.2vw,96px)!important;padding-bottom:clamp(48px,5vw,80px)!important}
 @media (min-width:1100px){.kq-ab-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .kq-onpage{background:#F8F6F1;border-bottom:1px solid #D3D9DF;padding:0 clamp(20px,4.4vw,64px)}
 .kq-onpage ul{list-style:none;max-width:1312px;margin:0 auto;padding:0;display:flex;gap:0 28px;overflow-x:auto;scrollbar-width:none;font-size:16px}
@@ -301,68 +342,118 @@ main>section:not(.kq-hero):not(.kq-close):not(.kq-ab-mid){padding-top:clamp(56px
 .kq-ab-dates>div{display:flex;gap:20px;padding:14px 0;border-top:1px solid #D3D9DF}
 .kq-ab-dates dt{flex:0 0 72px;font-size:18px;font-weight:500;color:#102A4C}
 .kq-ab-dates dd{margin:0;font-size:18px;line-height:1.4}
-.kq-ab-logowrap{margin-top:40px}
-.kq-ab-quotes{margin-top:44px;display:flex;flex-wrap:wrap;gap:48px 64px}
-.kq-ab-quotes figure{padding-top:26px;border-top:2px solid #DCBF85}
-.kq-ab-quotes blockquote{font-size:clamp(20px,1.7vw,24px)!important;color:#F8F6F1}
-.kq-ab-quotes figcaption{color:#C9D4DF}.kq-ab-quotes figcaption span{color:#F8F6F1}
+/* press: six cards (outlet logo, date, headline), three by two, then the logo band */
+.kq-ab-press{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#press .kq-press-card{display:flex;flex-direction:column;gap:14px;height:100%;padding:28px;background:#FDFCFA}
+#press .kq-press-card:hover{background:#FDFCFA}
+#press .kq-press-card:hover .kq-press-title{text-decoration:underline;text-underline-offset:4px}
+.kq-press-logo{display:flex;align-items:center;height:44px}
+.kq-press-logo img{width:auto!important;max-width:100%;height:auto!important;max-height:44px}
+.kq-press-date{font-size:15px;color:#626366}
+.kq-press-title{font-size:21px;line-height:1.3;letter-spacing:-.01em;color:#262524}
+.kq-ab-band-title{margin:0 0 28px;font-weight:500;font-size:18px;line-height:1.3;color:#102A4C}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul[aria-label^="Publications"]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:28px 40px!important;margin:0;padding:0;list-style:none}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul>li{min-width:0;flex:none!important;display:flex;align-items:center;justify-content:center;min-height:52px}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul>li>img{max-width:100%!important;height:auto!important}
+/* What clients say (Why Kwontified): the shared quote cards on navy */
+${QUOTES_CSS}
+.kq-ab-quotewrap{margin-top:44px}
 .kq-ab-ask{margin-top:clamp(40px,5vw,72px);padding-top:clamp(28px,3vw,40px);border-top:1px solid #244676;display:flex;flex-wrap:wrap;gap:24px 64px;align-items:center;justify-content:space-between}
 .kq-ab-ask p{margin:0;font-size:clamp(20px,1.8vw,26px);line-height:1.3;letter-spacing:-.01em;max-width:26em}
 .kq-ab-offices{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:32px 24px}
-.kq-ab-offices figure{margin:0}
 .kq-ab-offices h3{margin:16px 0 0;font-weight:500;font-size:20px;line-height:1.25;color:#102A4C}
 .kq-ab-offices p{margin:6px 0 0;font-size:17px;line-height:1.5}
 .kq-ab-reach{margin:40px 0 0;display:flex;flex-wrap:wrap;gap:8px 36px;font-size:18px}
 .kq-ab-reach a{color:#102A4C;padding:8px 0}
-.kq-ab-fit{list-style:none;margin:0;padding:0;font-size:clamp(18px,1.53vw,22px);line-height:1.45}
-.kq-ab-fit li{padding:16px 0;border-top:1px solid #C5CCD3;max-width:34em}
-.kq-ab-fit li:last-child{border-bottom:1px solid #C5CCD3}
-.kq-ab-catsh{margin-top:40px}
-.kq-ab-cats{margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:0 40px;max-width:52em}
-.kq-ab-cats>div{padding:14px 0;border-top:1px solid #C5CCD3}
+/* Who it suits: four fit cards, two by two; the categories as tiles */
+.kq-ab-fit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:19px;line-height:1.45}
+.kq-ab-fit li{background:#FDFCFA;padding:24px 26px;color:#262524}
+.kq-ab-catsh{margin-top:48px}
+.kq-ab-cats{margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kq-ab-cats>div{background:#FDFCFA;padding:20px 22px}
 .kq-ab-cats dt{font-weight:500;font-size:17px;color:#102A4C}
-.kq-ab-cats dd{margin:4px 0 0;font-size:17px;line-height:1.45}
-.kq-ab-catnote{margin:18px 0 0;font-size:17px;line-height:1.5;max-width:34em}
-.kq-ab-cmp{width:100%;margin:28px 0 0;border-collapse:collapse;font-size:17px;line-height:1.45;background:#FDFCFA}
+.kq-ab-cats dd{margin:6px 0 0;font-size:16px;line-height:1.45;color:#262524}
+.kq-ab-catnote{margin:20px 0 0;font-size:17px;line-height:1.5;max-width:40em}
+/* Compared with the alternatives */
+.kq-ab-cmp{width:100%;margin:40px 0 0;border-collapse:collapse;font-size:17px;line-height:1.45;background:#FDFCFA}
 .kq-ab-cmp th,.kq-ab-cmp td{padding:18px 20px;text-align:left;vertical-align:top;border-bottom:1px solid #D3D9DF}
-.kq-ab-cmp thead th{font-weight:500;font-size:16px;color:#262524;background:#F8F6F1}
-.kq-ab-cmp thead td{background:#F8F6F1}
+.kq-ab-cmp thead th{font-weight:500;font-size:16px;color:#262524;background:#EDE6D9}
+.kq-ab-cmp thead td{background:#EDE6D9}
 .kq-ab-cmp tbody th{font-weight:500;color:#102A4C;width:22%}
 .kq-ab-cmp td{width:26%}
 .kq-ab-cmp thead th:last-child,.kq-ab-cmp tbody td:last-child{background:#102A4C;color:#F8F6F1;border-bottom-color:#244676}
+.kq-ab-kq{display:flex;gap:12px;align-items:flex-start}
+.kq-ab-ck{flex:none;margin-top:2px}
+/* How we solve problems, the omni-channel strategy, decisions from data */
+.kq-steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kq-steps li{position:relative;background:#FDFCFA;padding:28px 28px 30px}
+.kq-steps h3,.kq-cols3 h3,.kq-ab-principles h3,.kq-contrast h3{margin:0;font-weight:500;font-size:21px;line-height:1.25;color:#102A4C}
+.kq-steps p,.kq-cols3 p,.kq-ab-principles p{margin:10px 0 0;font-size:17px;line-height:1.55}
+.kq-ab-split{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.kq-ab-split-pic img{width:100%;height:100%!important;min-height:100%;aspect-ratio:auto!important;object-fit:cover;display:block;border-radius:2px}
+.kq-ab-split-txt{display:flex;flex-direction:column;gap:12px}
+.kq-ab-fig{margin:0;background:#102A4C;color:#F8F6F1;padding:clamp(24px,2.6vw,36px)}
+.kq-ab-fign{display:flex;flex-wrap:wrap;gap:16px 48px}
+.kq-ab-fign p{margin:0;font-size:16px;line-height:1.4;color:#C9D4DF}
+.kq-ab-fign span{display:block;margin-bottom:4px;font-size:clamp(38px,3.4vw,52px);line-height:1;letter-spacing:-.03em;color:#F8F6F1}
+.kq-ab-fig figcaption{margin-top:20px;font-size:17px;line-height:1.55;color:#F8F6F1}
+.kq-ab-fig a{color:#F8F6F1;text-underline-offset:4px}
+.kq-ab-see{flex:1 1 auto}
+.kq-ab-headpic{margin-top:32px;max-width:640px}
+.kq-ab-headpic img{width:100%;aspect-ratio:3 / 2;display:block;border-radius:2px;object-fit:cover}
+.kq-contrast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kq-contrast>div{padding:28px;background:#FDFCFA;border:1px solid #D3D9DF}
+.kq-contrast p{margin:12px 0 0;font-size:17px;line-height:1.55}
+.kq-contrast>.kq-contrast-ours{background:#102A4C;border-color:#102A4C;color:#F8F6F1}
+.kq-contrast>.kq-contrast-ours h3{color:#F8F6F1}
+.kq-ab-principles{list-style:none;margin:40px 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kq-ab-principles li{background:#E1E9F1;padding:28px}
+.kq-cols3{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kq-cols3>div{background:#FDFCFA;padding:28px}
 .kq-ab-commit{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
 .kq-ab-commit li{background:#FDFCFA;padding:32px}
 .kq-ab-commit h3{margin:0;font-weight:500;font-size:22px;line-height:1.25;color:#102A4C}
 .kq-ab-commit p{margin:12px 0 0;font-size:18px;line-height:1.55}
 ${PORTAL_CSS}
-@media (max-width:600px){
-.kq-ab-logowrap ul{gap:4px 16px!important}
-.kq-ab-logowrap li{flex:1 1 28%!important;min-height:50px!important}
-.kq-ab-logowrap img{width:auto!important;max-width:100%!important;height:auto!important;max-height:24px!important}
-.kq-ab-tiles{grid-template-columns:1fr 1fr!important}.kq-ab-tiles li{padding:18px 16px!important}
-#values ol{margin-top:32px!important;gap:8px!important}#values ol>li{padding:20px!important}#values ol>li>svg{display:none}
-#values ol>li>p:last-child{margin-top:8px!important;font-size:16px!important;line-height:1.5!important}
-#values ol>li>p:first-of-type{display:none}#values ol>li>h3{margin-top:0!important}
-#leadership div[style*="grid-template-columns"]{grid-template-columns:1fr 1fr!important;gap:24px 16px!important;margin-top:32px!important}
-#leadership article img{width:min(150px,100%)!important}
-.kq-press-card{padding:18px!important}.kq-press-card>span:nth-child(2){font-size:18px!important}
-.kq-ab-offices{gap:24px!important}.kq-ab-offices img{aspect-ratio:16 / 7!important}
-.kq-ab-quotes{margin-top:32px;gap:32px}
-/* on a phone the still lifes beside each argument add length and no information */
-:is(#who,#operators,#how,#omni-channel,#your-data) img{display:none!important}
-:is(#who,#how,#omni-channel,#your-data) div:has(>img){display:none!important}
-.kq-ab-commit{margin-top:32px}.kq-ab-commit li{padding:22px}
+@media (max-width:1000px){
+.kq-ab-press{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kq-steps,.kq-cols3,.kq-ab-principles{grid-template-columns:minmax(0,1fr)}
+.kq-ab-split{grid-template-columns:minmax(0,1fr)}.kq-ab-split-pic img{height:auto!important;aspect-ratio:3 / 2!important}
+.kq-ab-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:760px){
+.kq-ab-press{grid-template-columns:minmax(0,1fr)}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul[aria-label^="Publications"]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 16px!important}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul>li{min-height:44px}
+.kq-ab-fit{grid-template-columns:minmax(0,1fr);font-size:18px}
+.kq-contrast{grid-template-columns:minmax(0,1fr)}
 .kq-ab-cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .kq-ab-cmp,.kq-ab-cmp tbody,.kq-ab-cmp tr,.kq-ab-cmp th,.kq-ab-cmp td{display:block;width:auto}
 .kq-ab-cmp{background:none}
 .kq-ab-cmp tr{margin-top:14px;background:#FDFCFA}
 .kq-ab-cmp tbody th{width:auto;padding-bottom:6px;border-bottom:0;font-size:19px}
 .kq-ab-cmp td{width:auto}
-.kq-ab-cmp td{padding-top:8px;padding-bottom:8px;font-size:16px}.kq-ab-cmp tbody td:last-child{padding-bottom:14px}
+.kq-ab-cmp td{padding-top:8px;padding-bottom:8px;font-size:16px}.kq-ab-cmp tbody td:last-child{padding-top:14px;padding-bottom:16px}
 .kq-ab-cmp td::before{content:attr(data-th);display:block;margin-bottom:2px;font-size:14px;font-weight:500;color:#626366}
 .kq-ab-cmp tbody td:last-child::before{color:#DCBF85}
+}
+@media (max-width:600px){
+.kq-ab-tiles{grid-template-columns:1fr 1fr!important}.kq-ab-tiles li{padding:18px 16px!important}
+#values ol{margin-top:32px!important;gap:8px!important}#values ol>li{padding:20px!important}#values ol>li>svg{display:none}
+#values ol>li>p:last-child{margin-top:8px!important;font-size:16px!important;line-height:1.5!important}
+#values ol>li>p:first-of-type{display:none}#values ol>li>h3{margin-top:0!important}
+#leadership div[style*="grid-template-columns"]{grid-template-columns:1fr 1fr!important;gap:24px 16px!important;margin-top:32px!important}
+#leadership article img{width:min(150px,100%)!important}
+#press .kq-press-card{padding:22px}.kq-press-title{font-size:19px}
+.kq-ab-offices{gap:24px!important}.kq-ab-offices img{aspect-ratio:3 / 2!important}
+.kq-ab-quotewrap{margin-top:32px}
+/* on a phone the still lifes beside each argument add length and no information */
+:is(#who,#operators,#omni-channel) img{display:none!important}
+:is(#who,#omni-channel) div:has(>img){display:none!important}
+.kq-ab-split-pic{display:none}
+.kq-steps li,.kq-cols3>div,.kq-ab-principles li,.kq-contrast>div,.kq-ab-fit li{padding:22px}
+.kq-ab-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kq-ab-cats>div{padding:16px}
+.kq-ab-commit{margin-top:32px}.kq-ab-commit li{padding:22px}
 }
 </style>`;
 
@@ -426,4 +517,4 @@ for (const f of fs.readdirSync(DIR)) {
 }
 if (linked < 40) fail(`expected the Why Kwontified link on at least 40 capability, channel and case study pages, added ${linked}`);
 
-console.log(`site-about: About rebuilt (13 sections, ${aboutWords} words: story, leadership, values, clients, results, credentials, press, offices); Why Kwontified rebuilt (15 sections, ${whyWords} words: fit and comparison, differences with linked results, clients, portal example, first 50 days, commitments, 8 questions); values on Careers; Why Kwontified linked from ${linked} pages`);
+console.log(`site-about: About rebuilt (12 sections, ${aboutWords} words: who we are, story, leadership, values, results, credentials, press, offices); Why Kwontified rebuilt (16 sections, ${whyWords} words: fit, comparison, differences with linked results, four client quotes, portal example, first 50 days, commitments, 8 questions); values on Careers; Why Kwontified linked from ${linked} pages`);
