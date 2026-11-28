@@ -39,7 +39,7 @@ const r10 = (n) => Math.round(n / 10) * 10, r100 = (n) => Math.round(n / 100) * 
 const near = (a, b, tol) => Math.abs(a - b) / b <= tol;
 
 // ---- dates: the data is as of Oct 24, 2026; sales run Oct 1 to 23 --------------------------------
-const DAYS = 23, PERIOD = "Oct 1 to 23, 2026", PRIOR = "Sep 1 to 23";
+const DAYS = 23, PERIOD = "Oct 1 to 23, 2026", PRIOR = "Sep 1 to 23", ASOF = "Oct 24, 6:00 a.m. ET";
 check(new Date(Date.UTC(2026, 9, 1)).getUTCDay() === 4, "the calendar (Oct 1, 2026 is a Thursday)");
 
 // ---- the sample brand by channel, October to date --------------------------------------------------
@@ -204,7 +204,7 @@ export function portalSection({ section, two, H2, P }) {
   const NAV = [["Sales", "bars", "n1"], ["Advertising", "horn", "n2"], ["Products", "list"], ["Inventory", "box"], ["Reports", "doc"], ["Call notes", "chat"], ["Settings", "gear"]];
   const side = `<div class="kq-pt-side" aria-hidden="true"><p class="kq-pt-brand"><b>KWONTIFIED</b><span>Client portal</span></p>${NAV.map(([label, icon, cls]) => `<p class="kq-pt-nv${cls ? " " + cls : ""}">${ICON[icon]}<span>${label}</span></p>`).join("")}<p class="kq-pt-usr"><i>SU</i><span>Sample user</span></p></div>`;
   const top = `<div class="kq-pt-top"><p class="kq-pt-search" aria-hidden="true">${SEARCH}Search products and reports</p><p class="kq-pt-tag">Illustrative example</p><p class="kq-pt-scope">Sample<span class="xw"> skincare</span> brand</p></div>`;
-  const head = (n, title) => `<div class="kq-pt-trow"><h3 class="kq-pt-h1" id="kq-pt-h${n}">${title}</h3><p class="kq-pt-per">${PERIOD}</p></div>`;
+  const head = (n, title) => `<div class="kq-pt-trow"><h3 class="kq-pt-h1" id="kq-pt-h${n}">${title}</h3><div class="kq-pt-hd"><p class="kq-pt-asof">Data as of ${ASOF}</p><p class="kq-pt-per">${PERIOD}</p></div></div>`;
 
   // ---- screen 1: Sales -------------------------------------------------------------------------------
   const salesKpis = `<ul class="kq-pt-kpis">${[
@@ -220,7 +220,7 @@ export function portalSection({ section, two, H2, P }) {
   const salesChart = card("Sales by day", legend(CH.map((c, i) => [CHC[i], c.n])),
     chart(dayAlt, MAXD, [0, 25000, 50000, 75000], dayCols, "<small>Oct 1</small><small>Oct 12</small><small>Oct 23</small>", "kq-pt-days"));
   const salesTable = card("Top products on Amazon", "", table("kq-pt-prod", `Top five Amazon products, ${PERIOD}`, "top-products",
-    [["Product", "Product"], ["Sales", "Sales (USD)"], ["Units", "Units"], ["Change", `Change vs ${PRIOR} (%)`], ["Conversion", "Conversion (%)"]],
+    [["Product", "Product"], ["Sales", "Sales (USD)"], ["Units", "Units"], [`Change<small>vs ${PRIOR}</small>`, `Change vs ${PRIOR} (%)`], ["Conversion", "Conversion (%)"]],
     TOP.map((p) => `<tr><th scope="row">${p.n}</th>${cell(p.sales, usd(p.sales))}${cell(p.units, num(p.units))}${cell(p.chg.toFixed(1), `<span class="${p.chg >= 0 ? "pos" : "neg"}">${chg(p.chg)}</span>`)}${cell(((100 * p.units) / p.sess).toFixed(1), pct((100 * p.units) / p.sess))}</tr>`).join("")), "kq-pt-prod");
   const supp = PRODUCTS.filter((p) => p.listed).map((p) => p.n.toLowerCase());
   const salesNote = `${cap(WORD[supp.length])} Amazon listings, the ${supp.join(" and the ")}, are suppressed. The forecast leaves them out until Amazon reinstates them.`;
@@ -235,7 +235,7 @@ ${salesKpis}
     kpi("Ad spend", usd(ALL.spend), delta(CHANGE.spend, "mut"), spark(WK.spend)),
     kpi("Ad sales", usd(ALL.adSales), delta(CHANGE.adSales), spark(WK.adSales)),
     kpi("ROAS", roas(ALL).toFixed(2) + "x", delta(CHANGE.roas), spark(WK.roas)),
-    kpi("TACoS", pct(tacos(ALL)), tacosSub, spark(WK.tacos)),
+    kpi("TACoS", pct(tacos(ALL)), tacosSub),
   ].join("")}</ul>`;
   const MAXW = 160000;
   check(Math.max(...WK.adSales) * 1000 < MAXW, "the ad chart scale");
@@ -248,11 +248,11 @@ ${salesKpis}
   const adTable = card("By channel", "", table("kq-pt-ads", `Advertising by channel, ${PERIOD}`, "advertising-by-channel",
     [["Channel", "Channel"], ["Ad spend", "Ad spend (USD)"], ["Ad sales", "Ad sales (USD)"], ["ROAS", "ROAS"], ["TACoS", "TACoS (%)"]],
     CH.map((c) => adRow(c)).join("") + adRow(ALL, true)), "kq-pt-ads");
-  const adNote = `${cap(WORD[CAMPAIGNS.length])} Amazon campaigns ran out of daily budget for ${cappedHrs} hours this month. Your team recommends raising their caps for Oct 25 to 31.`;
+  const adNote = `${cap(WORD[CAMPAIGNS.length])} Amazon campaigns ran out of daily budget for a combined ${cappedHrs} hours this month. Your team recommends raising their caps for Oct 25 to 31.`;
   const ads = `<section class="kq-pt-sheet kq-pt-v2" aria-labelledby="kq-pt-h2">${head(2, "Advertising")}
 ${adKpis}
 <div class="kq-pt-cols">${adChart}${adTable}</div>
-<p class="kq-pt-note">${adNote}</p></section>`;
+<p class="kq-pt-note">${adNote}<small class="kq-pt-who">Retail Media and Advertising · Decide by Oct 24</small></p></section>`;
 
   const sw = `<div class="kq-pt-sw" role="radiogroup" aria-labelledby="kq-pt-swl"><span id="kq-pt-swl">Show</span><span class="o"><input type="radio" name="kq-pt-view" id="kq-pt-v1" checked><label for="kq-pt-v1">Sales</label></span><span class="o"><input type="radio" name="kq-pt-view" id="kq-pt-v2"><label for="kq-pt-v2">Advertising</label></span></div>`;
 
@@ -285,7 +285,7 @@ all('button[disabled]').forEach(function(b){b.disabled=false});f.className+=' is
 export const PORTAL_CSS = String.raw`/* the client portal example, in the portal mockups' colours, at a larger type size than the mockups */
 /* the example is far down the page: the browser skips laying it out until it comes near the screen, holding its measured height */
 .kq-pt-fig{margin:clamp(32px,4vw,56px) 0 0;contain:layout style}
-.kq-pt{content-visibility:auto;contain-intrinsic-block-size:auto 720px}
+.kq-pt{content-visibility:auto;contain-intrinsic-block-size:auto 752px}
 .kq-pt-sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 16px;font-size:16px;color:#262524}
 .kq-pt-sw>span:first-child{margin-right:6px}
 .kq-pt-sw .o{position:relative;display:inline-flex}
@@ -327,6 +327,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 @supports not selector(:has(a)){.kq-pt-sw{display:none}}
 .kq-pt-trow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
 .kq-pt-h1{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.01em;color:#102A4C}
+.kq-pt-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.kq-pt-asof{font-size:14px;line-height:20px;color:var(--muted)}
 .kq-pt-per{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:#EEF2F4;color:#3D4449;white-space:nowrap}
 /* headline numbers */
 .kq-pt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px!important}
@@ -371,24 +372,24 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt table{width:100%;border-collapse:collapse;line-height:20px}
 .kq-pt th,.kq-pt td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle;font-weight:400;white-space:nowrap}
 .kq-pt th:first-child,.kq-pt td:first-child{padding-left:0}.kq-pt th:last-child,.kq-pt td:last-child{padding-right:0}
-.kq-pt thead th{padding-top:4px;font-size:14px;line-height:18px;color:var(--muted);border-bottom-color:var(--border)}
+.kq-pt thead th{padding-top:4px;vertical-align:bottom;font-size:14px;line-height:18px;color:var(--muted);border-bottom-color:var(--border)}
 .kq-pt tbody th{font-weight:500}
 .kq-pt .num{text-align:right;font-variant-numeric:tabular-nums}
 .kq-pt tr.tot th,.kq-pt tr.tot td{border-bottom:0;font-weight:500}
-.kq-pt-note{margin-top:16px!important;color:#3D4449}
+.kq-pt-note{margin-top:16px!important;color:#3D4449}.kq-pt-note .kq-pt-who{display:block;margin-top:2px}.kq-pt thead th small{display:block;font-size:13px;line-height:16px}
 .kq-pt-fig figcaption{margin-top:14px;font-size:15px;color:#626366}
 .kq-pt-points{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px 32px;font-size:17px;line-height:1.5}
 .kq-pt-points li{padding-top:14px;border-top:2px solid #102A4C}
 .kq-pt-points strong{display:block;font-weight:500;color:#102A4C}
-@media (max-width:1180px){.kq-pt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-pt-cols{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1100px}}
+@media (max-width:1180px){.kq-pt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-pt-cols{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1210px}}
 @media (max-width:900px){.kq-pt{grid-template-columns:minmax(0,1fr)}.kq-pt-side{display:none}.kq-pt-top{padding:0 12px}.kq-pt-sheet{margin:0 8px 8px}}
-@media (max-width:760px){.kq-pt{contain-intrinsic-block-size:auto 1500px}.kq-pt-search{display:none}.kq-pt-top{justify-content:space-between;height:56px}
+@media (max-width:760px){.kq-pt-search{display:none}.kq-pt-top{justify-content:space-between;height:56px}
 .kq-pt-sheet{padding:20px 16px}.kq-pt-h1{font-size:24px}.kq-pt-kpis{gap:8px;margin-top:16px!important}.kq-pt .kv{font-size:26px;line-height:34px}
 .kq-pt-kpis>li{padding:12px 16px}.kq-pt .kr{margin-top:2px;min-height:36px}.kq-pt .kd{margin-top:2px}
 .kq-pt-card{padding:16px}.kq-pt-plot{height:160px}.kq-pt-weeks .cols{gap:6px}.kq-pt-weeks .xl small{flex:none;display:none}.kq-pt-weeks .xl small:first-child,.kq-pt-weeks .xl small:last-child{display:block}
 .kq-pt-scroll table{min-width:420px}.kq-pt tbody th{position:sticky;left:0;z-index:1;background:#FFFFFF;padding-right:12px;box-shadow:1px 0 0 var(--rule)}
 .kq-pt-sw{font-size:15px}}
-@media (max-width:560px){.kq-pt-kpis{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1900px}}
+@media (max-width:560px){.kq-pt-kpis{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1460px}}
 @media (max-width:360px){.kq-pt-scope .xw{display:none}.kq-pt-sheet{padding:18px 12px}.kq-pt-card{padding:14px 12px}}
 @media (forced-colors:active){.kq-pt-gb,.kq-pt-gb i,.kq-pt-plot .col>i,.kq-pt-leg i{forced-color-adjust:none}}
 /* end of the client portal example */
