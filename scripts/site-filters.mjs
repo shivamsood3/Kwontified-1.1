@@ -151,7 +151,13 @@ w = once(w, '<p class="kq-fcount" aria-live="polite" aria-atomic="true">25 case 
   const list = w.indexOf('<section style="padding: 0 clamp(20px, 4.4vw, 64px) 0"><div style="max-width: 1312px; margin: 0 auto"><div class="kq-wf" data-ready="1" data-kq-filters>');
   if (w.slice(b, list).trim() !== "") fail("the case study list no longer follows the featured carousel");
   w = w.slice(0, a) + w.slice(b);
-  w = once(w, '<section aria-label="What clients say"', car + '<section aria-label="What clients say"', "the quotes section");
+  // the carousel takes the place of the client quotes, which now appear on Home and Why Kwontified
+  // only (2026-11-28 refinements, item 22)
+  const q = w.indexOf('<section aria-label="What clients say"');
+  if (q < 0 || w.indexOf('<section aria-label="What clients say"', q + 1) >= 0) fail("expected one quotes section");
+  const qEnd = w.indexOf("</section>", q) + 10;
+  if (w.slice(q + 10, qEnd).includes("<section")) fail("the quotes section is not one plain section");
+  w = w.slice(0, q) + car + w.slice(qEnd);
 }
 
 const WCSS = `<style data-kq-filters>
