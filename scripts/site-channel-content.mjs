@@ -555,13 +555,23 @@ for (const [route, test] of Object.entries(READING)) addReading(page(route), tes
   const P = page("/channels"), i = at(P, 'aria-label="Where we operate"');
   const items = pick(ch("Multiple channels"), 5);
   if (items.length !== 5) fail(`${P.file}: expected five channel comparisons in Perspectives, found ${items.length}`);
+  // each comparison card has its own still life (round 2, 2026-11-28); the articles keep their own heroes
+  const CHOOSE = {
+    "amazon-europe-or-zalando-first": "A kraft parcel tied with twine beside an open white garment box holding a folded camel coat",
+    "tiktok-demand-lands-on-amazon": "A phone on a stand playing a short video of a serum bottle, beside a delivery box holding the same bottle",
+    "walmart-shopper-not-amazon-shopper": "A grocery tote of everyday staples and two delivery boxes beside a laptop showing an online grocery aisle",
+    "zalando-defend-europe-shein-temu-vinted": "A cashmere sweater in a gift box, a top in a plastic mailer and a vintage denim jacket with a swing tag",
+    "instagram-shop-versus-tiktok-shop-invest": "Two phones on stands, one showing a shop grid of products and one a product video with a buy button",
+  };
   const cards = items.map((x) => {
+    const slug = x.url.split("/").pop(), own = CHOOSE[slug] || fail(`${x.url}: no Choosing image for this comparison`);
+    if (!fs.existsSync(path.join(ROOT, "public/assets", `choose-${slug}.jpg`)) && !fs.existsSync(path.join(ROOT, "site-src/assets", `choose-${slug}.jpg`))) fail(`missing choose-${slug}.jpg`);
     const art = read(fileOf(x.url));
     const img = art.match(/<img\b[^>]*\bdata-art="img"[^>]*>/) || fail(`${x.url}: the article has no picture`);
     const src = (img[0].match(/\ssrc="(\/assets\/[^"]+\.(?:jpe?g|png))"/) || fail(`${x.url}: the article picture is not a photo in /assets`))[1];
     const alt = (img[0].match(/\salt="([^"]*)"/) || fail(`${x.url}: the article picture has no alt text`))[1];
     if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`${x.url}: ${src} does not exist`);
-    return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="${src}" alt="${alt}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
+    return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="/assets/choose-${slug}.jpg" alt="${own}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
   });
   const sec = `<section id="choosing" aria-labelledby="choosing-title" style="${PAD}; background: #D6E0EA"><div style="max-width: 1312px; margin: 0 auto"><h2 id="choosing-title" style="${H2}">Choosing between channels</h2><p class="kq-ch-lead">Our latest comparisons of channels and marketplaces, for brands deciding where to sell next.</p>` +
     `<div class="kq-ch-scroll" role="region" tabindex="0" aria-label="Channel comparisons"><ul class="kq-ch-grid">${cards.join("")}</ul></div><p class="kq-ch-all">All articles in <a href="/perspectives">Perspectives</a> ${ARROW}</p></div></section>`;

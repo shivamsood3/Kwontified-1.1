@@ -183,9 +183,9 @@ const press = `<section id="press" class="kq-ab-flush" aria-labelledby="press-st
 // Offices (2026-11-28, item 16): one picture per city, the skyline from a sunlit window (JPEG in
 // site-src/assets; site-images.mjs writes the WebP sizes), with the addresses.
 const OFFICES = [
-  ["Atlanta (headquarters)", "7000 Central Parkway, Suite 1100<br>Atlanta, GA 30328", "office-atlanta", "Midtown Atlanta’s skyline above the tree canopy, seen from a sunlit window ledge with a cup and notebook"],
-  ["New York", "175 Greenwich Street, 38th Floor<br>New York, NY 10007", "office-new-york", "Lower Manhattan’s skyline across the river, seen from a sunlit window ledge with a cup and notebook"],
-  ["Seattle", "1201 Third Avenue, Suite 2200<br>Seattle, WA 98101", "office-seattle", "Seattle’s skyline and Mount Rainier, seen from a sunlit window ledge with a cup and notebook"],
+  ["Atlanta (headquarters)", "7000 Central Parkway, Suite 1100<br>Atlanta, GA 30328", "office-atlanta", "Atlanta’s skyline rising above green treetops in soft morning haze"],
+  ["New York", "175 Greenwich Street, 38th Floor<br>New York, NY 10007", "office-new-york", "Midtown Manhattan’s skyline across the East River, with the Empire State Building, in soft haze"],
+  ["Seattle", "1201 Third Avenue, Suite 2200<br>Seattle, WA 98101", "office-seattle", "Seattle’s skyline with the Space Needle and Mount Rainier, above green treetops in soft haze"],
 ];
 const footer = A.html.slice(A.html.lastIndexOf("<footer"));
 for (const [, addr] of OFFICES) if (!text(footer).includes(text(addr.split("<br>")[0]))) fail("About: an office address differs from the footer's: " + addr);
