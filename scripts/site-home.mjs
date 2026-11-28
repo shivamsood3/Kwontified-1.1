@@ -34,11 +34,17 @@
 // byte for byte); the two logo lists (site-logos.mjs still finds 15 inline logos in each); the
 // header and footer.
 //
-// Runs after site-about.mjs (which copies the two quotes from this page for About and Why
-// Kwontified) and before site-seo.mjs. Fails if a section it expects is missing, renamed or
+// 2026-11-28 refinements (design 2026-11-28-site-refinements, items 1, 2, 3, 21, 22): the results
+// end at their three figures (no quote); Featured in is its own full-width Mist band with the 15
+// outlets in five columns (three on phones) and "See all press"; What clients say follows it as
+// its own Ivory section with four quotes in a 2 x 2 grid (QUOTES in site-logos.mjs, the same block
+// Why Kwontified shows). The export's two quotes must still match QUOTES word for word.
+//
+// Runs after site-about.mjs and before site-seo.mjs. Fails if a section it expects is missing, renamed or
 // reshaped, so a new export is looked at before this rearranges it.
 import fs from "node:fs";
 import path from "node:path";
+import { QUOTES, quotesBlock, QUOTES_CSS } from "./site-logos.mjs";
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "public/_kq");
@@ -118,10 +124,14 @@ const WRAP = "max-width: 1280px; margin: 0 auto; padding: clamp(64px, 8vw, 120px
 const H2 = "margin: 0; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 400; color: #102A4C";
 const esc = (s) => s.replace(/&(?!amp;|#)/g, "&amp;");
 
-// ---- the two client quotes, as the export has them ----
+// ---- the export's two client quotes: still word for word the ones QUOTES carries ----
 const quotes = [...S.quotes.matchAll(/<figure style="flex: 1 1 380px; margin: 0; display: flex; flex-direction: column; gap: 18px">\s*<blockquote style="margin: 0; font-size: 22px; line-height: 1\.35; letter-spacing: -0\.01em">([\s\S]*?)<\/blockquote>\s*<figcaption style="font-size: 15px">([\s\S]*?)<\/figcaption>\s*<\/figure>/g)];
 if (quotes.length !== 2 || !/Dr\. Brandt/.test(quotes[0][2]) || !/Vilebrequin/.test(quotes[1][2])) fail("the two client quotes changed");
-const quote = (q) => `<div class="kq-hm-say"><h3 class="kq-hm-label">What clients say</h3><figure class="kq-hm-quote"><blockquote>${q[1]}</blockquote><figcaption>${q[2]}</figcaption></figure></div>`;
+for (const q of quotes) {
+  const name = text(q[2]).split(",")[0], mine = QUOTES.find((x) => x.name === name) || fail(`QUOTES has no quote from ${name}`);
+  if (q[1].replace(/^\u201C|\u201D$/g, "") !== mine.text) fail(`the export's quote from ${name} no longer matches QUOTES in site-logos.mjs`);
+  if (!text(q[2]).includes(mine.title) || !text(q[2]).includes(mine.org)) fail(`the export's attribution for ${name} no longer matches QUOTES`);
+}
 
 // =====================================================================================
 // Results: the three linked results, then the first quote
@@ -129,7 +139,7 @@ const quote = (q) => `<div class="kq-hm-say"><h3 class="kq-hm-label">What client
 let results = S.results;
 if (count(results, 'font-size: clamp(60px, 6.4vw, 92px)') !== 3) fail("expected three headline results");
 if (!results.endsWith("</div>\n</div>\n</div>\n</section>")) fail("the results section ends differently");
-results = results.slice(0, -"</div>\n</section>".length) + quote(quotes[0]) + "\n</div>\n</section>";
+if (/<blockquote|What clients say/.test(results)) fail("the results section now holds a quote; the quotes have their own section");
 
 // =====================================================================================
 // One team: the argument once, then the six capabilities under their house names
@@ -268,13 +278,27 @@ ${pieces.join("\n")}
 </section>`;
 
 // =====================================================================================
-// Press: the outlets, with the second quote beside them
+// Featured in: a full-width Mist band, the 15 outlets in five columns, "See all press"
 // =====================================================================================
 let press = S.press;
-press = once(press, '<section id="press" style="background: #E1E9F1">\n<div style="max-width: 1280px; margin: 0 auto; padding: clamp(56px, 6vw, 88px) clamp(24px, 5.5vw, 80px)">\n', '<section id="press" style="background: #F8F6F1">\n<div style="max-width: 1280px; margin: 0 auto; padding: clamp(56px, 6vw, 88px) clamp(24px, 5.5vw, 80px)">\n<div class="kq-hm-press"><div>\n', "press: the opening");
+press = once(press, '<section id="press" style="background: #E1E9F1">\n<div style="max-width: 1280px; margin: 0 auto; padding: clamp(56px, 6vw, 88px) clamp(24px, 5.5vw, 80px)">\n', '<section id="press" aria-labelledby="press-title" style="background: #E1E9F1">\n<div style="max-width: 1280px; margin: 0 auto; padding: clamp(56px, 6vw, 88px) clamp(24px, 5.5vw, 80px)">\n', "press: the opening");
+press = once(press, '<h2 style="margin: 0 0 20px; font-size: 15px; font-weight: 500; color: #775812">Featured in</h2>', '<h2 id="press-title" class="kq-hm-label">Featured in</h2>', "press: the Featured in label");
 if (!press.endsWith("</a>\n</div>\n</section>")) fail("the press section ends differently");
-press = press.slice(0, -"</div>\n</section>".length) + "</div>" + quote(quotes[1]) + "</div>\n</div>\n</section>";
+{
+  const see = press.match(/<a href="([^"]+)"([^>]*)>See all press\n/) || fail('press: no "See all press" link');
+  press = press.replace(see[0], () => `<a class="kq-hm-seepress" href="/about#press"${see[2]}>See all press\n`);
+}
 if (!read("about.html").includes('id="press-stage-title"')) fail('About no longer has the press list that "See all press" opens');
+
+// =====================================================================================
+// What clients say: its own section after Featured in, four quotes in a 2 x 2 grid
+// =====================================================================================
+const clientsSay = `<section id="clients-say" aria-labelledby="clients-say-title" style="background: #F8F6F1">
+<div style="${WRAP}">
+<h2 id="clients-say-title" style="${H2}; margin-bottom: 48px">What clients say</h2>
+${quotesBlock()}
+</div>
+</section>`;
 
 // =====================================================================================
 // Questions: five. Out: the two that are word for word on /channels, and the two the page
@@ -315,12 +339,9 @@ html{scroll-padding-top:104px}
 /* the hero video's pause button: a navy disc behind the icon, and a visible focus ring */
 .kq-fh-pause:focus-visible{outline:2px solid #DCBF85!important;outline-offset:2px}
 @media (max-width:760px){.kq-fh .kq-fh-media{aspect-ratio:2.39/1!important}.kq-fh .kq-fh-text{padding-top:18px!important;padding-bottom:36px!important;overflow-anchor:none}.kq-fh .kq-fh-text,.kq-fh .kq-fh-text>div{gap:14px!important}}
-.kq-hm-label{margin:0 0 20px;font-size:15px;line-height:1.5;font-weight:500;color:#775812}
-.kq-hm-quote{margin:0;display:flex;flex-direction:column;gap:18px}
-.kq-hm-quote blockquote{margin:0;max-width:34em;font-size:22px;line-height:1.35;letter-spacing:-.01em}
-.kq-hm-quote figcaption{font-size:15px}
-#results .kq-hm-say{margin-top:64px;padding-top:32px;border-top:1px solid #D3D9DF}
-@media (min-width:900px){#results .kq-hm-say{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:0 64px}}
+.kq-hm-label{margin:0 0 28px;font-size:15px;line-height:1.5;font-weight:500;color:#775812}
+/* What clients say: four quotes, 2 x 2 from 900px (site-logos.mjs QUOTES) */
+${QUOTES_CSS}
 .kq-hm-after{margin:40px 0 0}
 /* six capabilities */
 .kq-hm-caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
@@ -336,11 +357,12 @@ html{scroll-padding-top:104px}
 .kq-hm-work figcaption{margin-top:14px;font-size:15px;line-height:1.45;color:#626366}
 .kq-hm-work figcaption span{display:block;margin-bottom:4px;font-size:14px}
 .kq-hm-work figcaption a{color:#262524}
-/* press and the second quote */
-.kq-hm-press{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px clamp(40px,6vw,96px);align-items:start}
-#press ul{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px!important}
+/* Featured in: the 15 outlets in five columns (three on phones), each at its drawn size, shrunk only to fit */
+#press ul{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 40px!important}
 #press ul>li{min-width:0}
-@media (max-width:1079px){.kq-hm-press{grid-template-columns:minmax(0,1fr)}#press ul{grid-template-columns:repeat(5,minmax(0,1fr))}#press ul>li :is(img,svg){max-width:100%;height:auto!important}
+#press ul>li :is(img,svg){max-width:100%;height:auto!important}
+#press .kq-hm-seepress{margin-top:32px!important}
+@media (max-width:1079px){#press ul{gap:24px 28px!important}
 .kq-hm-work{--h:min(240px,50vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:-6px calc(-1 * clamp(24px,5.5vw,80px)) -6px -6px;padding:6px clamp(24px,5.5vw,80px) 10px 6px;scroll-padding-left:6px}
 .kq-hm-work>figure{flex:0 0 auto;width:max(calc(var(--r) * var(--h)),210px);scroll-snap-align:start}
 .kq-hm-work img{width:auto;max-width:100%;height:var(--h)}}
@@ -354,10 +376,8 @@ main>section:not(#top):not(#finder):not(#contact)>div{padding-top:48px!important
 #clients ul>li :is(img,svg),#press ul>li :is(img,svg){max-width:100%;height:auto!important}
 #results div[style*="margin-bottom: 56px"],.kq-hm-top{margin-bottom:32px!important}
 #results div[style*="gap: 48px 64px"]{gap:28px!important}
-#results .kq-hm-say{margin-top:40px;padding-top:28px}
 .kq-hm-label{margin-bottom:14px}
-.kq-hm-quote blockquote{font-size:19px}
-.kq-hm-press{gap:36px}
+#press .kq-hm-seepress{margin-top:16px!important}
 .kq-hm-after{margin-top:20px}
 /* section headings at the size the inner pages use on a phone (the finder keeps its own) */
 main>section h2[style*="font-size: 40px"]{font-size:30px!important}
@@ -378,7 +398,7 @@ section[aria-labelledby="faq-title"] summary{font-size:19px!important;line-heigh
 </style>`;
 
 // ---- put it together ----
-const order = [top, S.clients, results, oneTeam, channels, work, press, S.finder, S.perspectives, faq, S.contact];
+const order = [top, S.clients, results, oneTeam, channels, work, press, clientsSay, S.finder, S.perspectives, faq, S.contact];
 const newMain = "\n\n" + order.join("\n\n") + "\n";
 let out = html.slice(0, start) + newMain + html.slice(b);
 out = once(out, "</head>", CSS + "</head>", "the end of <head>");
@@ -414,7 +434,8 @@ for (const r of ["/why-kwontified", "/capabilities", "/channels", "/work/creativ
 const ids = [...out.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
 if (dup.length) fail(`an id is used twice: ${[...new Set(dup)].join(", ")}`);
-if (count(newMain, "<section") !== 11 || count(newMain, "</section>") !== 11) fail("expected 11 sections");
+if (count(newMain, "<section") !== 12 || count(newMain, "</section>") !== 12) fail("expected 12 sections");
+if (count(newMain, "<blockquote") !== QUOTES.length || count(clientsSay, "<blockquote") !== QUOTES.length) fail("the quotes must appear only in What clients say");
 
 fs.writeFileSync(path.join(DIR, FILE), out);
-console.log(`site-home: home page rebuilt (11 sections, was 13; ${body.split(" ").length} words, was ${text(main).split(" ").length}; one quote with the results and one with the press logos; 6 capabilities and ${CHANNELS.length} channels linked by name; ${pieces.length} gallery pieces; 5 questions, was 9; "agile omni-channel strategy" ${said} times)`);
+console.log(`site-home: home page rebuilt (12 sections, was 13; ${body.split(" ").length} words, was ${text(main).split(" ").length}; Featured in band, then What clients say with ${QUOTES.length} quotes; 6 capabilities and ${CHANNELS.length} channels linked by name; ${pieces.length} gallery pieces; 5 questions, was 9; "agile omni-channel strategy" ${said} times)`);

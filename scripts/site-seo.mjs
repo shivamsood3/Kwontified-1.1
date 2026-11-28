@@ -189,6 +189,7 @@ const ORG = {
   "@type": "Organization", "@id": ORG_ID, name: "Kwontified", legalName: LEGAL_NAME, url: SITE,
   description: ORG_DESC,
   ...(homeOrg.foundingDate ? { foundingDate: homeOrg.foundingDate } : {}),
+  ...(homeOrg.foundingLocation ? { foundingLocation: homeOrg.foundingLocation } : {}), // Seattle (2026-11-28 refinements, item 13)
   ...(homeOrg.email ? { email: homeOrg.email } : {}),
   telephone: TELEPHONE.ld,
   logo: { "@type": "ImageObject", url: LOGO, width: 192, height: 192 },
