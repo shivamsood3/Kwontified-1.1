@@ -10,6 +10,7 @@
 // A section opts into a role with data-space="standard|compact|none" (site-spacing.mjs sets these);
 // without one it is standard. Heroes, the navy closing band, the contact hero, article headers and
 // bodies are "none" by default.
+// Also: no page scrolls sideways at 1440, 1024, 768, 390 or 320.
 // Tolerance 8px (headings carry their own line-height). Needs the site served: BASE_URL (default :3100).
 //   node scripts/check-spacing.mjs [--verbose]
 import fs from "node:fs";
@@ -61,8 +62,13 @@ const { chromium } = require('playwright');
       }, width);
       for (const x of rows) res.push({ width, route: r, ...x }); await p.close(); }
     await ctx.close(); }
-  console.log(JSON.stringify(res)); await b.close(); })();`], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().trim();
-const rows = JSON.parse(out.split("\n").pop());
+  const over = [];
+  for (const width of [1440, 1024, 768, 390, 320]) { const ctx = await b.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    for (const r of ${JSON.stringify(list)}) { const p = await ctx.newPage(); await p.goto('${BASE}' + r, { waitUntil: 'load' });
+      const ov = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (ov > 1) over.push({ width, route: r, overflow: ov }); await p.close(); }
+    await ctx.close(); }
+  console.log(JSON.stringify({ rows: res, over })); await b.close(); })();`], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().trim();
+const { rows, over } = JSON.parse(out.split("\n").pop());
 const WANT = { 1440: { standard: 128, compact: 80, gutter: 64 }, 390: { standard: 56, compact: 48, gutter: 20 } };
 const TOL = 8, bad = [];
 for (const x of rows) {
@@ -72,6 +78,7 @@ for (const x of rows) {
   if (x.gutter < w.gutter - TOL) bad.push(`${x.width} ${x.route} | ${x.label}: gutter ${x.gutter}px, want >= ${w.gutter}`);
   if (x.width === 390 && x.gutter > w.gutter + TOL) bad.push(`390 ${x.route} | ${x.label}: gutter ${x.gutter}px, want ${w.gutter}`);
 }
+for (const o of over) bad.push(`${o.width} ${o.route}: the page scrolls sideways by ${o.overflow}px`);
 if (process.argv.includes("--verbose")) for (const x of rows) console.log(JSON.stringify(x));
 if (bad.length) { console.log(`FAIL ${bad.length} spacing problems across ${list.length} templates\n` + bad.slice(0, 60).join("\n")); process.exit(1); }
 console.log(`PASS ${rows.length} sections across ${list.length} templates at 1440 and 390`);
