@@ -106,7 +106,7 @@ check("R21", () => {
 });
 check("R22", () => {
   const allowed = new Set(LANGS.flatMap((l) => [l || "/", `${l}/why-kwontified`]));
-  return allRoutes.filter((r) => !allowed.has(r) && page(r) && /id="clients-say"|>What clients say</.test(page(r))).map((r) => `${r}: has What clients say`);
+  return allRoutes.filter((r) => !allowed.has(r) && page(r) && /id="clients-say"|>\s*What clients say\s*</.test(page(r))).map((r) => `${r}: has What clients say`);
 });
 check("R5", () => {
   const allowed = new Set(LANGS.map((l) => l || "/"));

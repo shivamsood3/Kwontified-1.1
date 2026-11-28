@@ -164,7 +164,7 @@ const FACTS = [
   ["Kwontified (Kwontified LLC) is an agency that manages online marketplaces for consumer brands: its team runs each client’s marketplace accounts, with reporting in a client portal.",
     [["/about", "Kwontified manages online marketplaces for consumer brands"], ["/about", "An agency."], ["/", "Kwontified LLC"]]],
   ["Founded in 2016. Headquarters: Atlanta, Georgia (7000 Central Parkway, Suite 1100, Atlanta, GA 30328). Offices: New York (175 Greenwich Street, 38th Floor, New York, NY 10007) and Seattle (1201 Third Avenue, Suite 2200, Seattle, WA 98101).",
-    [["/about", "Kwontified was founded in 2016"], ["/about", "7000 Central Parkway, Suite 1100"], ["/about", "175 Greenwich Street, 38th Floor"], ["/about", "1201 Third Avenue, Suite 2200"]]],
+    [["/about", "Kwontified was founded in Seattle in 2016"], ["/about", "7000 Central Parkway, Suite 1100"], ["/about", "175 Greenwich Street, 38th Floor"], ["/about", "1201 Third Avenue, Suite 2200"]]],
   ["Leadership: Elaine Kwon and Jordan Taylor, Co-Founders and Managing Partners (profiles: https://kwontified.com/about/leadership/elaine-kwon and https://kwontified.com/about/leadership/jordan-taylor).",
     [["/about/leadership", "Elaine Kwon"], ["/about/leadership", "Jordan Taylor"], ["/about/leadership", "Co-Founder and Managing Partner"]]],
   ["Amazon Ads Partner and a member of the Amazon Service Provider Network (SPN).",

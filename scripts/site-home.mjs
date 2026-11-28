@@ -370,8 +370,9 @@ ${QUOTES_CSS}
 @media (max-width:1000px){.kq-hm-caps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
 main>section:not(#top):not(#finder):not(#contact)>div{padding-top:48px!important;padding-bottom:48px!important}
-/* both logo lists: three columns */
+/* client logos three to a row; press wordmarks are wide, so two (QA visual-14) */
 #clients ul,#press ul{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px!important}
+#press ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 #clients ul>li,#press ul>li{min-width:0;min-height:48px!important}
 #clients ul>li :is(img,svg),#press ul>li :is(img,svg){max-width:100%;height:auto!important}
 #results div[style*="margin-bottom: 56px"],.kq-hm-top{margin-bottom:32px!important}

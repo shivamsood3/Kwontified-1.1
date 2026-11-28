@@ -140,7 +140,7 @@ const storyH2 = (story.match(/<h2 id="story-title"[^>]*>Our story<\/h2>/) || fai
 story = section("story", "Our story", "#F8F6F1", two(
   `${storyH2}<dl class="kq-ab-dates"><div><dt>2016</dt><dd>Founded in Seattle</dd></div><div><dt>2017</dt><dd>First quoted in the national press</dd></div><div><dt>Today</dt><dd>Eight channels, three offices</dd></div></dl>`,
   `<p style="${P}">Kwontified was founded in Seattle in 2016 on one observation: brands that make excellent products often run marketplace businesses well below what those products could earn.</p>` +
-  `<p style="${P}; margin-top: 20px">Its founders had run these businesses themselves. Elaine Kwon managed the P&amp;L across 150+ luxury brands on the Amazon Fashion team; Jordan Taylor led digital marketing teams serving 11,000+ clients. They built one team that runs advertising, creative and operations to one agile omni-channel strategy, to close that gap.</p>` +
+  `<p style="${P}; margin-top: 20px">Its founders had managed these businesses themselves. Elaine Kwon managed the P&amp;L across 150+ luxury brands on the Amazon Fashion team; Jordan Taylor led digital marketing teams serving 11,000+ clients. They built one team that runs advertising, creative and operations to one agile omni-channel strategy, to close that gap.</p>` +
   `<p style="${P}; margin-top: 20px">Today that team manages eight channels, six marketplaces and two social commerce channels, from our headquarters in Atlanta and offices in New York and Seattle. We also prepare brands for the AI shopping assistants that now sit between the shopper and the purchase.</p>`,
 )).replace(' aria-labelledby="story-title-title"', ' aria-labelledby="story-title"');
 
@@ -231,7 +231,7 @@ const compare = section("compare", "compare", "#F8F6F1", `<h2 id="compare-title"
 </tbody></table>`);
 
 let ops = withId(W.by["Built by operators"], "operators");
-ops = once(ops, ">Built by operators</h2>", ">Led by people who ran these businesses</h2>", "Why: the operators heading");
+ops = once(ops, ">Built by operators</h2>", ">Led by people who managed these businesses</h2>", "Why: the operators heading");
 
 // The three restructured sections share their pieces: the export's still life and its "What you
 // see" box, a figure callout for the linked result.
@@ -423,7 +423,7 @@ ${PORTAL_CSS}
 }
 @media (max-width:760px){
 .kq-ab-press{grid-template-columns:minmax(0,1fr)}
-#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul[aria-label^="Publications"]{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 16px!important}
+#press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul[aria-label^="Publications"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 16px!important}
 #press .kq-logo-band div.kq-ab-logowrap.kq-logos>ul>li{min-height:44px}
 .kq-ab-fit{grid-template-columns:minmax(0,1fr);font-size:18px}
 .kq-contrast{grid-template-columns:minmax(0,1fr)}
