@@ -10,24 +10,30 @@
 //   all 18 pages      every case study card opens its own case study (matched by title to the
 //                     case study pages); the review button is on a phone's first screen; hero
 //                     figures link to their case study; capability links use the house names
-//   capability pages  "Where this applies" (the channels whose own page describes the
-//                     capability), a hero figure, a featured case on all six, at most eight
-//                     questions with the structured data in step, client logos
-//   /capabilities     each card's figure says what it measures and opens its case study; a
-//                     capability-by-channel table built from the channel pages
+//   capability pages  "Where we run it" (the channels whose own page describes the
+//                     capability, grouped Amazon / Marketplaces / International / Social
+//                     commerce) just before the featured case, a hero figure, a featured case on
+//                     all six, at most eight questions with the structured data in step
+//   /capabilities     each card says the outcome, and its figure says what it measures and opens
+//                     its case study; a capability-by-channel table (table.kq-mx) built from the
+//                     channel pages: grouped columns, check and dash marks, cards on phones
 //   /channels         each channel's hero figure on its card; Temu is a marketplace; the two
-//                     questions copied from the home page are gone; client logos
+//                     questions copied from the home page are gone
+//
+// Refinements of 2026-11-28 (docs/kwontified/specs/2026-11-28-site-refinements-design.md,
+// items 4, 5, 10, 17): "Selected clients" is on the home page only, so this step no longer puts a
+// client logo band on Capabilities, the capability pages, Channels or Amazon (--check fails if
+// one comes back); the "Where this applies" chip strip under the hero became "Where we run it".
 //   Amazon, Walmart   the assistant sections become a summary that points to Agentic Commerce
 //   seven channels    "Problems we solve" folded into the first section as problem and answer
 //
 // The capability-by-channel truth is read from the channel pages' own "How each capability
-// works on ..." blocks, never typed here. Client logos are left as <!--kq-logos:clients-->
-// markers that site-logos.mjs fills once it has written the logo files.
+// works on ..." blocks, never typed here.
 //
 // Runs after site-about.mjs and before site-seo.mjs. Fails if the markup or the copy it
 // rewrites has changed, so a new export is looked at before this rearranges it.
 //   node scripts/site-capchan.mjs --check   runs at the end of the build: every matched card
-//   still opens its case study, logos are in place, questions and structured data agree.
+//   still opens its case study, no client logo band, questions and structured data agree.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -72,7 +78,16 @@ const CHANNELS = [
 for (const c of [...CAPS, ...CHANNELS]) { c.file = fileOf(c.route); fileOf(c.work); }
 const INDEX_CAP = fileOf("/capabilities"), INDEX_CH = fileOf("/channels");
 const FILES = [INDEX_CAP, ...CAPS.map((c) => c.file), INDEX_CH, ...CHANNELS.map((c) => c.file)];
-const LOGO_PAGES = [INDEX_CAP, ...CAPS.map((c) => c.file), INDEX_CH, fileOf("/channels/amazon")];
+// "Selected clients" is on the home page only (refinement 5, 2026-11-28): none of these pages has it
+const NO_LOGO_PAGES = [INDEX_CAP, ...CAPS.map((c) => c.file), INDEX_CH, fileOf("/channels/amazon")];
+// the channel groups, in the order of CHANNELS (refinements 4 and 10)
+const GROUPS = [
+  ["Amazon", ["/channels/amazon", "/channels/amazon/brand-programs"]],
+  ["Marketplaces", ["/channels/walmart", "/channels/target-plus", "/channels/temu"]],
+  ["International", ["/channels/international", "/channels/zalando", "/channels/mercado-libre"]],
+  ["Social commerce", ["/channels/tiktok-shop", "/channels/instagram-shop"]],
+];
+if (GROUPS.flatMap((g) => g[1]).join() !== CHANNELS.map((c) => c.route).join()) fail("the channel groups no longer cover the channels in order");
 
 // ------------------------------------------------------------------ the case studies, by title
 const CASES = new Map();
@@ -138,7 +153,7 @@ function faqData(html, file) {
 // --check: the end of the build. Later steps must not have undone any of this.
 // =====================================================================================
 if (CHECK) {
-  let cards = 0, logos = 0, questions = 0, links = 0;
+  let cards = 0, questions = 0, links = 0;
   for (const f of FILES) {
     const html = read(f), main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     if (!html.includes("data-kq-capchan")) fail(`${f}: this step did not run on it`);
@@ -148,13 +163,7 @@ if (CHECK) {
       if (hit) cards++;
     }
     if (html.includes("<!--kq-logos:")) fail(`${f}: a logo marker was not filled`);
-    if (LOGO_PAGES.includes(f)) {
-      const band = (main.match(/<section id="clients" class="kq-cc-proof"[\s\S]*?<\/section>/) || fail(`${f}: no client logo band`))[0];
-      const n = count(band, '<img src="/assets/logo-');
-      if (n !== 15) fail(`${f}: expected 15 client logos, found ${n}`);
-      if (/<blockquote|<figure/.test(band)) fail(`${f}: the client band must hold logos only`);
-      logos += n;
-    }
+    if (NO_LOGO_PAGES.includes(f) && (/\bid="clients"/.test(main) || />Selected clients</.test(main))) fail(`${f}: "Selected clients" is on the home page only`);
     const qa = faqOf(html);
     let ld = null;
     for (const s of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -169,7 +178,7 @@ if (CHECK) {
       links++;
     }
   }
-  console.log(`site-capchan --check: ${cards} case study cards open their case study, ${logos} client logos on ${LOGO_PAGES.length} pages, ${questions} questions match their structured data, ${links} internal links resolve`);
+  console.log(`site-capchan --check: ${cards} case study cards open their case study, no client logos on ${NO_LOGO_PAGES.length} pages, ${questions} questions match their structured data, ${links} internal links resolve`);
   process.exit(0);
 }
 
@@ -179,26 +188,18 @@ if (CHECK) {
 const WRAP = '<div style="max-width: 1312px; margin: 0 auto">';
 const H2 = "margin: 0; font-weight: 400; font-size: clamp(30px, 2.8vw, 40px); line-height: 1.06; letter-spacing: -0.025em";
 const ARROW = '<span aria-hidden="true">→</span>';
-const LOGOS = `<section id="clients" class="kq-cc-proof" aria-labelledby="clients-title">${WRAP}<h2 id="clients-title">Selected clients</h2><!--kq-logos:clients--></div></section>`;
 
 const CSS = `<style data-kq-capchan>
 /* Capabilities and Channels (scripts/site-capchan.mjs) */
 .kq-cc-figlink{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:17px;text-underline-offset:4px}
-/* where a capability applies */
-.kq-cc-where{background:#FDFCFA;border-bottom:1px solid #D3D9DF;padding:12px clamp(20px,4.4vw,64px)}
-.kq-cc-where>div{max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px}
-.kq-cc-where h2{margin:0;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:0;color:#102A4C}
-.kq-cc-where ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.kq-cc-where a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;box-sizing:border-box;border:1px solid #9AA7B4;border-radius:14px;background:#F8F6F1;color:#102A4C;font-size:16px;text-decoration:none;white-space:nowrap}
-.kq-cc-where a:hover{background:#102A4C;border-color:#102A4C;color:#F8F6F1}
-.kq-cc-where p{margin:0;font-size:16px;color:#4A4D52}
-/* client logos, as a band */
-.kq-cc-proof{padding:clamp(40px,4.4vw,64px) clamp(20px,4.4vw,64px);background:#FDFCFA}
-.kq-cc-proof h2{margin:0;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:0;color:#4A4D52;text-align:center}
-.kq-cc-proof .kq-ab-logowrap{margin-top:20px}
-.kq-cc-proof .kq-ab-logowrap ul{gap:8px 28px!important;justify-content:center}
-.kq-cc-proof .kq-ab-logowrap li{flex:0 1 136px!important;min-height:60px!important}
-.kq-cc-proof .kq-ab-logowrap img{max-width:100%;height:auto!important}
+/* where we run it (capability pages): the channels, grouped, linked to their pages */
+.kq-wr{padding:clamp(56px,5.6vw,80px) clamp(20px,4.4vw,64px);background:#EDE6D9}
+.kq-wr-lead{margin:16px 0 0;font-size:18px;line-height:1.5;max-width:34em}
+.kq-wr-g{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
+.kq-wr-g h3{margin:0;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:0;color:#102A4C}
+.kq-wr-g ul{list-style:none;margin:8px 0 0;padding:0}
+.kq-wr-g a{display:inline-flex;align-items:center;min-height:44px;color:#262524;font-size:18px;text-underline-offset:4px}
+.kq-wr-g a:hover{color:#102A4C;text-decoration-thickness:2px}
 /* capability cards on the index: the figure is its own link */
 .kq-cc-cap{display:flex;flex-direction:column;background:#FDFCFA;min-height:340px}
 .kq-cc-capmain{flex:1 1 auto}
@@ -207,18 +208,38 @@ const CSS = `<style data-kq-capchan>
 .kq-cc-l{display:block;margin-top:8px;font-size:16px;line-height:1.45}
 .kq-cc-m{display:inline-block;margin-top:10px;font-size:15px;color:#102A4C;text-decoration:underline;text-underline-offset:4px}
 .kq-cc-capfig:hover .kq-cc-m{text-decoration-thickness:2px}
-/* capability by channel */
-.kq-cc-mx{width:100%;margin:40px 0 0;border-collapse:collapse;font-size:16px;line-height:1.3;background:#FDFCFA}
-.kq-cc-mx th,.kq-cc-mx td{border-bottom:1px solid #D3D9DF;padding:0;text-align:center;vertical-align:middle}
-.kq-cc-mx thead th,.kq-cc-mx thead td{background:#E1E9F1;font-weight:500;font-size:15px;vertical-align:bottom}
-.kq-cc-mx tbody th{text-align:left;font-weight:500;width:22%}
-.kq-cc-mx th a{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 6px;color:#102A4C;text-decoration:none}
-.kq-cc-mx tbody th a{justify-content:flex-start;padding:8px 20px}
-.kq-cc-mx th a:hover{text-decoration:underline;text-underline-offset:4px}
-.kq-cc-mx td a{display:flex;align-items:center;justify-content:center;min-height:56px;color:#102A4C;text-decoration:none}
-.kq-cc-mx td a:hover{background:#E1E9F1}
-.kq-cc-dot{display:block;width:12px;height:12px;border-radius:50%;background:#102A4C}
-.kq-cc-chn{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* capability by channel: a card; columns grouped by channel family; a navy check or a faint dash
+   in every cell; the hovered row and column tint; the capability column stays put as it scrolls */
+.kq-mx-card{margin-top:40px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px;overflow:hidden}
+.kq-mx-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.kq-mx{width:100%;min-width:1000px;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.3}
+.kq-mx th,.kq-mx td{padding:0;text-align:center;vertical-align:middle;border-bottom:1px solid #E3E7EB}
+.kq-mx tbody tr:last-child>*{border-bottom:0}
+.kq-mx thead th,.kq-mx thead td{font-weight:500;color:#102A4C}
+.kq-mx .kq-mx-g{padding:20px 8px 4px;font-size:15px;font-weight:500;color:#626366;border-bottom:0}
+.kq-mx .kq-mx-gs{border-left:1px solid #D3D9DF}
+.kq-mx-ch th{font-size:15px;vertical-align:bottom}
+.kq-mx-ch th a{display:flex;align-items:flex-end;justify-content:center;min-height:52px;padding:6px 6px 12px;box-sizing:border-box;color:#102A4C;text-decoration:none}
+.kq-mx th[scope=row],.kq-mx .kq-mx-corner{position:sticky;left:0;z-index:1;background:#FDFCFA;text-align:left;width:236px;border-right:1px solid #D3D9DF}
+.kq-mx th[scope=row] a{display:flex;align-items:center;min-height:60px;padding:8px 20px 8px 24px;box-sizing:border-box;color:#102A4C;font-weight:500;text-decoration:none}
+.kq-mx th a:hover{text-decoration:underline;text-underline-offset:4px}
+.kq-mx td a{display:flex;align-items:center;justify-content:center;min-height:60px;color:#102A4C;text-decoration:none}
+.kq-mx-y{display:block;width:26px;height:26px}
+.kq-mx-n{display:block;width:12px;height:2px;margin:0 auto;background:#B9C3CD;border-radius:1px}
+.kq-mx-cn{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kq-mx tbody tr:is(:hover,:focus-within)>*{background:#EDF1F5}
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(2):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(2),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(3):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(3),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(4):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(4),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(5):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(5),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(6):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(6),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(7):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(7),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(8):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(8),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(9):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(9),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(10),
+.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(11):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(11){background:#EDF1F5}
+.kq-mx a:focus-visible{outline:3px solid #00618D;outline-offset:-3px}
+.kq-mx-note{margin:16px 0 0;font-size:15px;color:#626366}
 /* a channel's figure on its index card */
 .kq-cc-tfig{display:block;margin-top:18px;padding-top:16px;border-top:1px solid #C5CCD3}
 .kq-cc-tn{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;color:#102A4C;font-variant-numeric:tabular-nums;transition:color .2s}
@@ -239,18 +260,24 @@ const CSS = `<style data-kq-capchan>
 .kq-capband .kq-cb:hover{background:#F8F6F1}
 .kq-cc-short{padding-top:clamp(56px,5.6vw,80px)!important;padding-bottom:clamp(56px,5.6vw,80px)!important}
 main a[href="/work/creative"]{min-height:44px;display:inline-flex;align-items:center}
-@media (max-width:1180px){
-.kq-cc-mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.kq-cc-mx,.kq-cc-mx tbody,.kq-cc-mx tr,.kq-cc-mx tbody th{display:block;width:auto}
-.kq-cc-mx{background:none}
-.kq-cc-mx tr{margin-top:12px;padding:20px 20px 22px;background:#FDFCFA}
-.kq-cc-mx th,.kq-cc-mx td{border:0}
-.kq-cc-mx tbody th a{min-height:44px;padding:0;font-size:20px}
-.kq-cc-mx td{display:inline-block;margin:8px 6px 0 0}
-.kq-cc-mx td.kq-cc-no{display:none}
-.kq-cc-mx td a{min-height:44px;padding:0 14px;border:1px solid #9AA7B4;border-radius:14px;font-size:15px}
-.kq-cc-dot{display:none}
-.kq-cc-chn{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+@media (max-width:760px){
+/* phones: one card per capability, its channels as chips */
+.kq-mx-card{background:none;border:0;border-radius:0;overflow:visible;margin-top:28px}
+.kq-mx-scroll{overflow:visible}
+.kq-mx{min-width:0}
+.kq-mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.kq-mx,.kq-mx tbody,.kq-mx tr{display:block}
+.kq-mx tbody tr{margin-top:12px;padding:16px 20px 20px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px}
+.kq-mx tbody tr>*{background:none!important;border:0!important}
+.kq-mx th[scope=row]{display:block;position:static;width:auto}
+.kq-mx th[scope=row] a{min-height:44px;padding:0;font-size:20px}
+.kq-mx td{display:inline-block;margin:8px 6px 0 0}
+.kq-mx td.kq-mx-no{display:none}
+.kq-mx td a{min-height:44px;padding:0 14px;border:1px solid #9AA7B4;border-radius:14px;font-size:15px}
+.kq-mx td a:hover{background:#102A4C;border-color:#102A4C;color:#F8F6F1}
+.kq-mx-y{display:none}
+.kq-mx-cn{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+.kq-wr-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
 }
 @media (max-width:600px){
 /* closer spacing above the review button; the picture keeps the 3:2 crop the other pages use
@@ -259,14 +286,6 @@ main a[href="/work/creative"]{min-height:44px;display:inline-flex;align-items:ce
 .kq-hero nav[aria-label="Breadcrumb"]{margin-bottom:10px!important}
 .kq-hero h1+div{margin-top:18px!important}
 .kq-hero [data-kq-cta]{margin-top:22px!important}
-.kq-cc-where{padding-right:0}
-.kq-cc-where>div{gap:4px 0}
-.kq-cc-where h2{flex:0 0 100%;font-size:16px}
-.kq-cc-where ul{flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px clamp(20px,4.4vw,64px) 4px 0;box-sizing:border-box}
-.kq-cc-where ul::-webkit-scrollbar{display:none}
-.kq-cc-proof .kq-ab-logowrap ul{gap:4px 16px!important}
-.kq-cc-proof .kq-ab-logowrap li{flex:1 1 28%!important;min-height:50px!important}
-.kq-cc-proof .kq-ab-logowrap img{width:auto!important;max-width:100%!important;max-height:24px!important}
 .kq-cc-row{padding:22px 20px}
 .kq-cc-rows{margin-top:32px}
 .kq-tile .kq-pic img{aspect-ratio:16 / 9!important}
@@ -579,7 +598,7 @@ for (const c of CAPS) {
   c.questions = dropQuestions(P, [/^What results ha(ve|s) /, ...QUESTIONS[c.route]], 8);
 
   const chans = where(c);
-  const note = c.route === "/capabilities/revenue-recovery" ? "<p>Vendor Central and Seller Central accounts.</p>" : "";
+  const note = c.route === "/capabilities/revenue-recovery";
   if (note && (chans.length !== 1 || !text(P.parts.join(" ")).includes("Vendor Central and Seller Central accounts"))) fail(`${c.file}: the note on where Revenue Recovery applies no longer holds`);
   // the line under "Questions executives ask" names the same channels (QA F092)
   {
@@ -593,8 +612,14 @@ for (const c of CAPS) {
       report.applies++;
     }
   }
-  P.parts.splice(1, 0, `<nav class="kq-cc-where" aria-labelledby="applies-title"><div><h2 id="applies-title">Where this applies</h2><ul>${chans.map((ch) => `<li><a href="${ch.route}#capabilities">${ch.name}</a></li>`).join("")}</ul>${note}</div></nav>`);
-  P.parts.splice(at(P, 'id="faq-title"'), 0, LOGOS);
+  // "Where we run it": the same channels, grouped, after the services and before the featured case
+  // (refinement 10; it replaces the "Where this applies" chips under the hero)
+  const own = c.route === "/capabilities/agentic-commerce" ? ", and on your brand’s own site" : "";
+  const lead = chans.length === 1 ? `Run on ${chans[0].name}${note ? ", for Vendor Central and Seller Central accounts" : ""}.` : `Run on ${chans.length} channels${own}.`;
+  const groups = GROUPS.map(([g, rs]) => [g, chans.filter((ch) => rs.includes(ch.route))]).filter(([, cs]) => cs.length);
+  const wr = `<section id="where-we-run-it" class="kq-wr" aria-labelledby="where-we-run-it-title">${WRAP}<h2 id="where-we-run-it-title" style="${H2}">Where we run it</h2><p class="kq-wr-lead">${lead}</p>` +
+    `<div class="kq-wr-g">${groups.map(([g, cs]) => `<div><h3>${g}</h3><ul>${cs.map((ch) => `<li><a href="${ch.route}#capabilities">${ch.name}</a></li>`).join("")}</ul></div>`).join("")}</div></div></section>`;
+  P.parts.splice(at(P, 'id="proof-title"', "the featured case"), 0, wr);
 }
 
 if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on" line, found ${report.applies}`);
@@ -604,24 +629,46 @@ if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on"
 // =====================================================================================
 {
   const P = PAGES.get(INDEX_CAP), i = at(P, 'id="cap-title"', "What we do");
+  // each card's line says the outcome first (refinement 17, Jordan 2026-11-28); facts from the card
+  // it replaces and the capability's own page. The build stops if the export's line changes.
+  const DOES = {
+    "/capabilities/retail-media": ["Amazon Ads, Amazon DSP, Amazon Marketing Cloud, Walmart Connect, Target Roundel, Meta and TikTok, measured on incremental revenue.", "Ad budgets judged on the sales they added, across Amazon Ads and DSP, Walmart Connect, Target Roundel, Meta and TikTok."],
+    "/capabilities/creative-studio": ["Creative strategy, product photography, AI image and video, A+ Content, Storefront design and listing copy, briefed from conversion data.", "Creative built from what converts: photography, video, A+ Content and Storefronts briefed from your search, conversion and review data."],
+    "/capabilities/marketplace-operations": ["Catalog, inventory, 1P and 3P account management, promotions and compliance.", "Operations that protect margin, run by the team that plans your advertising: catalog, inventory, 1P and 3P accounts, promotions and compliance."],
+    "/capabilities/analytics-forecasting": ["Dashboards, audits, forecasts and fiscal year plans built on your own account data.", "One set of numbers to plan against, with forecasts in conservative, standard and reach scenarios and dashboards built on your own account data."],
+    "/capabilities/agentic-commerce": ["Product data and content that AI shopping assistants such as Alexa for Shopping, ChatGPT and Claude can read and recommend, plus Claude Commerce agents built for your own store.", "Product data that lets Alexa for Shopping, ChatGPT and Claude recommend your products, plus Claude Commerce agents built for your own store."],
+    "/capabilities/revenue-recovery": ["Vendor Central deduction disputes and Seller Central FBA reimbursements.", "Money Amazon owes you, recovered through Vendor Central deduction disputes and Seller Central FBA reimbursement claims, with the causes fixed."],
+  };
   let n = 0;
   P.parts[i] = P.parts[i].replace(/<a href="(\/capabilities\/[a-z-]+)" style="([^"]*)">([\s\S]*?)<p style="margin: auto 0 0;[^"]*">([^<]*)<\/p><\/a>/g, (_, href, style, inner, was) => {
     const c = CAPS.find((x) => x.route === href) || fail(`${P.file}: a card links to ${href}`);
     if (!was.includes(c.fig)) fail(`${P.file}: the ${c.name} card showed "${was}", not ${c.fig}`);
     if (!style.includes("background: #FDFCFA; padding: clamp(28px, 3vw, 44px); min-height: 340px; ")) fail(`${P.file}: the capability cards changed`);
+    const [from, to] = DOES[href];
+    inner = once(inner, `<p style="margin: 16px 0 0; font-size: 18px">${from}</p>`, `<p style="margin: 16px 0 0; font-size: 18px">${to}</p>`, `${P.file}: the ${c.name} card's line`);
     n++;
     return `<div class="kq-cc-cap"><a class="kq-cc-capmain" href="${href}" style="${style.replace("background: #FDFCFA; padding: clamp(28px, 3vw, 44px); min-height: 340px; ", "padding: clamp(28px, 3vw, 44px) clamp(28px, 3vw, 44px) 0; ")}">${inner}</a><a class="kq-cc-capfig" href="${c.work}" style="display: block"><span class="kq-cc-n">${c.fig}</span><span class="kq-cc-l">${c.label}</span><span class="kq-cc-m">Read the case study ${ARROW}</span></a></div>`;
   });
   if (n !== 6) fail(`${P.file}: expected six capability cards, rebuilt ${n}`);
 
-  const cell = (cap, ch) => (TRUTH.get(ch.route).has(cap.route)
-    ? `<td role="cell"><a href="${ch.route}#capabilities"><span class="kq-cc-dot" aria-hidden="true"></span><span class="kq-cc-chn">${ch.short || ch.name}<span class="kq-sr">: ${cap.name}</span></span></a></td>`
-    : '<td role="cell" class="kq-cc-no"><span class="kq-sr">Not listed</span></td>');
-  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px)">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">A mark means that channel’s page describes how we run the capability there. Choose one to read it.</p>` +
-    `<table class="kq-cc-mx" role="table" aria-labelledby="by-channel-title"><thead role="rowgroup"><tr role="row"><td role="cell"></td>${CHANNELS.map((ch) => `<th role="columnheader" scope="col"><a href="${ch.route}">${ch.short || ch.name}</a></th>`).join("")}</tr></thead><tbody role="rowgroup">` +
-    CAPS.map((cap) => `<tr role="row"><th role="rowheader" scope="row"><a href="${cap.route}">${cap.name}</a></th>${CHANNELS.map((ch) => cell(cap, ch)).join("")}</tr>`).join("") + "</tbody></table></div></section>";
+  // capability by channel (refinement 4): the same truth, as a card with grouped columns. A navy
+  // check where the channel's page describes the capability, a faint dash where it does not.
+  const firstOf = new Set(GROUPS.map((g) => g[1][0]));
+  const gs = (ch) => (firstOf.has(ch.route) ? ' class="kq-mx-gs"' : "");
+  const CHECK = '<svg class="kq-mx-y" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="12" fill="#102A4C"/><path d="M7.6 13.4l3.6 3.6 7.2-7.6" fill="none" stroke="#F8F6F1" stroke-width="2.2"/></svg>';
+  const cell = (cap, ch) => {
+    const k = firstOf.has(ch.route) ? "kq-mx-gs " : "";
+    return TRUTH.get(ch.route).has(cap.route)
+      ? `<td role="cell"${k ? ` class="${k.trim()}"` : ""}><a href="${ch.route}#capabilities">${CHECK}<span class="kq-mx-cn">${ch.short || ch.name}<span class="kq-sr">: ${cap.name}</span></span></a></td>`
+      : `<td role="cell" class="${k}kq-mx-no"><span class="kq-mx-n" aria-hidden="true"></span><span class="kq-sr">${ch.short || ch.name}: not listed</span></td>`;
+  };
+  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px); background: #EDE6D9">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">A mark means that channel’s page describes how we run the capability there. Choose one to read it.</p>` +
+    `<div class="kq-mx-card"><div class="kq-mx-scroll" role="region" tabindex="0" aria-labelledby="by-channel-title"><table class="kq-mx" role="table" aria-labelledby="by-channel-title"><thead role="rowgroup">` +
+    `<tr role="row"><td role="cell" class="kq-mx-corner" rowspan="2"></td>${GROUPS.map(([g, rs]) => `<th role="columnheader" scope="colgroup" colspan="${rs.length}" class="kq-mx-g kq-mx-gs">${g}</th>`).join("")}</tr>` +
+    `<tr role="row" class="kq-mx-ch">${CHANNELS.map((ch) => `<th role="columnheader" scope="col"${gs(ch)}><a href="${ch.route}">${ch.short || ch.name}</a></th>`).join("")}</tr></thead><tbody role="rowgroup">` +
+    CAPS.map((cap) => `<tr role="row"><th role="rowheader" scope="row"><a href="${cap.route}">${cap.name}</a></th>${CHANNELS.map((ch) => cell(cap, ch)).join("")}</tr>`).join("") + "</tbody></table></div></div></div></section>";
+  if (count(table, 'class="kq-mx-y"') + count(table, 'class="kq-mx-n"') !== CAPS.length * CHANNELS.length) fail(`${P.file}: a capability-by-channel cell has no mark`);
   P.parts.splice(i + 1, 0, table);
-  P.parts.splice(at(P, 'id="faq-title"'), 0, LOGOS);
 }
 
 // =====================================================================================
@@ -656,11 +703,10 @@ if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on"
   // the strategy is explained once, on Why Kwontified
   const k = at(P, "Channel strategies, connected in one agile omni-channel strategy.");
   edit(P, k, "Budgets move between channels only with your approval.</p>", 'Budgets move between channels only with your approval. <a href="/why-kwontified#omni-channel" style="color: #F8F6F1">How the strategy works</a></p>', "the strategy paragraph");
-  P.parts.splice(at(P, 'id="faq-title"'), 0, LOGOS);
 }
 
 // =====================================================================================
-// Temu is a marketplace on its own page and on International; logos on Amazon
+// Temu is a marketplace on its own page and on International
 // =====================================================================================
 {
   const T = pageOf("/channels/temu");
@@ -682,9 +728,6 @@ if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on"
     if (k === "head" && n < 1) fail(`${I.file}: the page description no longer lists Temu; check it`);
     I[k] = I[k].split("Zalando, Mercado Libre and Temu, with").join("Zalando and Mercado Libre, with");
   }
-
-  const A = pageOf("/channels/amazon");
-  A.parts.splice(at(A, 'id="faq-title"'), 0, LOGOS);
 }
 
 // =====================================================================================
@@ -725,10 +768,11 @@ for (const P of PAGES.values()) {
   }
   for (const m of main.matchAll(CARD)) { const hit = CASES.get(norm(cardTitle(m[2]))); if (hit && m[1] !== hit.route) fail(`${P.file}: a matched card does not open its case study`); }
   if (/<blockquote/.test(main)) fail(`${P.file}: client quotes do not go on capability or channel pages`);
-  if (count(html, "<!--kq-logos:clients-->") !== (LOGO_PAGES.includes(P.file) ? 1 : 0)) fail(`${P.file}: wrong number of client logo markers`);
+  if (html.includes("<!--kq-logos:clients-->") || /\bid="clients"|>Selected clients</.test(main)) fail(`${P.file}: "Selected clients" is on the home page only`);
+  if (/kq-cc-where|Where this applies/.test(html)) fail(`${P.file}: the "Where this applies" strip is back; it is "Where we run it" now`);
   fs.writeFileSync(path.join(DIR, P.file), html);
 }
 if (!read("why-kwontified.html").includes('id="omni-channel"')) fail("Why Kwontified no longer has the section #omni-channel that /channels links to");
 
 const matrix = CAPS.map((c) => `${c.name.split(" ")[0]} ${where(c).length}`).join(", ");
-console.log(`site-capchan: ${report.matched} of ${report.cards} case study cards open their own case study${report.unmatched.length ? ` (left on /work: ${report.unmatched.join("; ")})` : ""}, 2 more became featured cases; review button on the phone's first screen on ${PAGES.size} pages; hero figures linked on 16; ${folded} channel pages folded "Problems we solve" into their first section; capability by channel from the channel pages (${matrix}); ${report.questions} questions removed; client logos marked on ${LOGO_PAGES.length} pages`);
+console.log(`site-capchan: ${report.matched} of ${report.cards} case study cards open their own case study${report.unmatched.length ? ` (left on /work: ${report.unmatched.join("; ")})` : ""}, 2 more became featured cases; review button on the phone's first screen on ${PAGES.size} pages; hero figures linked on 16; ${folded} channel pages folded "Problems we solve" into their first section; capability by channel from the channel pages (${matrix}); ${report.questions} questions removed; "Where we run it" on ${CAPS.length} capability pages; no client logos on ${NO_LOGO_PAGES.length} pages`);

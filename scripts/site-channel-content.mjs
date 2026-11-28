@@ -493,7 +493,9 @@ for (const [route, [after, lead, items]] of Object.entries(MEASURES)) {
   const P = page(route);
   if (P.parts.some((s) => s.includes(">How we measure it</h2>"))) fail(`${P.file}: already has "How we measure it"`);
   const i = at(P, after);
-  if (!/background: #102A4C/.test(P.parts[i + 1].slice(0, 300)) || !P.parts[i + 1].includes('id="proof-title"')) fail(`${P.file}: the featured case no longer follows "${text(after)}"`);
+  // site-capchan.mjs puts "Where we run it" just before the featured case
+  const next = P.parts[i + 1].startsWith('<section id="where-we-run-it"') ? P.parts[i + 2] : P.parts[i + 1];
+  if (!/background: #102A4C/.test(next.slice(0, 300)) || !next.includes('id="proof-title"')) fail(`${P.file}: the featured case no longer follows "${text(after)}"`);
   P.parts.splice(i + 1, 0, measures(lead, items));
   report.measures++;
 }
