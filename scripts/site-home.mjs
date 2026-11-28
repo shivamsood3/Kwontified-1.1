@@ -357,7 +357,7 @@ html{scroll-padding-top:104px}
 #press ul>li :is(img,svg){max-width:100%;height:auto!important}
 #press .kq-hm-seepress{margin-top:32px!important}
 @media (max-width:1079px){#press ul{gap:24px 28px!important}
-.kq-hm-work{--h:min(240px,50vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:-6px calc(-1 * clamp(20px,4.4vw,64px)) -6px -6px;padding:6px clamp(20px,4.4vw,64px) 10px 6px;scroll-padding-left:6px}
+.kq-hm-work{--h:min(240px,50vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:-6px calc(-1 * clamp(20px,4.4vw,64px)) -6px -6px;padding:6px clamp(20px,4.4vw,64px) 6px 6px;scroll-padding-left:6px}
 .kq-hm-work>figure{flex:0 0 auto;width:max(calc(var(--r) * var(--h)),210px);scroll-snap-align:start}
 .kq-hm-work img{width:auto;max-width:100%;height:var(--h)}}
 @media (max-width:1079px) and (hover:none){.kq-hm-work{scrollbar-width:none}.kq-hm-work::-webkit-scrollbar{display:none}}

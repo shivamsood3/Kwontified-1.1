@@ -134,6 +134,14 @@ main [data-space]:not(#kq-s):not(#kq-t)>[data-space-wrap]{padding:0!important;ma
 main :is([data-space="standard"],[data-space="compact"])>div>:first-child{margin-top:0!important}
 main :is([data-space="standard"],[data-space="compact"])>div>:last-child{margin-bottom:0!important}
 main :is([data-space="standard"],[data-space="compact"]) .kq-mapcol>.kq-h2:first-child{margin-top:0!important}
+/* the Work filter panel starts the section (only screen-reader text comes before it) */
+main [data-space="standard"] .kq-wf>.kq-fctl{margin-top:0!important}
+/* a masonry column's last picture keeps no margin below it (Creative Studio's work) */
+main [data-space] figure[style*="break-inside: avoid"]:last-child{margin-bottom:0!important}
+/* the channel hub drawing has a band of its own navy above and below the rings; the band's whitespace is the padding */
+main [data-space] .kq-dg-hub{margin-top:-6.7%!important;margin-bottom:-6.7%!important}
+/* "What you see" boxes are cards: Porcelain, so they read on Mist as well as on Ivory */
+main .kq-ab-see{background:#FDFCFA!important}
 /* the job description body: standard top and bottom; its first and last parts start and end at the edge */
 main [data-space-body]:not(#kq-s):not(#kq-t){padding-top:${S}!important;padding-bottom:${S}!important}
 main [data-space-body]>div>div>section:first-child{padding-top:0!important;border-top:0!important}
@@ -149,9 +157,11 @@ main [data-space="compact"]:not(#kq-s):not(#kq-t){padding-top:48px!important;pad
 main [data-space="compact"]:not(#kq-s):not(#kq-t).kq-sib .kq-sib-all{padding:20px 0 0!important}
 /* a heading row with a pager: the heading sits at the top of the row (Perspectives) */
 main [data-space="standard"]>div>div:has(>.kq-pg){align-items:flex-start!important}
-/* the gallery's sticky filter bar keeps its inner top padding for when it is stuck, but starts at the section padding */
-main [data-space="standard"]>div>.kq-gbar:first-child{margin-top:-10px!important}
+/* the gallery's sticky filter bar sits inside the gutters as a toolbar card (it ran edge to edge) */
+main [data-space="standard"] .kq-gbar{margin-left:0!important;margin-right:0!important;padding-left:12px!important;padding-right:12px!important}
 }
+/* Why Kwontified hides this picture at 600px and below (site-about.mjs); its empty column no longer leaves the row gap behind */
+@media (max-width:600px){main #operators div:has(>img:only-child){display:none!important}}
 /* Questions sections: Mist ground, Porcelain question cards, the Retail Media layout */
 main [data-kq-questions]:not(#kq-s):not(#kq-t){background:#E1E9F1!important}
 main [data-kq-questions]:not(#kq-s):not(#kq-t) h2{font-size:clamp(30px,2.8vw,40px)!important;line-height:1.06!important;letter-spacing:-.025em!important;font-weight:400!important;color:#102A4C}
@@ -169,7 +179,7 @@ details[open]:has(>.kq-q)>:not(summary){visibility:visible}
    :not(#kq-l) lifts the rule over the page steps' id-scoped logo rules. */
 @media (max-width:760px){
 main ul.kq-ll:not(#kq-l):not(#kq-m){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px 20px!important;justify-items:stretch;align-items:center}
-main ul.kq-ll.kq-ll-press:not(#kq-l):not(#kq-m){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+main ul.kq-ll.kq-ll-press:not(#kq-l):not(#kq-m){grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important}
 main ul.kq-ll:not(#kq-l):not(#kq-m)>li{min-width:0!important;min-height:40px!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important}
 main ul.kq-ll:not(#kq-l):not(#kq-m)>li>img{width:min(calc(var(--kq-lw) * .7),70%,calc(30px * var(--kq-lr)))!important;max-width:70%!important;height:auto!important;max-height:none!important}
 main ul.kq-ll.kq-ll-press:not(#kq-l):not(#kq-m)>li>img{width:min(calc(var(--kq-lw) * .7),70%,calc(26px * var(--kq-lr)))!important}
