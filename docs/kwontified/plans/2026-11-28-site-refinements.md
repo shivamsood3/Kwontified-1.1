@@ -97,7 +97,7 @@ the verification.
 | `site-src/pages/Careers.html`, `scripts/site-about.mjs` (values) | Who we hire 2 × 2; values 4 × 2 with meanings | 5 |
 | `scripts/site-capchan.mjs`, `site-src/pages/Capabilities.html` | Matrix redesign, Where we run it, What we do cards, no LOGOS on capability or channel pages | 6 |
 | `scripts/site-channel-content.mjs`, `scripts/site-content.mjs` | Choosing between channels cards, One strategy SVG | 7 |
-| `site-src/pages/Post.html`, `scripts/site-archive.mjs`, `site-src/pages/Author.html`, `site-src/pages/Leadership.html`, `scripts/site-llms.mjs` | Article width and byline, author card, re-cut squares, Elaine claims | 8 |
+| `site-src/pages/Post.html`, `scripts/site-archive.mjs`, `site-src/pages/Author.html`, `site-src/pages/Leadership.html`, `scripts/site-llms.mjs` | Article width and byline, author card, full-portrait thumbnails, Elaine claims | 8 |
 | `scripts/site-contact.mjs` | Remove Recent results, align the form | 8 |
 | `public/assets/office-{atlanta,new-york,seattle}-{800,1440}.webp` (new), `HANDOVER.md` | Office images and provenance | 9 |
 | `scripts/site-rhythm.mjs` (new), `scripts/build-all.mjs` | Background assignment and gate, placed before `site-i18n` | 10 |
@@ -320,7 +320,7 @@ the verification.
 **Interfaces:**
 - Consumes: R6, R7, R8, R23 (Leadership, Author, llms).
 - Produces:
-  - Article header byline `[data-art="byline"]` holding the author image (square 112), name and role.
+  - Article header byline `[data-art="byline"]` holding the author image (4:5, 48 × 60), name and role.
   - An end-of-article author card.
   - Thumbnail markup `<img src="/assets/leadership-<name>-400.webp" width="48" height="60">`.
 
