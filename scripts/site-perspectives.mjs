@@ -40,6 +40,17 @@ const once = (s, from, to, what) => { if (s.split(from).length !== 2) fail(`${wh
   } else if (!/<section aria-label="Featured"[\s\S]*?<img\b[^>]*\bwidth="\d+"[^>]*\bheight="\d+"/.test(feat[0])) fail("the featured picture has no size");
 }
 
+// the author beside the featured article: the whole 4:5 portrait at 48 x 60, as in the article bylines
+// (site-archive.mjs), not the face-only square crop (2026-11-28 refinements, item 6)
+{
+  const sq = [...html.matchAll(/<img\b[^>]*\bsrc="\/assets\/leadership-([a-z-]+)-square\.jpg"[^>]*>/g)];
+  if (sq.length !== 1) fail(`expected one square author thumbnail (the featured article), found ${sq.length}`);
+  for (const [tag, slug] of sq) {
+    for (const w of [400, 600]) if (!fs.existsSync(path.join(ROOT, "public/assets", `leadership-${slug}-${w}.webp`))) fail(`missing /assets/leadership-${slug}-${w}.webp`);
+    html = once(html, tag, `<img src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="48px" alt="" width="48" height="60" loading="lazy" decoding="async" style="width: 48px; height: 60px; flex: 0 0 auto; display: block; object-fit: cover; background: #E1E9F1">`, "featured author thumbnail");
+  }
+  if (/leadership-[a-z-]+-square/.test(html)) fail("a square author crop is still on the page");
+}
 
 const KEEP = { "latest-grid": 9, "news-list": 12 };
 

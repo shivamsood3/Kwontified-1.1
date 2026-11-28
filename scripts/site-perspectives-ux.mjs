@@ -82,9 +82,10 @@ let linked = 0, timed = 0;
 for (const p of pieces) {
   let h = p.html;
   const T = TYPES[p.type];
-  // reading time in the byline (news items already have it; press releases are a minute and say so nowhere)
+  // reading time in the byline (news items already have it; press releases are a minute and say so nowhere).
+  // An article byline holds the author photo and its words in a <span> (site-archive.mjs); the time goes inside it.
   if (p.type === "article") {
-    const by = /(<p\b[^>]*data-art="byline"[^>]*>[\s\S]*?Published [^<]*?\d{4}\.)(<\/p>)/;
+    const by = /(<p\b[^>]*data-art="byline"[^>]*>[\s\S]*?Published [^<]*?\d{4}\.)((?:<\/span>)?<\/p>)/;
     if (!by.test(h)) fail(`${p.route}: byline not in the expected form`);
     h = h.replace(by, (_, a, z) => `${a} ${read(p)}.${z}`); timed++;
   }

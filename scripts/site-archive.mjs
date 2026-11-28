@@ -232,7 +232,7 @@ console.log(`site-archive: ${HUBS.length} archive hub pages (news, press release
 
 fs.writeFileSync(PAGE, html);
 
-// ---- the pieces themselves: closing band, search title, and checks ----
+// ---- the pieces themselves: closing band, search title, author, and checks ----
 // Every article and news item ends with the same navy band. Its sentence is neutral; holiday and
 // fourth-quarter pieces (marked "closep" in the archive data by scripts/import-archive.py) keep the
 // fourth-quarter wording. A piece whose headline runs past 65 characters has a shorter "seo_title"
@@ -249,8 +249,56 @@ fs.writeFileSync(PAGE, html);
   }
   const decode = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const escText = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  let banded = 0, q4 = 0, short = 0, pieces = 0;
+  let banded = 0, q4 = 0, short = 0, pieces = 0, faces = 0;
   const bad = [];
+  // The author (2026-11-28 refinements, item 6 and 7): an article is one centred 880px column with no
+  // sidebar. The header byline carries the author's photo and a card after the text says who wrote it
+  // ("Written by", name, role, "More from Elaine"). Both photos are the whole 4:5 portrait
+  // (leadership-<name>-400/600.webp), never the face-only square crop. News items and press releases
+  // are by Kwontified: their byline has no photo and their cards (publisher, at a glance, media
+  // contact) follow the text the same way. Tables may run wider than the text, up to the page's 1312px.
+  const AUTHORS = { "Elaine Kwon": "elaine-kwon", "Jordan Taylor": "jordan-taylor" };
+  const ROLE = "Co-Founder and Managing Partner";
+  for (const slug of Object.values(AUTHORS)) for (const w of [400, 600]) if (!fs.existsSync(path.join(ROOT, "public/assets", `leadership-${slug}-${w}.webp`))) fail(`missing /assets/leadership-${slug}-${w}.webp`);
+  const face = (slug, w, ht, cls, lazy) => `<img class="${cls}" src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="${w}px" width="${w}" height="${ht}" alt=""${lazy ? ' loading="lazy"' : ""} decoding="async">`;
+  const ART_CSS = `<style data-kq-art>
+/* articles, news and press releases (scripts/site-archive.mjs): one centred column, the author in the byline and after the text */
+main article[data-art="body"]{max-width:880px;margin-inline:auto}
+main article[data-art="body"] :is(p,li){max-width:none!important}
+main article[data-art="body"]>div:has(>table){width:fit-content;min-width:100%;max-width:min(1312px,100vw - 2 * clamp(20px,4.4vw,64px));margin-left:50%!important;translate:-50% 0}
+.kq-art-by{display:flex;align-items:center;gap:16px}
+.kq-art-face{flex:none;display:block;width:48px;height:60px;object-fit:cover;background:#E1E9F1}
+.kq-art-end{max-width:880px;margin:56px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.kq-art-card{box-sizing:border-box;padding:28px;background:#FDFCFA;border:1px solid #D3D9DF}
+.kq-art-who{display:flex;gap:24px;align-items:center}
+.kq-art-photo{flex:none;display:block;width:96px;height:120px;object-fit:cover;background:#E1E9F1}
+.kq-art-k{margin:0;font-size:15px;color:#626366}
+.kq-art-n{margin:8px 0 0;font-size:22px;font-weight:500;color:#102A4C}
+.kq-art-r{margin:6px 0 0;font-size:15px;line-height:1.5}
+.kq-art-more{display:inline-block;margin-top:16px;font-size:15px}
+@media (max-width:480px){.kq-art-card{padding:22px}.kq-art-who{gap:18px}.kq-art-photo{width:80px;height:100px}}
+</style>`;
+  const author = (h, kind, e, route) => {
+    if (h.split("</head>").length !== 2) fail(`${route}: expected one </head>`);
+    h = h.replace("</head>", () => ART_CSS + "</head>");
+    if (!/<div class="kq-art-end">/.test(h) || /<aside\b/.test(h.slice(h.indexOf("<main"), h.indexOf("</main>")))) fail(`${route}: the article template still has its sidebar (expected div.kq-art-end, no <aside>)`);
+    if (kind !== "Post") {
+      if (/<img class="kq-art-photo"/.test(h)) fail(`${route}: a Kwontified piece has an author photo`);
+      return h;
+    }
+    const slug = AUTHORS[e.author];
+    if (!slug) fail(`${route}: author "${e.author}" has no portrait (known: ${Object.keys(AUTHORS).join(", ")})`);
+    const by = /(<p\b[^>]*data-art="byline")([^>]*>)([\s\S]*?)(<\/p>)/;
+    const b = h.match(by);
+    if (!b || !b[3].startsWith("By ") || !b[3].includes(`>${e.author}</a>, ${ROLE}.`)) fail(`${route}: byline is not "By ${e.author}, ${ROLE}. ..."`);
+    h = h.replace(by, (_, p, rest, inner, z) => `${p} class="kq-art-by"${rest}${face(slug, 48, 60, "kq-art-face", false)}<span>${inner}</span>${z}`);
+    const photo = h.match(/<img class="kq-art-photo"[^>]*>/g) || [];
+    if (photo.length !== 1) fail(`${route}: expected one author card photo, found ${photo.length}`);
+    h = h.replace(photo[0], () => face(slug, 96, 120, "kq-art-photo", true));
+    if (!h.includes(`<p class="kq-art-r">${ROLE}</p>`)) fail(`${route}: the author card does not give the role "${ROLE}"`);
+    faces++;
+    return h;
+  };
   for (const r of routes) {
     const m = /^(Post|PostNews|PostPressRelease)\.html#(\w+)$/.exec(r.source || "");
     if (!m) continue;
@@ -275,6 +323,7 @@ fs.writeFileSync(PAGE, html);
       h = h.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escText(e.seo_title)}</title>`);
       short++;
     }
+    h = author(h, m[1], e, r.route);
     // checks: no description cut off mid-sentence, no headline-length <title>
     const desc = decode((h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "");
     if (!desc) bad.push(`${r.route}: no description`);
@@ -286,6 +335,7 @@ fs.writeFileSync(PAGE, html);
   if (bad.length) fail(`${bad.length} archive pages fail the description or title check:\n  ${bad.slice(0, 12).join("\n  ")}`);
   if (pieces < 1000) fail(`expected the whole archive, found ${pieces} pieces`);
   console.log(`site-archive: closing band on ${banded} pieces (fourth-quarter wording on ${q4}), shorter search titles on ${short}; every description ends on a full sentence and every <title> is 65 characters or fewer`);
+  console.log(`site-archive: ${pieces} pieces in one 880px column with no sidebar; ${faces} articles carry their author's full portrait in the byline and the author card`);
 }
 // the newsletter confirmation page shows the three newest articles, now that the archive is listed
 {
