@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // One spacing scale (round 2, item 8). Renders one page per template at 1440 and 390 and measures each
 // top-level section's effective whitespace: from the section's edge to its first and last visible content,
-// and its side gutter.
+// and its side gutter. Content is text and media, plus the edge of any filled card or box; a sideways
+// scroller counts by its own box (peeking cards are not gutter); sr-only (clipped) nodes are ignored.
 //   standard section: 128px top and bottom at 1440 (clamp(64px, 9vw, 128px)), 56px at 390
-//   compact band:      80px at 1440 (clamp(48px, 5vw, 80px)), 48px at 390
+//   compact band:      80px at 1440 (clamp(48px, 5.6vw, 80px); 5vw would give 72px), 48px at 390
 //   gutter:            64px at 1440, 20px at 390 (clamp(20px, 4.4vw, 64px)); wider only where a centred
 //                      1312px container leaves more
 // A section opts into a role with data-space="standard|compact|none" (site-spacing.mjs sets these);
@@ -33,10 +34,25 @@ const { chromium } = require('playwright');
         for (const s of secs) {
           const role = s.dataset.space || (NONE(s) ? 'none' : 'standard'); if (role === 'none') continue;
           const r = s.getBoundingClientRect(); let top = 1e9, bot = -1e9, left = 1e9, right = -1e9;
-          for (const e of s.querySelectorAll('h1,h2,h3,h4,p,li,a,img,svg,table,button,input,details,figure,time,span,label')) {
-            const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.opacity === '0' || e.closest('[hidden],[aria-hidden="true"]')) continue;
+          const secBg = getComputedStyle(s).backgroundColor;
+          // a node hidden by an sr-only clip (a 1px box with overflow hidden) is not visible content
+          const clipped = (e) => { for (let a = e; a && a !== s; a = a.parentElement) { const q = a.getBoundingClientRect(); const cs = getComputedStyle(a); if ((q.width <= 2 || q.height <= 2) && cs.overflow !== 'visible') return true; if (cs.clipPath && cs.clipPath.includes('inset(50%')) return true; if (cs.clip && cs.clip !== 'auto' && cs.clip.startsWith('rect(0')) return true; } return false; };
+          // inside a sideways scroller, the scroller's own box is the content edge (peeking cards are not gutter)
+          const scroller = (e) => { for (let a = e.parentElement; a && a !== s; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') { if (a.scrollWidth > a.clientWidth + 1) return a; } } return null; };
+          const take = (q, sideways) => { top = Math.min(top, q.top); bot = Math.max(bot, q.bottom); if (!sideways) { left = Math.min(left, q.left); right = Math.max(right, q.right); } };
+          for (const e of s.querySelectorAll('*')) {
+            const tag = e.tagName; const cs = getComputedStyle(e);
+            const isText = /^(H1|H2|H3|H4|P|LI|A|IMG|SVG|TABLE|BUTTON|INPUT|DETAILS|FIGURE|TIME|SPAN|LABEL|DT|DD|DL|BLOCKQUOTE|PICTURE|VIDEO)$/.test(tag);
+            // a filled card or box: its own edge is the content edge
+            const isCard = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== secBg && tag !== 'SECTION';
+            if (!isText && !isCard) continue;
+            const q = e.getBoundingClientRect(); if (!q.width || !q.height) continue;
+            if (cs.visibility === 'hidden' || cs.opacity === '0' || e.closest('[hidden],[aria-hidden="true"]') || clipped(e)) continue;
             if (q.right < r.left || q.left > r.right) continue; // off-screen scroller items
-            top = Math.min(top, q.top); bot = Math.max(bot, q.bottom); left = Math.min(left, q.left); right = Math.max(right, q.right); }
+            const sc = scroller(e);
+            if (sc) { take({ top: q.top, bottom: q.bottom }, true); continue; } // a swipe row may run edge to edge by design; it sets no gutter
+            take(q, false);
+          }
           if (top === 1e9) continue;
           const label = ((s.querySelector('h2') || {}).textContent || s.getAttribute('aria-label') || s.className || 'section').trim().slice(0, 36);
           o.push({ role, label, top: Math.round(top - r.top), bottom: Math.round(r.bottom - bot), gutter: Math.round(Math.min(left - r.left, r.right - right)) });
