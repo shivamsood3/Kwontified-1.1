@@ -16,6 +16,10 @@
 //                       topic, chosen at build time from the archive, never older than two years
 //   three capabilities  "How we measure it" (Marketplace Operations, Analytics and Forecasting,
 //                       Revenue Recovery), in the words the pages already use
+//   /channels           "Choosing between channels": its own section (#choosing) after "Where we
+//                       operate", five channel comparisons from Perspectives as cards with the
+//                       article's picture, date, title and the channel pair its title names
+//                       (refinement 11, 2026-11-28)
 //   accuracy            Mercado Libre no longer implies Mercado Envios and Mercado Pago run in all
 //                       18 countries; Zalando is "25 markets" everywhere (Zalando's own figure);
 //                       Instagram: checkout on your own website, Stories not named for product tags
@@ -203,6 +207,18 @@ const NEWEST = ARCHIVE[0].date;
 const OLDEST = `${+NEWEST.slice(0, 4) - 2}${NEWEST.slice(4)}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const fdate = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8)}, ${d.slice(0, 4)}`;
+// the channels a comparison's title names, in its order: "Amazon Europe or Zalando first: ..." ->
+// "Amazon Europe vs Zalando". "vs" where the title compares (or, vs, versus, against), else "and".
+const NAMES = ["Amazon Europe", "Amazon", "Walmart", "Target Plus", "Target", "Temu", "Zalando", "Mercado Libre", "TikTok Shop", "TikTok", "Instagram Shop", "Instagram", "Shein", "Vinted", "Etsy", "eBay"];
+function pair(title) {
+  const t = text(title), found = [];
+  const re = new RegExp(`\\b(${NAMES.map((n) => n.replace(/ /g, "\\s+")).join("|")})\\b`, "g");
+  for (const m of t.matchAll(re)) { const n = m[1].replace(/\s+/g, " "); if (!found.includes(n)) found.push(n); }
+  if (found.length < 2) return "Multiple channels";
+  const vs = /\b(or|vs\.?|versus|against)\b/i.test(t) ? " vs " : " and ";
+  const rest = found.slice(1);
+  return found[0] + vs + (rest.length > 1 ? `${rest.slice(0, -1).join(", ")} and ${rest.at(-1)}` : rest[0]);
+}
 // newest first, skipping a piece whose title shares three words in a row with one already chosen
 // (three pieces on the same sales event read as one)
 const trigrams = (t) => { const w = text(t).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean); return new Set(w.slice(2).map((_, k) => w.slice(k, k + 3).join(" "))); };
@@ -276,6 +292,34 @@ const CSS = `<style data-kq-chcontent>
 .kq-rr-dark{border-top-color:rgba(248,246,241,.3)}
 .kq-rr-dark .kq-rr-d{color:#C9D4DF}
 .kq-rr-dark li a,.kq-rr-dark p a{color:#F8F6F1}
+/* Choosing between channels on /channels: five article cards, 3 + 2 on wide screens, a row that
+   scrolls sideways on phones */
+.kq-ch-lead{margin:20px 0 0;max-width:34em;font-size:18px;line-height:1.5}
+.kq-ch-scroll{margin-top:40px}
+.kq-ch-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.kq-ch-grid>li{grid-column:span 2;min-width:0;display:flex}
+.kq-ch-grid>li:nth-child(n+4){grid-column:span 3}
+/* the two wider cards keep about the same height as the three above them */
+.kq-ch-grid>li:nth-child(n+4) .kq-ch-pic{aspect-ratio:2 / 1}
+.kq-ch-card{display:flex;flex-direction:column;width:100%;background:#FDFCFA;border-radius:12px;overflow:hidden;color:#262524;text-decoration:none}
+.kq-ch-pic{display:block;aspect-ratio:16 / 10;overflow:hidden;background:#E1E9F1}
+.kq-ch-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.kq-ch-body{display:flex;flex-direction:column;flex:1 1 auto;padding:22px 24px 24px}
+.kq-ch-pair{align-self:flex-start;font-size:14px;line-height:1.3;color:#102A4C;background:#E1E9F1;border-radius:999px;padding:5px 12px}
+.kq-ch-card h3{margin:14px 0 0;font-weight:500;font-size:20px;line-height:1.3;color:#102A4C}
+.kq-ch-card time{display:block;margin-top:auto;padding-top:16px;font-size:15px;color:#626366}
+.kq-ch-card:hover h3{text-decoration:underline;text-underline-offset:4px}
+.kq-ch-card:focus-visible{outline:3px solid #00618D;outline-offset:3px}
+.kq-ch-all{margin:28px 0 0;font-size:18px}
+.kq-ch-all a{display:inline-flex;align-items:center;min-height:44px;color:#102A4C}
+@media (max-width:1100px) and (min-width:761px){.kq-ch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-ch-grid>li,.kq-ch-grid>li:nth-child(n+4){grid-column:span 1}.kq-ch-grid>li:nth-child(n+4) .kq-ch-pic{aspect-ratio:16 / 10}.kq-ch-grid>li:last-child{grid-column:span 2}.kq-ch-grid>li:last-child .kq-ch-card{flex-direction:row}.kq-ch-grid>li:last-child .kq-ch-pic{flex:0 0 50%;aspect-ratio:16 / 10}.kq-ch-grid>li:last-child .kq-ch-body{justify-content:center}.kq-ch-grid>li:last-child time{margin-top:0}}
+@media (max-width:760px){
+.kq-ch-scroll{margin:28px calc(-1 * clamp(20px,4.4vw,64px)) 0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 clamp(20px,4.4vw,64px);overscroll-behavior-x:contain}
+.kq-ch-grid{display:flex;gap:12px;padding:0 clamp(20px,4.4vw,64px) 4px;width:max-content}
+.kq-ch-grid>li,.kq-ch-grid>li:nth-child(n+4){flex:none;width:min(300px,78vw);scroll-snap-align:start}
+.kq-ch-grid>li .kq-ch-pic,.kq-ch-grid>li:nth-child(n+4) .kq-ch-pic{aspect-ratio:16 / 10}
+.kq-ch-card h3{font-size:18px}
+}
 </style>`;
 
 const report = { facts: 0, steps: 0, questions: [], reading: 0, readingPages: 0, noReading: [], measures: 0 };
@@ -505,11 +549,23 @@ for (const [route, [after, lead, items]] of Object.entries(MEASURES)) {
 // =====================================================================================
 for (const [route, test] of Object.entries(READING)) addReading(page(route), test);
 {
+  // "Choosing between channels" becomes its own section after "Where we operate" (refinement 11):
+  // the same five comparisons, each a card with the article's own picture, its date, its title and
+  // the channel pair the title names
   const P = page("/channels"), i = at(P, 'aria-label="Where we operate"');
   const items = pick(ch("Multiple channels"), 5);
-  if (items.length < 3) fail(`${P.file}: fewer than three channel comparisons in Perspectives`);
-  const sec = P.parts[i], end = sec.lastIndexOf("</div></section>");
-  P.parts[i] = sec.slice(0, end) + reading("Choosing between channels", items, false) + sec.slice(end);
+  if (items.length !== 5) fail(`${P.file}: expected five channel comparisons in Perspectives, found ${items.length}`);
+  const cards = items.map((x) => {
+    const art = read(fileOf(x.url));
+    const img = art.match(/<img\b[^>]*\bdata-art="img"[^>]*>/) || fail(`${x.url}: the article has no picture`);
+    const src = (img[0].match(/\ssrc="(\/assets\/[^"]+\.(?:jpe?g|png))"/) || fail(`${x.url}: the article picture is not a photo in /assets`))[1];
+    const alt = (img[0].match(/\salt="([^"]*)"/) || fail(`${x.url}: the article picture has no alt text`))[1];
+    if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`${x.url}: ${src} does not exist`);
+    return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="${src}" alt="${alt}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
+  });
+  const sec = `<section id="choosing" aria-labelledby="choosing-title" style="${PAD}; background: #EDE6D9"><div style="max-width: 1312px; margin: 0 auto"><h2 id="choosing-title" style="${H2}">Choosing between channels</h2><p class="kq-ch-lead">Our latest comparisons of channels and marketplaces, for brands deciding where to sell next.</p>` +
+    `<div class="kq-ch-scroll" role="region" tabindex="0" aria-label="Channel comparisons"><ul class="kq-ch-grid">${cards.join("")}</ul></div><p class="kq-ch-all">All articles in <a href="/perspectives">Perspectives</a> ${ARROW}</p></div></section>`;
+  P.parts.splice(i + 1, 0, sec);
   report.reading += items.length;
   report.readingPages++;
 }
