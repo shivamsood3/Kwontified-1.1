@@ -209,6 +209,8 @@ for (const r of indexable) {
 }
 for (const r of listed.keys()) if (!indexable.some((x) => x.route === r)) bad(`llms.txt lists ${r}, which is not an indexable page`);
 if (/Corey Brown|Priyanka|Dennis Wong/.test(out)) bad("llms.txt names a person removed from the press releases");
+// Elaine Kwon worked on the Amazon Fashion team; she did not head it or its luxury business (Jordan, 2026-11-28)
+if (/head of luxury|headed the luxury|head of the luxury|luxury division|head of amazon fashion|luxury goods (P&(amp;)?L|business)/i.test(out)) bad("llms.txt describes Elaine Kwon as a head of Amazon Fashion or its luxury business; the pages say she worked on the Amazon Fashion team");
 if (/\beight marketplaces\b/i.test(out)) bad('llms.txt says "eight marketplaces"; the owner\'s wording is "eight channels: six marketplaces and two social commerce channels"');
 
 // ---------------------------------------------------------------- 2. feed.xml

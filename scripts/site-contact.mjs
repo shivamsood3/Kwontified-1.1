@@ -26,6 +26,9 @@
 //   - Answers from the home page case finder (/contact#ch=wm&rev=m) are carried into the form,
 //     and the page the visitor came from is sent with the request.
 //   - Other routes: email and phone, press, careers, existing clients, and the three offices.
+//   - No "Recent results" block on this page (2026-11-28 refinements, item 8): the form is the page's one
+//     job. At 1024px and wider the form card starts level with the top of the headline's capital letters
+//     (its margin-top is the breadcrumb, the gold rule and the headline's cap offset, in CSS).
 //   - Copy: "A senior team member reads every request." (Jordan, 2026-11-27: say "team member" across the site, "a senior team member" where seniority is the point; never "a managing partner".) No booking
 //     link yet (to be added later).
 //
@@ -78,12 +81,7 @@ const NEEDS = [
   ["new-marketplace", "Launching a new marketplace or country"],
   ["full-service", "Full-service management"],
 ];
-const PROOF = [
-  ["+64%", "Sales for a clinical skincare brand after entering Premium Beauty", "/work/sales-up-64-after-entering-premium-beauty"],
-  ["$781K", "Shortage claims recovered for a kitchen appliance vendor", "/work/shortage-claims"],
-  ["6.8x", "Omnichannel ROAS for a baby food supplier from Walmart display", "/work/6-8x-omnichannel-roas-from-walmart-display"],
-];
-for (const r of [...PROOF.map((p) => p[2]), "/about/careers", "/client-sign-in", "/privacy", "/perspectives", "/contact/thank-you"]) if (!routes.has(r)) fail(`${r} is not a page on the site`);
+for (const r of ["/about/careers", "/client-sign-in", "/privacy", "/perspectives", "/contact/thank-you"]) if (!routes.has(r)) fail(`${r} is not a page on the site`);
 // the case finder's revenue answers (site-fixes.mjs): the finder uses the form's bands (all but
 // "Pre-launch"), so every answer selects its option in the revenue menu
 const FINDER_REV = [["s", "Under $5M"], ["m", "$5M to $15M"], ["l", "$15M to $50M"], ["x", "$50M+"]].map(([k, opt]) => [k, `${opt} in annual e-commerce revenue`, opt]);
@@ -124,7 +122,6 @@ ${FORM}
 <li><span aria-hidden="true">02</span><div><h3>A discovery call</h3><p>We ask about your channels, goals and constraints.</p></div></li>
 <li><span aria-hidden="true">03</span><div><h3>A written first read</h3><p>A short note on where we see the growth and what it would take.</p></div></li></ol>
 </aside>
-<div class="kq-ct-res"><h2 id="proof-title">Recent results</h2><ul class="kq-ct-proof" aria-labelledby="proof-title">${PROOF.map(([fig, line, href]) => `<li><a href="${href}"><strong>${fig}</strong><span>${line}</span></a></li>`).join("")}</ul></div>
 </div></section>
 <section class="kq-cr" aria-labelledby="routes-title" style="padding: clamp(56px, 6vw, 88px) clamp(20px, 4.4vw, 64px); background: #E1E9F1"><div style="max-width: 1312px; margin: 0 auto">
 <h2 id="routes-title" style="margin: 0; font-weight: 400; font-size: clamp(30px, 2.8vw, 40px); line-height: 1.06; letter-spacing: -0.025em">Other ways to reach us</h2>
@@ -140,22 +137,21 @@ ${FORM}
 
 const CSS = `<style data-kq-contact>
 /* Contact page (scripts/site-contact.mjs) */
-.kq-ct-grid{max-width:1312px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:"intro form" "next form" "next res";gap:36px clamp(40px,6vw,96px);align-items:start}
-.kq-ct-intro{grid-area:intro}.kq-cf{grid-area:form}.kq-ct-next{grid-area:next}.kq-ct-res{grid-area:res}
+.kq-ct-grid{max-width:1312px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-areas:"intro form" "next form";gap:36px clamp(40px,6vw,96px);align-items:start}
+.kq-ct-intro{grid-area:intro}.kq-cf{grid-area:form}.kq-ct-next{grid-area:next}
+/* the form card's top edge on the top of the headline's capitals: breadcrumb (24px) and its margin, the gold rule
+   (3px) and its 24px margin, then the cap offset inside the H1's line box (0.06125em at line-height 1.06 in
+   Neue Haas Grotesk Display: cap height 0.71875em, ascent 0.75em, measured 2026-11-28) */
+@media (min-width:1024px){.kq-ct-grid>.kq-cf{margin-top:calc(51px + clamp(24px, 3vw, 44px) + 0.06125 * clamp(36px, 3.6vw, 52px))}}
 .kq-ct-lede{margin:22px 0 0;font-size:clamp(18px,1.53vw,22px);line-height:1.45;max-width:26em;color:#F8F6F1}
 .kq-ct-sure{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:16px;color:#F8F6F1}
 .kq-ct-sure li{display:flex;gap:12px;align-items:flex-start}.kq-ct-sure svg{flex:none;margin-top:3px}
-.kq-ct-next h2,.kq-ct-res h2{margin:0;font-weight:500;font-size:20px;color:#F8F6F1}
+.kq-ct-next h2{margin:0;font-weight:500;font-size:20px;color:#F8F6F1}
 .kq-ct-next ol{list-style:none;margin:6px 0 0;padding:0}
 .kq-ct-next ol li{display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #244676}
 .kq-ct-next ol li>span{flex:none;font-size:15px;color:#DCBF85;font-variant-numeric:tabular-nums;padding-top:3px}
 .kq-ct-next h3{margin:0;font-weight:500;font-size:18px;line-height:1.3;color:#F8F6F1}
 .kq-ct-next ol p{margin:4px 0 0;font-size:15px;color:#C9D4DF}
-.kq-ct-proof{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.kq-ct-proof a{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:14px 16px;background:#0A1C36;color:#F8F6F1;text-decoration:none;transition:background-color 180ms ease}
-.kq-ct-proof a:hover{background:#244676}
-.kq-ct-proof strong{font-weight:400;font-size:28px;line-height:1.05;letter-spacing:-.02em;color:#DCBF85}
-.kq-ct-proof span{font-size:15px;line-height:1.35;color:#C9D4DF}
 /* the form */
 .kq-cf{display:flex;flex-direction:column;gap:16px;box-sizing:border-box;padding:clamp(20px,2.2vw,30px);background:#FDFCFA;color:#262524}
 .kq-cf-note{margin:0;font-size:15px;color:#626366}
@@ -202,9 +198,9 @@ const CSS = `<style data-kq-contact>
 .kq-cr-off strong{font-weight:500}
 .kq-cr-img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:88% center}
 @media (max-width:1100px){.kq-ct-grid{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:32px 40px}.kq-cr-grid{grid-template-columns:1fr}.kq-cr-img{display:none}}
-@media (max-width:900px){.kq-ct-grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "next" "res";gap:28px}.kq-ct-sure{display:none}}
-@media (max-width:600px){.kq-ct-proof,.kq-cr-list,.kq-cr-off ul{grid-template-columns:1fr}.kq-cf-row,.kq-cf-cs{grid-template-columns:1fr}.kq-cf{margin:0 -4px}}
-@media (prefers-reduced-motion:reduce){.kq-cf-more summary::after,.kq-ct-proof a{transition:none}}
+@media (max-width:900px){.kq-ct-grid{grid-template-columns:1fr;grid-template-areas:"intro" "form" "next";gap:28px}.kq-ct-sure{display:none}}
+@media (max-width:600px){.kq-cr-list,.kq-cr-off ul{grid-template-columns:1fr}.kq-cf-row,.kq-cf-cs{grid-template-columns:1fr}.kq-cf{margin:0 -4px}}
+@media (prefers-reduced-motion:reduce){.kq-cf-more summary::after{transition:none}}
 </style>`;
 
 // ---- the page's own script: carry answers in, send the form, say so if it fails ----
@@ -271,4 +267,4 @@ t = t.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script>/* Thank-you page (s
 try{if(sessionStorage.getItem('kq-lead')){sessionStorage.removeItem('kq-lead');(window.dataLayer=window.dataLayer||[]).push({event:'generate_lead',form_id:'contact'});}}catch(_){}})();</script></body>`);
 fs.writeFileSync(TY, t);
 
-console.log(`site-contact: Contact page rebuilt (form on the first screen, 6 required fields, ${channels.length} channels, ${revenue.length} revenue bands and ${NEEDS.length} needs in the optional block, ${PROOF.length} results, 5 other routes); Thank-you page updated`);
+console.log(`site-contact: Contact page rebuilt (form on the first screen, 6 required fields, ${channels.length} channels, ${revenue.length} revenue bands and ${NEEDS.length} needs in the optional block, 5 other routes); Thank-you page updated`);
