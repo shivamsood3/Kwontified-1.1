@@ -487,19 +487,39 @@ const aboutWords = finish(A, aboutMain, "about.html");
 const whyWords = finish(W, whyMain, "why-kwontified.html");
 
 // =====================================================================================
-// Careers: the values in short. Capability, channel and case study pages: a way to Why Kwontified.
+// Careers: the values as eight cards, each with its one-line meaning (the first sentence of its
+// meaning in Our values); and the styles for the four "Who we hire" cards, which are marked up in
+// site-src/pages/Careers.html (2026-11-28, item 9). Capability, channel and case study pages: a
+// way to Why Kwontified.
 // =====================================================================================
 {
   const f = "about--careers.html";
   let h = read(f);
-  const names = [...W.by["Our values"].matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1]));
-  if (names.length !== 8) fail("expected eight values, found " + names.length);
+  const vals = [...W.by["Our values"].matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>\s*<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => [m[1].trim(), m[2].trim()]);
+  if (vals.length !== 8) fail("expected eight values with their meanings, found " + vals.length);
+  const first = (t) => (t.match(/^[\s\S]*?[.!?](?=\s|$)/) || [t])[0];
   const at = h.indexOf("Questions candidates ask"), sec = h.lastIndexOf("<section", at);
   if (at < 0 || sec < 0) fail("Careers: no questions section to put the values before");
-  h = h.slice(0, sec) + section("values", "values", "#F8F6F1", two(
-    `<h2 id="values-title" style="${H2}">The values we hire and work by</h2>`,
-    `<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 40px; font-size: 20px; line-height: 1.4">${names.map((n) => `<li style="padding: 14px 0; border-top: 1px solid #D3D9DF">${n.replace(/&/g, "&amp;")}</li>`).join("")}</ol><p style="margin: 28px 0 0"><a href="/about#values" style="font-size: 18px; color: #102A4C">What each one means in practice</a></p>`,
-  )) + "\n" + h.slice(sec);
+  if ((h.match(/class="kq-hire-card"/g) || []).length !== 4) fail('Careers: expected the four "Who we hire" cards (class kq-hire-card) in Careers.html');
+  h = h.slice(0, sec) + section("values", "values", "#F8F6F1",
+    `<h2 id="values-title" style="${H2}">The values we hire and work by</h2>` +
+    `<ul class="kq-vcards">${vals.map(([n, m]) => `<li class="kq-vcard"><h3>${n}</h3><p>${first(m)}</p></li>`).join("")}</ul><p style="margin: 32px 0 0"><a href="/about#values" style="font-size: 18px; color: #102A4C">What each one means in practice</a></p>`,
+  ) + "\n" + h.slice(sec);
+  const CCSS = `<style data-kq-careers>
+/* Careers (scripts/site-about.mjs): Who we hire, two by two; the values, four / two / one to a row */
+.kq-hire{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:760px){.kq-hire{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kq-hire-card{background:#FDFCFA;border:1px solid #D3D9DF;padding:clamp(24px,2.6vw,36px)}
+.kq-hire-card h3{margin:0;font-weight:500;font-size:22px;line-height:1.25;color:#102A4C}
+.kq-hire-card p{margin:12px 0 0;font-size:17px;line-height:1.6}
+.kq-vcards{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media (min-width:640px){.kq-vcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){.kq-vcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kq-vcard{background:#FDFCFA;border:1px solid #D3D9DF;padding:24px 24px 26px;min-width:0}
+.kq-vcard h3{margin:0;font-weight:500;font-size:19px;line-height:1.3;color:#102A4C}
+.kq-vcard p{margin:10px 0 0;font-size:16px;line-height:1.55}
+</style>`;
+  h = once(h, "</head>", CCSS + "</head>", "Careers: </head>");
   fs.writeFileSync(path.join(DIR, f), h);
 }
 let linked = 0;
