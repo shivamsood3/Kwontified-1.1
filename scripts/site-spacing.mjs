@@ -142,6 +142,8 @@ main [data-space] figure[style*="break-inside: avoid"]:last-child{margin-bottom:
 main [data-space] .kq-dg-hub{margin-top:-6.7%!important;margin-bottom:-6.7%!important}
 /* "What you see" boxes are cards: Porcelain, so they read on Mist as well as on Ivory */
 main .kq-ab-see{background:#FDFCFA!important}
+/* the Perspectives search panel is a card: Porcelain, so it stays visible on any section ground */
+main .kq-psf{background:#FDFCFA!important}
 /* the job description body: standard top and bottom; its first and last parts start and end at the edge */
 main [data-space-body]:not(#kq-s):not(#kq-t){padding-top:${S}!important;padding-bottom:${S}!important}
 main [data-space-body]>div>div>section:first-child{padding-top:0!important;border-top:0!important}
