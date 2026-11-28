@@ -30,13 +30,19 @@ the verification.
   - Text greys: Cool Gray 10 `#626366`, Silver `#D3D9DF` (dividers), Antique Gold `#775812`.
 - Hero type: 56 / 22 / 18 px. Supporting line height 28.8 px (1.6).
 - Article text column `max-width: 880px`. Figures, charts and tables up to `1312px`.
-- New quote, verbatim, with its attribution:
+- New quotes, verbatim, with their attributions:
   > "Thanks so much for the great work and for pushing our thinking on AMZ and in sun care overall. I
   > definitely see opportunity."
 
   Fritz Willis, Head of Sales GTM Diligence. Burt's Bees / Clorox.
-- Quote order on Home and Why Kwontified: Raggiri (Dr. Brandt Skincare), Vinciguerra (Vilebrequin),
-  Willis (Burt's Bees / Clorox).
+
+  > "I have not met people like Elaine and Jordan or Kwontified… They were the very rare people who
+  > when I met them felt like a peer, felt like a colleague, felt like my business was their
+  > business."
+
+  David Kang, former Senior Vice President of Digital Commerce & Marketing Solutions. LG.
+- Quote order on Home and Why Kwontified: Kang (LG), Willis (Burt's Bees / Clorox), Vinciguerra
+  (Vilebrequin), Raggiri (Dr. Brandt Skincare). Layout: a 2 × 2 grid at ≥ 900px, one column below.
 - Founding fact: "Founded in Seattle in 2016". Headquarters stays Atlanta, with offices in New York and
   Seattle. JSON-LD Organization `foundingLocation: {"@type":"Place","name":"Seattle, Washington"}`.
 - Elaine:
@@ -68,7 +74,7 @@ the verification.
 
 1. **Translated routes keep stale English or old layout.** `check-refine` runs on all 1,094 routes, and
    the i18n gate must pass → Task 11.
-2. **Phone layouts break** on the new grids: capability matrix, comparison table, three quotes, value
+2. **Phone layouts break** on the new grids: capability matrix, comparison table, four quotes, value
    cards, office images. Every changed section gets a 390 px render with no horizontal scroll → Task 12.
 3. **A later build step puts a removed section back.** `site-logos` and `site-fixes` insert LOGOS and
    quotes after the owning step. `check-refine` reads final output only → Task 1.
@@ -86,7 +92,7 @@ the verification.
 | `scripts/check-refine.mjs` (new) | 23 assertions over `public/_kq/**/*.html`; exit 1 with a list | 1 |
 | `scripts/site-home.mjs`, `scripts/site-logos.mjs` | Home results, Featured in band, three-quote section; LOGOS only on Home | 2 |
 | `scripts/site-about.mjs` (About block) | Hero, Who we are, What we do, Our story, leadership summaries, press, offices, Seattle; drop clients, quotes, logos | 3 |
-| `scripts/site-about.mjs` (Why block), `site-src/pages/WhyKwontified.html` | Five sections, three quotes, Elaine claims | 4 |
+| `scripts/site-about.mjs` (Why block), `site-src/pages/WhyKwontified.html` | Five sections, four quotes, Elaine claims | 4 |
 | `site-src/pages/Careers.html`, `scripts/site-about.mjs` (values) | Who we hire 2 × 2; values 4 × 2 with meanings | 5 |
 | `scripts/site-capchan.mjs`, `site-src/pages/Capabilities.html` | Matrix redesign, Where we run it, What we do cards, no LOGOS on capability or channel pages | 6 |
 | `scripts/site-channel-content.mjs`, `scripts/site-content.mjs` | Choosing between channels cards, One strategy SVG | 7 |
@@ -111,9 +117,10 @@ the verification.
   - R1: the Home `#results` section contains no `<blockquote>` and no "What clients say".
   - R2: Home has a `#press` section whose heading is "Featured in" and which contains no quote. It
     holds 15 logos.
-  - R3: Home has `#clients-say` after `#press`, with 3 `<blockquote>`.
-  - R21: both Home and `/why-kwontified` contain the Willis quote verbatim (curly quotes normalised)
-    and the line "Fritz Willis".
+  - R3: Home has `#clients-say` after `#press`, with 4 `<blockquote>` in the Global-constraints
+    order.
+  - R21: both Home and `/why-kwontified` contain the Willis and Kang quotes verbatim (curly quotes
+    and ellipsis normalised) and the lines "Fritz Willis" and "David Kang".
   - R22: "What clients say" appears only on `/` and `/why-kwontified`, in every language prefix.
   - R5: "Selected clients" appears only on `/`.
   - R4: the `/capabilities` matrix has group headers and 6 rows × 10 columns. Marks are SVG checks;
@@ -167,11 +174,11 @@ the verification.
   - Drop the quote from `#results`.
   - `#press` becomes a full-width Mist band with a 5-column logo grid (3 on phones) and "See all
     press".
-  - `#clients-say` is a new Ivory section: H2 "What clients say" and three quotes in a 3-column grid
-    (stacked under 900px), in the order and wording of the Global constraints.
+  - `#clients-say` is a new Ivory section: H2 "What clients say" and four quotes in a 2 × 2 grid
+    (one column under 900px), in the order and wording of the Global constraints.
   - LOGOS ("Selected clients") is injected only on Home.
 - [ ] **Step 3: Build in the worktree and run the checks** — `node scripts/build-all.mjs && node scripts/check-refine.mjs --only R1,R2,R3,R21` → expected: 4 PASS. R5 and R22 pass after Tasks 3, 4 and 6.
-- [ ] **Step 4: Commit** — `git commit -m "feat(home): Featured in band, three client quotes, results without quote"`
+- [ ] **Step 4: Commit** — `git commit -m "feat(home): Featured in band, four client quotes, results without quote"`
 
 ### Task 3: About (WS-A)
 
@@ -215,7 +222,7 @@ the verification.
 **Interfaces:**
 - Consumes: `QUOTES` from Task 2. R12, R21, R22, R23.
 - Produces: Why sections `#fit`, `#compare` (new, split from `#fit`), `#operators`, `#how`,
-  `#omni-channel`, `#your-data`, `#clients-say` (3 quotes), `#portal`, and the rest unchanged. No
+  `#omni-channel`, `#your-data`, `#clients-say` (4 quotes), `#portal`, and the rest unchanged. No
   `#clients`.
 
 - [ ] **Step 1: Run the failing checks** — `--only R12,R21,R23` → expected: FAIL.
@@ -235,7 +242,7 @@ the verification.
     Fashion team and led digital marketing teams serving 11,000+ clients", in the body and the meta
     description.
 - [ ] **Step 3: Build and run the checks** → expected: R12, R21 and R23 (Why) PASS.
-- [ ] **Step 4: Commit** — `git commit -m "feat(why): restructure five sections, three quotes, correct Amazon Fashion wording"`
+- [ ] **Step 4: Commit** — `git commit -m "feat(why): restructure five sections, four quotes, correct Amazon Fashion wording"`
 
 ### Task 5: Careers (WS-A)
 
@@ -412,7 +419,7 @@ the verification.
 - [ ] **Step 1: Run the gate; expect failure** — `node scripts/build-all.mjs` → expected: the i18n step
   lists the missing strings per language.
 - [ ] **Step 2: Translate each missing string** into es, fr, ko and zh. Walmart and Atlanta stay in
-  Latin script in ko and zh. The Willis quote is translated, with its attribution names untranslated.
+  Latin script in ko and zh. The Willis and Kang quotes are translated, with names and companies untranslated.
 - [ ] **Step 3: Run the gate and the checks** — `node scripts/build-all.mjs && node scripts/check-refine.mjs` → expected: all i18n gates pass and `check-refine` passes all 23 R on every language.
 - [ ] **Step 4: Commit** — `git commit -m "i18n: es/fr/ko/zh for the refinements"`
 

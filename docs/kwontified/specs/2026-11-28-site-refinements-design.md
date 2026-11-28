@@ -26,6 +26,14 @@
   - What stays: Vendor Manager in watches and jewelry, the Corporate Holiday Free-Shipping program,
     McMaster-Carr. None of these were disputed.
 
+- **Fourth quote (Jordan, 2026-11-28):** "I have not met people like Elaine and Jordan or
+  Kwontified… They were the very rare people who when I met them felt like a peer, felt like a
+  colleague, felt like my business was their business." David Kang, former Senior Vice President of
+  Digital Commerce & Marketing Solutions, LG. Verbatim, ellipsis included. What clients say on Home
+  and Why Kwontified now holds four quotes in a 2 × 2 grid (one column on phones), in this order: Kang,
+  Willis, Vinciguerra, Raggiri. Kang leads because it speaks to the whole relationship. **(my call:**
+  order and grid.)
+
 ## Intent
 
 Jordan's 21 refinements plus one added mid-review (item 22): tighten the home page's proof sections,
@@ -97,9 +105,8 @@ Facts in this section were checked against the code and rendered pages on 2026-1
 3. **What clients say:** a separate section after Featured in, with the quotes side by side.
 21. **New quote:** "Thanks so much for the great work and for pushing our thinking on AMZ and in
     sun care overall. I definitely see opportunity." Attributed to Fritz Willis, Head of Sales GTM
-    Diligence, Burt's Bees / Clorox, quoted verbatim, "AMZ" included. With it, What clients say
-    holds three quotes in three columns: Raggiri, Vinciguerra, Willis (stacked on phones). The same
-    three-quote section appears on Why Kwontified. **(my call:** placement and order.)
+    Diligence, Burt's Bees / Clorox, quoted verbatim, "AMZ" included. With it, and with the Kang quote added later (see Decisions), What clients say holds four quotes
+    in a 2 × 2 grid. The same section appears on Why Kwontified. **(my call:** placement and order.)
 22. **What clients say on Home and Why Kwontified only:** remove it from About and Work, and from
     any other page where the build finds it. A check fails if it appears anywhere else.
 5. **Selected clients on Home only:** remove the logo strip from Capabilities, the six capability
@@ -258,7 +265,7 @@ Facts in this section were checked against the code and rendered pages on 2026-1
   the built HTML.
   - No quote in Home's results section.
   - Featured in and What clients say are separate sections.
-  - Three quotes, including Willis, verbatim.
+  - Four quotes, including Willis and Kang, verbatim.
   - What clients say and Selected clients appear only on the allowed pages.
   - "Founded in Atlanta" appears nowhere.
   - `foundingLocation` is Seattle.
