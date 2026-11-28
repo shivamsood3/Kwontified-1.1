@@ -563,7 +563,7 @@ for (const [route, test] of Object.entries(READING)) addReading(page(route), tes
     if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`${x.url}: ${src} does not exist`);
     return `<li><a class="kq-ch-card" href="${x.url}"><span class="kq-ch-pic" style="max-width: 648px"><img loading="lazy" decoding="async" src="${src}" alt="${alt}"></span><span class="kq-ch-body"><span class="kq-ch-pair">${pair(x.title)}</span><h3>${x.title}</h3><time datetime="${x.date}">${fdate(x.date)}</time></span></a></li>`;
   });
-  const sec = `<section id="choosing" aria-labelledby="choosing-title" style="${PAD}; background: #EDE6D9"><div style="max-width: 1312px; margin: 0 auto"><h2 id="choosing-title" style="${H2}">Choosing between channels</h2><p class="kq-ch-lead">Our latest comparisons of channels and marketplaces, for brands deciding where to sell next.</p>` +
+  const sec = `<section id="choosing" aria-labelledby="choosing-title" style="${PAD}; background: #D6E0EA"><div style="max-width: 1312px; margin: 0 auto"><h2 id="choosing-title" style="${H2}">Choosing between channels</h2><p class="kq-ch-lead">Our latest comparisons of channels and marketplaces, for brands deciding where to sell next.</p>` +
     `<div class="kq-ch-scroll" role="region" tabindex="0" aria-label="Channel comparisons"><ul class="kq-ch-grid">${cards.join("")}</ul></div><p class="kq-ch-all">All articles in <a href="/perspectives">Perspectives</a> ${ARROW}</p></div></section>`;
   P.parts.splice(i + 1, 0, sec);
   report.reading += items.length;

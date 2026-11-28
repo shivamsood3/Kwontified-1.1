@@ -2,8 +2,10 @@
 // Colour rhythm (design item 14 and 19, 2026-11-28).
 // - No two neighbouring top-level sections of a page share a light ground.
 // - Porcelain (#FDFCFA) is for cards and form fields, never a section ground.
-// - Light grounds: Ivory #F8F6F1, Mist #E1E9F1, Linen #EDE6D9. Mist and Linen are too close to sit
-//   side by side, so Linen always neighbours Ivory, Navy or an image.
+// - Light grounds: Ivory #F8F6F1, Mist #E1E9F1, Haze #D6E0EA (Jordan, 2026-11-28; it replaced the beige
+//   Linen). Mist and Haze are too close to sit side by side, so Haze always neighbours Ivory, Navy or an image.
+// - "Questions ..." sections are pinned to Mist (with Porcelain cards, site-spacing.mjs); neighbours adapt.
+// - On Haze, grey text #626366 (4.49:1) darkens to #4E5A66 (5.27:1).
 // Navy sections and image heroes keep their own ground ("fixed").
 //
 // Runs after the page steps and before site-i18n, so translated pages inherit it.
@@ -15,14 +17,14 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const KQ = process.env.KQ_DIR || path.join(ROOT, "public/_kq");
-const HEX = { ivory: "#F8F6F1", mist: "#E1E9F1", linen: "#EDE6D9", porcelain: "#FDFCFA" };
+const HEX = { ivory: "#F8F6F1", mist: "#E1E9F1", haze: "#D6E0EA", porcelain: "#FDFCFA" };
 const NAVY = new Set(["#102A4C", "#0A1C36", "#0E2238", "#193D5C"]);
-const LIGHT = new Map([["#F8F6F1", "ivory"], ["#E1E9F1", "mist"], ["#EDE6D9", "linen"], ["#FDFCFA", "porcelain"], ["#FFFFFF", "porcelain"], ["#FFF", "porcelain"]]);
+const LIGHT = new Map([["#F8F6F1", "ivory"], ["#E1E9F1", "mist"], ["#D6E0EA", "haze"], ["#FDFCFA", "porcelain"], ["#FFFFFF", "porcelain"], ["#FFF", "porcelain"]]);
 // grounds set by classes in the shared stylesheet (site-bundle moves them out of the page)
 const CLASS_GROUND = [[/\bkq-close\b/, "navy"], [/\bkq-car\b/, "navy"], [/\bkq-hero-dark\b/, "navy"], [/\bkq-hero\b/, "image"], [/\bkq-cc-proof\b/, "porcelain"], [/\bkq-sib\b/, "porcelain"], [/\bkq-cc-where\b/, "porcelain"], [/\bkq-onpage\b/, "ivory"]];
 const PAGE_GROUND = "ivory"; // body background
 
-const clash = (a, b) => a === b || (a === "mist" && b === "linen") || (a === "linen" && b === "mist");
+const clash = (a, b) => a === b || (a === "mist" && b === "haze") || (a === "haze" && b === "mist");
 
 // top-level children of <main> that are sections or navs, with their [start, end) offsets.
 // A wrapper (div or article) holding sections is looked through: its sections count.
@@ -65,7 +67,11 @@ export function ground(blockHtml) {
 }
 
 export function sequence(html) {
-  return blocks(html).map((bl) => ({ ...bl, ...ground(html.slice(bl.start, bl.end)), label: label(html.slice(bl.start, bl.end)) })).filter((s) => !s.skip);
+  return blocks(html).map((bl) => {
+    const h = html.slice(bl.start, bl.end), g = ground(h);
+    const q = !g.fixed && /<h2\b[^>]*>\s*(?:<[^>]+>\s*)*Questions\b/.test(h); // "Questions executives ask" and kin
+    return { ...bl, ...g, pinned: q ? "mist" : undefined, label: label(h) };
+  }).filter((s) => !s.skip);
 }
 function label(h) {
   const m = h.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/);
@@ -73,16 +79,29 @@ function label(h) {
   return ((h.match(/aria-label="([^"]*)"/) || [])[1] || (h.match(/class="([^"]*)"/) || [])[1] || "section").slice(0, 40);
 }
 
-// choose grounds: keep each light section's colour unless it clashes with the previous one
+// choose grounds for the whole page at once (a small dynamic programme): every run of light sections
+// between fixed ones gets colours with no clash between neighbours, pinned sections keep their colour,
+// and as few sections as possible change (Porcelain prefers Haze).
+const LIGHTS = ["ivory", "mist", "haze"];
 export function assign(seq) {
-  const out = [];
-  for (let i = 0; i < seq.length; i++) {
-    const s = seq[i], prev = out[i - 1];
-    if (s.fixed) { out.push(s.g); continue; }
-    const want = s.g === "porcelain" ? ["linen", "ivory", "mist"] : [s.g, ...["ivory", "mist", "linen"].filter((g) => g !== s.g)];
-    const next = seq[i + 1] && seq[i + 1].fixed ? seq[i + 1].g : null;
-    const pick = want.find((g) => (!prev || !clash(g, prev)) && (!next || !clash(g, next))) || want.find((g) => !prev || !clash(g, prev));
-    out.push(pick);
+  const out = seq.map((s) => (s.fixed ? s.g : null));
+  for (let i = 0; i < seq.length; ) {
+    if (seq[i].fixed) { i++; continue; }
+    let j = i; while (j < seq.length && !seq[j].fixed) j++;
+    const run = seq.slice(i, j);
+    const cost = (s, g) => (s.pinned ? (g === s.pinned ? 0 : Infinity) : s.g === "porcelain" ? (g === "haze" ? 0 : 1) : g === s.g ? 0 : 1);
+    let best = LIGHTS.map((g) => ({ c: cost(run[0], g), path: [g] }));
+    for (let k = 1; k < run.length; k++) {
+      best = LIGHTS.map((g) => {
+        let m = { c: Infinity, path: null };
+        for (const prev of best) if (prev.path && !clash(prev.path[prev.path.length - 1], g) && prev.c < m.c) m = prev;
+        return m.path ? { c: m.c + cost(run[k], g), path: [...m.path, g] } : { c: Infinity, path: null };
+      });
+    }
+    const win = best.filter((x) => x.path).sort((a, b) => a.c - b.c)[0];
+    if (!win || win.c === Infinity) throw new Error("site-rhythm: no colouring satisfies the rules for: " + run.map((x) => x.label).join(" | "));
+    win.path.forEach((g, k) => (out[i + k] = g));
+    i = j;
   }
   return out;
 }
@@ -104,6 +123,7 @@ export function problems(html) {
   const seq = sequence(html), f = [];
   for (let i = 0; i < seq.length; i++) {
     if (seq[i].g === "porcelain") f.push(`Porcelain section ground: ${seq[i].label}`);
+    if (seq[i].pinned && seq[i].g !== seq[i].pinned) f.push(`Questions section is ${seq[i].g}, not ${seq[i].pinned}: ${seq[i].label}`);
     if (i && !seq[i].fixed && !seq[i - 1].fixed && clash(seq[i].g, seq[i - 1].g)) f.push(`${seq[i - 1].label} | ${seq[i].label} (${seq[i - 1].g}/${seq[i].g})`);
   }
   return f;
@@ -141,9 +161,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         out += html.slice(at, s.start);
         let bl = html.slice(s.start, s.end);
         if (!s.fixed && pick[i] !== s.g) { bl = setGround(bl, pick[i]); touched = true; }
+        if (!s.fixed && pick[i] === "haze" && !/^<[^>]*data-ground="haze"/.test(bl)) { bl = bl.replace(/^<(section|nav)\b/, '<$1 data-ground="haze"'); touched = true; }
         out += bl; at = s.end;
       });
       out += html.slice(at);
+      if (out.includes('data-ground="haze"') && !out.includes("data-kq-haze")) out = out.replace("</head>", () => `<style data-kq-haze>[data-ground="haze"] [style*="color: #626366"],[data-ground="haze"] [style*="color:#626366"]{color:#4E5A66!important}</style></head>`);
       if (touched) { fs.writeFileSync(f, out); changed++; }
       const left = problems(out);
       if (left.length) { console.error(`site-rhythm: ${path.relative(KQ, f)} still has: ${left[0]}`); process.exit(1); }

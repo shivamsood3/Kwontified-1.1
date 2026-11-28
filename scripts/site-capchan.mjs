@@ -193,7 +193,7 @@ const CSS = `<style data-kq-capchan>
 /* Capabilities and Channels (scripts/site-capchan.mjs) */
 .kq-cc-figlink{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:17px;text-underline-offset:4px}
 /* where we run it (capability pages): the channels, grouped, linked to their pages */
-.kq-wr{padding:clamp(56px,5.6vw,80px) clamp(20px,4.4vw,64px);background:#EDE6D9}
+.kq-wr{padding:clamp(56px,5.6vw,80px) clamp(20px,4.4vw,64px);background:#D6E0EA}
 .kq-wr-lead{margin:16px 0 0;font-size:18px;line-height:1.5;max-width:34em}
 .kq-wr-g{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px}
 .kq-wr-g h3{margin:0;font-size:17px;font-weight:500;line-height:1.3;letter-spacing:0;color:#102A4C}
@@ -667,7 +667,7 @@ if (report.applies !== 4) fail(`expected 4 capability pages with an "Applies on"
       ? `<td role="cell"${k ? ` class="${k.trim()}"` : ""}><a href="${ch.route}#capabilities">${CHECK}<span class="kq-mx-cn">${ch.short || ch.name}<span class="kq-sr">: ${cap.name}</span></span></a></td>`
       : `<td role="cell" class="${k}kq-mx-no"><span class="kq-mx-n" aria-hidden="true"></span><span class="kq-sr">${ch.short || ch.name}: not listed</span></td>`;
   };
-  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px); background: #EDE6D9">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">A mark means that channel’s page describes how we run the capability there. Choose one to read it.</p>` +
+  const table = `<section id="by-channel" aria-labelledby="by-channel-title" style="padding: clamp(80px, 9vw, 144px) clamp(20px, 4.4vw, 64px) clamp(80px, 9vw, 144px); background: #D6E0EA">${WRAP}<h2 id="by-channel-title" style="${H2}">Capabilities by channel</h2><p style="margin: 20px 0 0; max-width: 34em">A mark means that channel’s page describes how we run the capability there. Choose one to read it.</p>` +
     `<div class="kq-mx-card"><div class="kq-mx-scroll" role="region" tabindex="0" aria-labelledby="by-channel-title"><table class="kq-mx" role="table" aria-labelledby="by-channel-title"><thead role="rowgroup">` +
     `<tr role="row"><td role="cell" class="kq-mx-corner" rowspan="2"></td>${GROUPS.map(([g, rs]) => `<th role="columnheader" scope="colgroup" colspan="${rs.length}" class="kq-mx-g kq-mx-gs">${g}</th>`).join("")}</tr>` +
     `<tr role="row" class="kq-mx-ch">${CHANNELS.map((ch) => `<th role="columnheader" scope="col"${gs(ch)}><a href="${ch.route}">${ch.short || ch.name}</a></th>`).join("")}</tr></thead><tbody role="rowgroup">` +

@@ -151,7 +151,7 @@ leaders = once(leaders, "Leads client engagements and e-commerce operations. For
   "Leads client engagements and e-commerce operations. On the Amazon Fashion team she managed the P&amp;L across 150+ luxury brands. Industry Leader for Ecommerce and Agentic Commerce at KeyBanc Capital Markets.", "About: Elaine's summary");
 leaders = once(leaders, "Leads retail media, analytics, business intelligence and AI. Cornell BA and Notre Dame JD; speaks for KeyBanc Capital Markets on AI in retail and e-commerce.",
   "Leads retail media, analytics, business intelligence and AI. Co-founded Bergwind Marketing and led digital marketing teams serving 11,000+ clients. Speaks for KeyBanc Capital Markets on AI in retail and e-commerce.", "About: Jordan's summary");
-leaders = once(leaders, "background: #F8F6F1", "background: #EDE6D9", "About: the leadership background");
+leaders = once(leaders, "background: #F8F6F1", "background: #D6E0EA", "About: the leadership background");
 if (/Cornell|Notre Dame|Pennsylvania|\bBA\b|\bJD\b|\bMIT\b|head of/i.test(text(leaders))) fail("About: a leadership summary names a school, a degree or a head claim");
 
 // Values: the whole section from Why Kwontified
@@ -166,7 +166,7 @@ creds = creds.replace(/(<ul style="flex: 999 1 560px;[^"]*">)([\s\S]*?)(<\/ul>)/
   if (lis.length !== 11 || first.length !== 2) fail("About: the credentials list changed");
   return o + [...first.sort((x) => (/Ads Partner/.test(x) ? -1 : 1)), ...lis.filter((l) => !first.includes(l))].join("") + c;
 });
-creds = once(creds, "background: #E1E9F1", "background: #EDE6D9", "About: the credentials background");
+creds = once(creds, "background: #E1E9F1", "background: #D6E0EA", "About: the credentials background");
 
 // Press (2026-11-28, item 15): one section in two parts. Six article cards, each with the outlet's
 // logo (a marker site-logos.mjs fills from the home page's list), date and headline, three by
@@ -178,7 +178,7 @@ const press = `<section id="press" class="kq-ab-flush" aria-labelledby="press-st
   two(`<h2 id="press-stage-title" style="${H2}">In the press</h2>`,
     `<p style="margin: 0; max-width: 34em; font-size: 18px; line-height: 1.55">Our founders have been quoted on Amazon and marketplace retail by the outlets executives read. Six of those pieces are here, each with its date.</p><p style="margin: 16px 0 0; max-width: 34em; font-size: 18px; line-height: 1.55">For interviews and comment: <a href="mailto:press@kwontified.com" style="color: #102A4C">press@kwontified.com</a>. <a href="/perspectives?type=press" style="color: #102A4C">Press releases</a></p>`) +
   `<ul class="kq-ab-press">${pieces.map(([, href, outlet, date, title]) => `<li><a href="${href}" target="_blank" rel="noopener" class="kq-press-card"><span class="kq-press-logo"><!--kq-logo:${outlet.replace(/&amp;/g, "&")}--></span><span class="kq-press-date">${date}</span><span class="kq-press-title">${title}</span><span class="kq-sr"> (opens in a new tab)</span></a></li>`).join("")}</ul>` +
-  `</div></div><div class="kq-logo-band" style="background: #EDE6D9; padding: clamp(40px, 4.5vw, 64px) clamp(20px, 4.4vw, 64px)">${WRAP}<h3 class="kq-ab-band-title">Publications that have featured Kwontified</h3><!--kq-logos:press--></div></div></section>`;
+  `</div></div><div class="kq-logo-band" style="background: #D6E0EA; padding: clamp(40px, 4.5vw, 64px) clamp(20px, 4.4vw, 64px)">${WRAP}<h3 class="kq-ab-band-title">Publications that have featured Kwontified</h3><!--kq-logos:press--></div></div></section>`;
 
 // Offices (2026-11-28, item 16): one picture per city, the skyline from a sunlit window (JPEG in
 // site-src/assets; site-images.mjs writes the WebP sizes), with the addresses.
@@ -377,8 +377,8 @@ ${QUOTES_CSS}
 /* Compared with the alternatives */
 .kq-ab-cmp{width:100%;margin:40px 0 0;border-collapse:collapse;font-size:17px;line-height:1.45;background:#FDFCFA}
 .kq-ab-cmp th,.kq-ab-cmp td{padding:18px 20px;text-align:left;vertical-align:top;border-bottom:1px solid #D3D9DF}
-.kq-ab-cmp thead th{font-weight:500;font-size:16px;color:#262524;background:#EDE6D9}
-.kq-ab-cmp thead td{background:#EDE6D9}
+.kq-ab-cmp thead th{font-weight:500;font-size:16px;color:#262524;background:#D6E0EA}
+.kq-ab-cmp thead td{background:#D6E0EA}
 .kq-ab-cmp tbody th{font-weight:500;color:#102A4C;width:22%}
 .kq-ab-cmp td{width:26%}
 .kq-ab-cmp thead th:last-child,.kq-ab-cmp tbody td:last-child{background:#102A4C;color:#F8F6F1;border-bottom-color:#244676}
