@@ -265,6 +265,7 @@ fs.writeFileSync(PAGE, html);
 /* articles, news and press releases (scripts/site-archive.mjs): one centred column, the author in the byline and after the text */
 main article[data-art="body"]{max-width:880px;margin-inline:auto}
 main article[data-art="body"] :is(p,li){max-width:none!important}
+@media (min-width:900px){main article[data-art="body"] :is(p,li):not([style*="font-size"]){font-size:19px}} /* about 90 characters a line in the 880px column (design: wider articles, readable lines) */
 main article[data-art="body"]>div:has(>table){width:fit-content;min-width:100%;max-width:min(1312px,100vw - 2 * clamp(20px,4.4vw,64px));margin-left:50%!important;translate:-50% 0}
 .kq-art-by{display:flex;align-items:center;gap:16px}
 .kq-art-face{flex:none;display:block;width:48px;height:60px;object-fit:cover;background:#E1E9F1}

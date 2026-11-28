@@ -199,7 +199,7 @@ check("R13", () => {
   return f;
 });
 check("R23", () => {
-  const bad = /head of luxury|headed the luxury|head of the luxury|luxury division|head of amazon fashion/i;
+  const bad = /head of luxury|headed the luxury|head of the luxury|luxury division|head of amazon fashion|(?:led|headed|ran|run) amazon fashion(?! team)/i;
   const f = allRoutes.filter((r) => page(r) && bad.test(text(page(r)))).map((r) => `${r}: describes Elaine as a head at Amazon Fashion`);
   const llms = path.join(ROOT, "public/llms.txt");
   if (fs.existsSync(llms) && bad.test(fs.readFileSync(llms, "utf8"))) f.push("public/llms.txt: head claim");
