@@ -4,6 +4,7 @@
 //      the newsletter form opens it after a successful sign-up
 //   3. press releases renamed and reworded (three names removed), press materials block removed
 //   4. "one plan" copy becomes one agile omni-channel strategy, with an explainer
+//   5. the "One strategy" hub on /channels redrawn with a larger centre and a wider orbit
 // Each edit asserts that it matched, so a changed export fails the build loudly.
 import fs from "node:fs";
 import path from "node:path";
@@ -240,6 +241,39 @@ for (const [f, after] of [["index.html", "How is this different from hiring sepa
   one(/(<p[^>]*>)We find the cause before we choose the fix\.[\s\S]*?(<\/p>)/g, (_, x, y) => x + "A traditional multi-channel plan sets each channel’s budget and calendar once a year and runs each one on its own, so a promotion on one channel can undercut a price on another, or advertising can outrun the stock behind it. We work differently. Each channel and marketplace gets a strategy built for how its shoppers search and buy, and each of those strategies is part of one omni-channel strategy that also covers your stores and your brand website. It is agile because we review it against live sales, inventory and advertising data every week and adjust it when a channel changes. It stays yours: no budget moves between channels or marketplaces without your approval. Within a channel we work the way you prefer. If you set budgets by ad type, we recommend reallocations for your approval, and if you prefer a flexible approach, we move budget between ad types as conditions and your objectives require." + y);
   one(/(<p[^>]*>)A clear diagnosis, a recommendation with the numbers behind it[^<]*(<\/p>)/g, (_, x, y) => x + "A strategy for each channel, one view of how they work together, and a recommendation you approve before any budget moves." + y);
   P[F] = P[F].slice(0, b) + s + P[F].slice(b);
+}
+
+// ---- 5. the "One strategy" hub on /channels, redrawn larger --------------------------------
+// The centre label ("One strategy", "one P&L") had half a pixel to spare inside its circle at
+// 1440 px (refinement 18, 2026-11-28). Redrawn on a larger canvas (720 x 585, was 640 x 520): centre
+// circle r 84 (was 64), label 22 (was 23), channel names 17 (was 15, so they draw at the same size
+// as before), the ten nodes on a wider orbit (204, was 178) so nothing touches. The drawing shows
+// at 520 px wide, where the label has about 16 px to spare inside the circle.
+// Same channels, icons, order and words; site-charts.mjs reads this drawing for its phone layout.
+{
+  const F = "channels.html";
+  const a = P[F].indexOf('<svg font-family="inherit" role="img" aria-label="Diagram: one plan at the center');
+  if (a < 0) fail(`${F}: the hub diagram is not there`);
+  let depth = 0, b = -1;
+  for (const m of P[F].slice(a).matchAll(/<svg\b|<\/svg>/g)) { depth += m[0] === "<svg" ? 1 : -1; if (!depth) { b = a + m.index + 6; break; } }
+  const svg = P[F].slice(a, b);
+  const open = svg.slice(0, svg.indexOf(">") + 1);
+  if (!open.includes('viewBox="0 0 640 520"') || !open.includes("aspect-ratio: 16 / 13")) fail(`${F}: the hub diagram's frame changed`);
+  const nodes = [...svg.matchAll(/<svg x="[^"]*" y="[^"]*" width="28" height="28" (viewBox="0 0 24 24"[^>]*)>([\s\S]*?)<\/svg><text\b[^>]*>([^<]*)<\/text>/g)].map((m) => ({ attrs: m[1], icon: m[2], name: m[3] }));
+  const want = ["Amazon", "Walmart", "Target Plus", "Temu", "International", "Zalando", "Mercado Libre", "TikTok Shop", "Instagram Shop", "Amazon brand programs"];
+  if (nodes.map((n) => n.name).join("|") !== want.join("|")) fail(`${F}: the hub's channels changed: ${nodes.map((n) => n.name).join(", ")}`);
+  if (!svg.endsWith('<text x="320" y="262" text-anchor="middle" font-size="23" fill="#F8F6F1">One strategy</text><text x="320" y="286" text-anchor="middle" font-size="15" fill="#C9D4DF">one P&amp;L</text></svg>')) fail(`${F}: the hub's centre changed`);
+  const W = 720, H = 585, cx = 360, cy = 296, R = 204, RC = 84, f = (v) => v.toFixed(1);
+  let out = open.replace('viewBox="0 0 640 520"', `viewBox="0 0 ${W} ${H}"`) +
+    `<rect width="${W}" height="${H}" fill="#102A4C"></rect><circle cx="${cx}" cy="${cy}" r="140" fill="none" stroke="#244676" stroke-width="1" stroke-dasharray="2 7"></circle><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#244676" stroke-width="1"></circle>`;
+  nodes.forEach((n, k) => {
+    const t = ((-108 + 36 * k) * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t), x = cx + R * c, y = cy + R * s;
+    out += `<line x1="${f(cx + (RC + 6) * c)}" y1="${f(cy + (RC + 6) * s)}" x2="${f(cx + (R - 33) * c)}" y2="${f(cy + (R - 33) * s)}" stroke="#DCBF85" stroke-width="1" opacity="0.55"></line>` +
+      `<circle cx="${f(x)}" cy="${f(y)}" r="31" fill="#0A1C36" stroke="#7F9BB5" stroke-width="1.25"></circle>` +
+      `<svg x="${f(x - 14)}" y="${f(y - 14)}" width="28" height="28" ${n.attrs}>${n.icon}</svg><text x="${f(x)}" y="${f(y + 52)}" text-anchor="middle" font-size="17" fill="#F8F6F1">${n.name}</text>`;
+  });
+  out += `<circle cx="${cx}" cy="${cy}" r="${RC}" fill="#0A1C36" stroke="#DCBF85" stroke-width="2"></circle><text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" fill="#F8F6F1">One strategy</text><text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="15" fill="#C9D4DF">one P&amp;L</text></svg>`;
+  P[F] = P[F].slice(0, a) + out + P[F].slice(b);
 }
 
 // ---- write --------------------------------------------------------------------------------
