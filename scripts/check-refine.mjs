@@ -374,14 +374,24 @@ check("R28", () => {
   return f;
 });
 check("R29", () => {
-  // item 6: the portal example shows Sales and Advertising, each under 700 words (was 1,405 and 3,072)
+  // item 6, revised 2026-11-28: three richer screens, Sales | Advertising | Operations (inventory and orders),
+  // each 250-600 words: more than the simple 136-word version, well under the Client Portal Mockups'
+  // comparable screens (Advertising 1,098; Channel 1,113; Inventory 965 + Orders 588).
   const h = page("/why-kwontified") || "", f = [];
   const sheets = [...h.matchAll(/<section class="kq-pt-sheet[^"]*"[\s\S]*?<\/section>/g)].map((m) => m[0]);
-  if (sheets.length !== 2) f.push(`${sheets.length} portal screens, expected 2`);
+  if (sheets.length !== 3) f.push(`${sheets.length} portal screens, expected 3`);
   const titles = sheets.map((x) => text((x.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/) || [, ""])[1]).trim());
-  if (!(titles.includes("Sales") && titles.includes("Advertising"))) f.push(`screens are ${JSON.stringify(titles)}, expected Sales and Advertising`);
+  if (JSON.stringify(titles) !== JSON.stringify(["Sales", "Advertising", "Operations"])) f.push(`screens are ${JSON.stringify(titles)}, expected Sales, Advertising, Operations`);
   if (/>\s*Overview\s*</.test(sheets.join(""))) f.push("an Overview screen remains");
-  for (const [i, x] of sheets.entries()) { const n = (text(x).match(/[A-Za-z0-9$%][\w$%.,'’-]*/g) || []).length; if (n >= 700) f.push(`screen ${titles[i] || i}: ${n} words (target under 700)`); }
+  for (const [i, x] of sheets.entries()) {
+    const n = (text(x).match(/[A-Za-z0-9$%][\w$%.,'’-]*/g) || []).length;
+    if (n < 250 || n > 600) f.push(`screen ${titles[i] || i}: ${n} words (want 250-600)`);
+    if (count(x, /<table\b/g) < 1) f.push(`screen ${titles[i] || i}: no table`);
+  }
+  const ops = sheets[2] || "";
+  if (!/weeks of cover/i.test(text(ops))) f.push("Operations shows no weeks of cover (inventory)");
+  if (!/inbound/i.test(text(ops))) f.push("Operations shows no inbound shipments");
+  if (!/orders?\b/i.test(text(ops)) || !/(on time|late|shipped|fulfil)/i.test(text(ops))) f.push("Operations shows no order fulfilment status");
   if (!/Illustrative example/.test(text(h))) f.push('the "Illustrative example" label is missing');
   return f;
 });

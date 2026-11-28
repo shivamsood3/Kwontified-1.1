@@ -3,6 +3,17 @@
 **Date:** 2026-11-28 · **Author:** Claude with Jordan · **Size:** Project · **Status:** Draft, awaiting approval
 Builds on `2026-11-28-site-refinements-design.md` (round 1, merged at 3a31747).
 
+## Revision (Jordan, 2026-11-28, after the simple version was built)
+Item 6 now asks for a **more complex** version than the simple two screens, with **less text than the Client
+Portal Mockups**, on the website example (Jordan's choice), with three screens: **Sales | Advertising |
+Operations**. Operations covers inventory and orders (Jordan's choice): weeks of cover and stock at risk
+by product, inbound shipments, order fulfilment status. Each screen 250-600 words (simple version 136;
+Mockups' comparable screens about 1,100, inventory plus orders about 1,550). Each screen: a period
+control, 4-5 headline numbers, a main chart, a second visual (split by channel or type), a table of 6-8
+rows with status pills or filters, and one recommendation with an owner and a decide-by date. Data comes
+from the existing sample (restored from git where the simple version removed it); totals and ratios
+reconcile.
+
 ## Decisions already made by Jordan
 - **Haze #D6E0EA** replaces the beige Linen #EDE6D9 everywhere (chosen 2026-11-28 from Steel Mist, Haze
   and Harbor).
