@@ -31,6 +31,7 @@ const STEPS = [
   "site-perspectives.mjs",
   "site-nav.mjs",
   "site-effects.mjs",
+  "site-spacing.mjs", //         one spacing scale by section role; Questions sections; phone logo grids
   "site-rhythm.mjs", //          section grounds alternate; Porcelain only on cards (gate: --check)
   "site-i18n.mjs",
   "site-capchan.mjs --check", //  final checks on the finished pages
