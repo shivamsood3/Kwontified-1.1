@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const routes = JSON.parse(fs.readFileSync(path.join(ROOT, "site-routes.json"), "utf8"));
@@ -83,19 +84,19 @@ check("R2", () => {
   return f;
 });
 check("R3", () => {
-  const h = page("/"), s = section(h, "clients-say");
-  if (!s) return ["/: no #clients-say section"];
-  const f = [];
-  if (h.indexOf('id="clients-say"') < h.indexOf('id="press"')) f.push("/#clients-say comes before #press");
-  const n = count(s, /<blockquote/g);
-  if (n !== 4) f.push(`/#clients-say has ${n} quotes, expected 4`);
-  const t = text(s), pos = QUOTE_ORDER.map((q) => t.indexOf(q));
-  if (pos.some((p) => p < 0) || pos.some((p, i) => i && p < pos[i - 1])) f.push(`/#clients-say order is not ${QUOTE_ORDER.join(", ")}`);
+  // round 2 (item 7): the quotes left Home; Why Kwontified keeps all four, in order
+  const f = [], h = page("/");
+  if (section(h, "clients-say") || />\s*What clients say\s*</.test(h)) f.push("/ still has What clients say");
+  const w = section(page("/why-kwontified"), "clients-say");
+  if (!w) return [...f, "/why-kwontified: no #clients-say"];
+  if (count(w, /<blockquote/g) !== 4) f.push(`/why-kwontified#clients-say has ${count(w, /<blockquote/g)} quotes, expected 4`);
+  const t = text(w), pos = QUOTE_ORDER.map((q) => t.indexOf(q));
+  if (pos.some((p) => p < 0) || pos.some((p, i) => i && p < pos[i - 1])) f.push(`/why-kwontified quote order is not ${QUOTE_ORDER.join(", ")}`);
   return f;
 });
 check("R21", () => {
   const f = [];
-  for (const r of ["/", "/why-kwontified"]) {
+  for (const r of ["/why-kwontified"]) {
     const t = norm(page(r) || "");
     if (!t.includes(WILLIS)) f.push(`${r}: Willis quote missing or altered`);
     if (!t.includes(KANG)) f.push(`${r}: Kang quote missing or altered`);
@@ -105,7 +106,7 @@ check("R21", () => {
   return f;
 });
 check("R22", () => {
-  const allowed = new Set(LANGS.flatMap((l) => [l || "/", `${l}/why-kwontified`]));
+  const allowed = new Set(LANGS.map((l) => `${l}/why-kwontified`));
   return allRoutes.filter((r) => !allowed.has(r) && page(r) && /id="clients-say"|>\s*What clients say\s*</.test(page(r))).map((r) => `${r}: has What clients say`);
 });
 check("R5", () => {
@@ -317,6 +318,79 @@ check("R20", () => {
   if (/from Atlanta, Georgia/.test(text(hero))) f.push('About hero still says "from Atlanta, Georgia"');
   if (ps[1] && !/line-height:\s*(1\.6|28\.8px)/.test(ps[1][1])) f.push("About hero supporting line is not line-height 1.6");
   return f;
+});
+
+// ---------------- round 2 (docs/kwontified/specs/2026-11-28-site-refinements-round2-design.md) ----------------
+const BASE = process.env.BASE_URL || "http://localhost:3100";
+function rendered(fnSrc, routes, widths) {
+  const out = execFileSync(process.execPath, ["-e", `
+    const { chromium } = require('playwright');
+    (async () => { const b = await chromium.launch(); const res = [];
+      for (const width of ${JSON.stringify(widths)}) for (const r of ${JSON.stringify(routes)}) {
+        const p = await b.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        await p.goto('${BASE}' + r, { waitUntil: 'load' });
+        res.push(...(await p.evaluate(${fnSrc}, width)).map((x) => width + ' ' + r + ': ' + x)); await p.close(); }
+      console.log(JSON.stringify(res)); await b.close(); })();`], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().trim();
+  return JSON.parse(out.split("\n").pop());
+}
+check("R24", () => {
+  // item 1: Haze #D6E0EA replaced Linen #EDE6D9 everywhere; grey text darkens on Haze
+  const f = allRoutes.filter((r) => page(r) && /#EDE6D9/i.test(page(r))).slice(0, 8).map((r) => `${r}: still uses Linen #EDE6D9`);
+  const css = fs.readdirSync(path.join(ROOT, "public/assets")).filter((x) => x.endsWith(".css")).map((x) => fs.readFileSync(path.join(ROOT, "public/assets", x), "utf8")).join("\n");
+  if (/#EDE6D9/i.test(css)) f.push("a bundled stylesheet still uses #EDE6D9");
+  if (!/#D6E0EA/i.test(page("/about") || "")) f.push("/about uses no Haze #D6E0EA");
+  const bad = rendered(`() => { const o = []; for (const s of document.querySelectorAll('main section, main nav')) { if (getComputedStyle(s).backgroundColor !== 'rgb(214, 224, 234)') continue; for (const e of s.querySelectorAll('p,span,li,dd,dt,a,time')) { if (e.closest('[class*="card"],[style*="#FDFCFA"]')) continue; const c = getComputedStyle(e); if (c.color === 'rgb(98, 99, 102)' && e.textContent.trim()) { o.push('grey #626366 text on Haze: ' + e.textContent.trim().slice(0, 30)); break; } } } return o; }`, ["/about", "/capabilities", "/channels", "/capabilities/retail-media"], [1440]);
+  return [...f, ...bad.slice(0, 6)];
+});
+check("R25", () => {
+  // item 2: phone logo grids breathe: no two logos closer than 16px, no logo wider than 70% of its cell
+  return rendered(`() => { const o = []; for (const ul of document.querySelectorAll('#clients ul, #press ul, .kq-logo-band ul, .kq-logos ul')) { const lis = [...ul.children].filter((li) => li.getBoundingClientRect().width); const boxes = lis.map((li) => { const g = li.querySelector('img,svg'); return g ? [g.getBoundingClientRect(), li.getBoundingClientRect()] : null; }).filter(Boolean);
+      for (const [g, li] of boxes) if (g.width > li.width * 0.7 + 0.5) { o.push('logo fills ' + Math.round(100 * g.width / li.width) + '% of its cell'); break; }
+      let min = 1e9; for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i][0], b = boxes[j][0]; const dx = Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right)); const dy = Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom)); min = Math.min(min, Math.max(dx, dy)); }
+      if (boxes.length > 1 && min < 16) o.push('two logos ' + Math.round(min) + 'px apart'); } return o; }`, ["/", "/about"], [390, 360]);
+});
+check("R26", () => {
+  // item 3: every "Questions ..." section is Mist with Porcelain question cards, like Retail Media
+  const routes = ["/", "/about", "/about/careers", "/capabilities", "/capabilities/retail-media", "/capabilities/creative-studio", "/channels", "/channels/amazon", "/contact", "/perspectives", "/why-kwontified", "/work"];
+  return rendered(`() => { const o = []; for (const h of document.querySelectorAll('main h2')) { if (!/^Questions/.test(h.textContent.trim())) continue; const s = h.closest('section'); const bg = getComputedStyle(s).backgroundColor; if (bg !== 'rgb(225, 233, 241)') o.push('section is ' + bg); const d = s.querySelector('details'); if (d && getComputedStyle(d).backgroundColor !== 'rgb(253, 252, 250)') o.push('question card is ' + getComputedStyle(d).backgroundColor); } return o; }`, routes, [1440]);
+});
+check("R27", () => {
+  // item 4: the five Choosing cards use their own new images (choose-*.jpg), which exist
+  const s = section(page("/channels"), "choosing");
+  if (!s) return ["/channels: no #choosing"];
+  const imgs = [...s.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+  const f = []; if (imgs.length !== 5) f.push(`${imgs.length} images, expected 5`);
+  for (const src of imgs) { if (!/\/assets\/choose-/.test(src)) f.push(`not a new Choosing image: ${src}`); else if (!fs.existsSync(path.join(ROOT, "public", src.replace(/^\//, "")))) f.push(`missing ${src}`); }
+  return f;
+});
+check("R28", () => {
+  // item 5: the offices show pure cityscapes (the window-ledge images are gone; Atlanta is the 1.2 skyline)
+  const s = section(page("/about"), "offices") || "";
+  const alts = [...s.matchAll(/<img\b[^>]*office-[^>]*>/g)].map((m) => (m[0].match(/alt="([^"]*)"/) || [])[1] || "");
+  const f = []; if (alts.length !== 3) f.push(`${alts.length} office images`);
+  for (const a of alts) if (/ledge|window|cup|notebook/i.test(a)) f.push(`alt still describes the window-ledge image: ${a.slice(0, 50)}`);
+  const OLD = { "office-atlanta.jpg": "59cc804877ecb261", "office-new-york.jpg": "7c14e368e0d3e8d2", "office-seattle.jpg": "7ed0eacd1bfd02f4" };
+  for (const [file, sha] of Object.entries(OLD)) { const p2 = path.join(ROOT, "site-src/assets", file); if (fs.existsSync(p2) && crypto.createHash("sha256").update(fs.readFileSync(p2)).digest("hex").startsWith(sha)) f.push(`${file} is still the window-ledge image`); }
+  return f;
+});
+check("R29", () => {
+  // item 6: the portal example shows Sales and Advertising, each under 700 words (was 1,405 and 3,072)
+  const h = page("/why-kwontified") || "", f = [];
+  const sheets = [...h.matchAll(/<section class="kq-pt-sheet[^"]*"[\s\S]*?<\/section>/g)].map((m) => m[0]);
+  if (sheets.length !== 2) f.push(`${sheets.length} portal screens, expected 2`);
+  const titles = sheets.map((x) => text((x.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/) || [, ""])[1]).trim());
+  if (!(titles.includes("Sales") && titles.includes("Advertising"))) f.push(`screens are ${JSON.stringify(titles)}, expected Sales and Advertising`);
+  if (/>\s*Overview\s*</.test(sheets.join(""))) f.push("an Overview screen remains");
+  for (const [i, x] of sheets.entries()) { const n = (text(x).match(/[A-Za-z0-9$%][\w$%.,'’-]*/g) || []).length; if (n >= 700) f.push(`screen ${titles[i] || i}: ${n} words (target under 700)`); }
+  if (!/Illustrative example/.test(text(h))) f.push('the "Illustrative example" label is missing');
+  return f;
+});
+check("R31", () => {
+  // item 8: one spacing scale (scripts/check-spacing.mjs)
+  const s = path.join(ROOT, "scripts/check-spacing.mjs");
+  if (!fs.existsSync(s)) return ["scripts/check-spacing.mjs does not exist yet"];
+  try { execFileSync(process.execPath, [s], { cwd: ROOT, stdio: "pipe", env: { ...process.env, BASE_URL: BASE } }); return []; }
+  catch (e) { return [String(e.stdout || e.message).split("\n").slice(0, 6).join(" | ")]; }
 });
 
 let bad = 0;
