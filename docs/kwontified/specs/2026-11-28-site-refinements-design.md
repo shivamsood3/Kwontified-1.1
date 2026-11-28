@@ -29,7 +29,8 @@
 - **Fourth quote (Jordan, 2026-11-28):** "I have not met people like Elaine and Jordan or
   Kwontified… They were the very rare people who when I met them felt like a peer, felt like a
   colleague, felt like my business was their business." David Kang, former Senior Vice President of
-  Digital Commerce & Marketing Solutions, LG. Verbatim, ellipsis included. What clients say on Home
+  Digital Commerce & Marketing Solutions, LG, and former Vice President of Global Ecommerce, Mobile
+  Communications Business, Samsung (both roles shown, Jordan, 2026-11-28). Verbatim, ellipsis included. What clients say on Home
   and Why Kwontified now holds four quotes in a 2 × 2 grid (one column on phones), in this order: Kang,
   Willis, Vinciguerra, Raggiri. Kang leads because it speaks to the whole relationship. **(my call:**
   order and grid.)

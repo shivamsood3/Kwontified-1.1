@@ -40,7 +40,8 @@ the verification.
   > when I met them felt like a peer, felt like a colleague, felt like my business was their
   > business."
 
-  David Kang, former Senior Vice President of Digital Commerce & Marketing Solutions. LG.
+  David Kang. Former Senior Vice President of Digital Commerce & Marketing Solutions, LG. Former Vice
+  President of Global Ecommerce, Mobile Communications Business, Samsung. Both roles are shown.
 - Quote order on Home and Why Kwontified: Kang (LG), Willis (Burt's Bees / Clorox), Vinciguerra
   (Vilebrequin), Raggiri (Dr. Brandt Skincare). Layout: a 2 × 2 grid at ≥ 900px, one column below.
 - Founding fact: "Founded in Seattle in 2016". Headquarters stays Atlanta, with offices in New York and
