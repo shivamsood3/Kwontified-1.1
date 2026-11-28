@@ -231,16 +231,18 @@ table.kq-mx .kq-mx-y{display:block;width:26px;height:26px}
 .kq-mx-n{display:block;width:12px;height:2px;margin:0 auto;background:#B9C3CD;border-radius:1px}
 .kq-mx-cn{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 table.kq-mx tbody tr:is(:hover,:focus-within)>*{background:#EDF1F5}
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(2):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(2),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(3):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(3),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(4):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(4),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(5):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(5),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(6):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(6),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(7):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(7),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(8):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(8),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(9):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(9),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(10),
-table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(11):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(11){background:#EDF1F5}
+/* column tint: in body rows channel k is child k+1 (after the capability); in the channel row,
+   whose corner cell sits in the group row (rowspan 2), it is child k */
+table.kq-mx:has(tbody tr>:nth-child(2):is(:hover,:focus-within),.kq-mx-ch>:nth-child(1):is(:hover,:focus-within)) :is(tbody tr>:nth-child(2),.kq-mx-ch>:nth-child(1)),
+table.kq-mx:has(tbody tr>:nth-child(3):is(:hover,:focus-within),.kq-mx-ch>:nth-child(2):is(:hover,:focus-within)) :is(tbody tr>:nth-child(3),.kq-mx-ch>:nth-child(2)),
+table.kq-mx:has(tbody tr>:nth-child(4):is(:hover,:focus-within),.kq-mx-ch>:nth-child(3):is(:hover,:focus-within)) :is(tbody tr>:nth-child(4),.kq-mx-ch>:nth-child(3)),
+table.kq-mx:has(tbody tr>:nth-child(5):is(:hover,:focus-within),.kq-mx-ch>:nth-child(4):is(:hover,:focus-within)) :is(tbody tr>:nth-child(5),.kq-mx-ch>:nth-child(4)),
+table.kq-mx:has(tbody tr>:nth-child(6):is(:hover,:focus-within),.kq-mx-ch>:nth-child(5):is(:hover,:focus-within)) :is(tbody tr>:nth-child(6),.kq-mx-ch>:nth-child(5)),
+table.kq-mx:has(tbody tr>:nth-child(7):is(:hover,:focus-within),.kq-mx-ch>:nth-child(6):is(:hover,:focus-within)) :is(tbody tr>:nth-child(7),.kq-mx-ch>:nth-child(6)),
+table.kq-mx:has(tbody tr>:nth-child(8):is(:hover,:focus-within),.kq-mx-ch>:nth-child(7):is(:hover,:focus-within)) :is(tbody tr>:nth-child(8),.kq-mx-ch>:nth-child(7)),
+table.kq-mx:has(tbody tr>:nth-child(9):is(:hover,:focus-within),.kq-mx-ch>:nth-child(8):is(:hover,:focus-within)) :is(tbody tr>:nth-child(9),.kq-mx-ch>:nth-child(8)),
+table.kq-mx:has(tbody tr>:nth-child(10):is(:hover,:focus-within),.kq-mx-ch>:nth-child(9):is(:hover,:focus-within)) :is(tbody tr>:nth-child(10),.kq-mx-ch>:nth-child(9)),
+table.kq-mx:has(tbody tr>:nth-child(11):is(:hover,:focus-within),.kq-mx-ch>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr>:nth-child(11),.kq-mx-ch>:nth-child(10)){background:#EDF1F5}
 table.kq-mx a:focus-visible{outline:3px solid #00618D;outline-offset:-3px}
 .kq-mx-note{margin:16px 0 0;font-size:15px;color:#626366}
 /* a channel's figure on its index card */
