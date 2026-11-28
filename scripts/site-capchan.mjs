@@ -212,33 +212,36 @@ const CSS = `<style data-kq-capchan>
    in every cell; the hovered row and column tint; the capability column stays put as it scrolls */
 .kq-mx-card{margin-top:40px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px;overflow:hidden}
 .kq-mx-scroll{overflow-x:auto;overscroll-behavior-x:contain}
-.kq-mx{width:100%;min-width:1000px;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.3}
-.kq-mx th,.kq-mx td{padding:0;text-align:center;vertical-align:middle;border-bottom:1px solid #E3E7EB}
-.kq-mx tbody tr:last-child>*{border-bottom:0}
-.kq-mx thead th,.kq-mx thead td{font-weight:500;color:#102A4C}
-.kq-mx .kq-mx-g{padding:20px 8px 4px;font-size:15px;font-weight:500;color:#626366;border-bottom:0}
-.kq-mx .kq-mx-gs{border-left:1px solid #D3D9DF}
+/* table.kq-mx: the header's menu button is also .kq-mx, so every rule here names the table */
+table.kq-mx:hover{background:none}
+table.kq-mx{display:table;flex:none;width:100%;min-width:1000px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:auto;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.3}
+table.kq-mx svg{transition:none}
+table.kq-mx th,table.kq-mx td{padding:0;text-align:center;vertical-align:middle;border-bottom:1px solid #E3E7EB}
+table.kq-mx tbody tr:last-child>*{border-bottom:0}
+table.kq-mx thead th,table.kq-mx thead td{font-weight:500;color:#102A4C}
+table.kq-mx .kq-mx-g{padding:20px 8px 4px;font-size:15px;font-weight:500;color:#626366;border-bottom:0}
+table.kq-mx .kq-mx-gs{border-left:1px solid #D3D9DF}
 .kq-mx-ch th{font-size:15px;vertical-align:bottom}
 .kq-mx-ch th a{display:flex;align-items:flex-end;justify-content:center;min-height:52px;padding:6px 6px 12px;box-sizing:border-box;color:#102A4C;text-decoration:none}
-.kq-mx th[scope=row],.kq-mx .kq-mx-corner{position:sticky;left:0;z-index:1;background:#FDFCFA;text-align:left;width:236px;border-right:1px solid #D3D9DF}
-.kq-mx th[scope=row] a{display:flex;align-items:center;min-height:60px;padding:8px 20px 8px 24px;box-sizing:border-box;color:#102A4C;font-weight:500;text-decoration:none}
-.kq-mx th a:hover{text-decoration:underline;text-underline-offset:4px}
-.kq-mx td a{display:flex;align-items:center;justify-content:center;min-height:60px;color:#102A4C;text-decoration:none}
-.kq-mx-y{display:block;width:26px;height:26px}
+table.kq-mx th[scope=row],table.kq-mx .kq-mx-corner{position:sticky;left:0;z-index:1;background:#FDFCFA;text-align:left;width:236px;border-right:1px solid #D3D9DF}
+table.kq-mx th[scope=row] a{display:flex;align-items:center;min-height:60px;padding:8px 20px 8px 24px;box-sizing:border-box;color:#102A4C;font-weight:500;text-decoration:none}
+table.kq-mx th a:hover{text-decoration:underline;text-underline-offset:4px}
+table.kq-mx td a{display:flex;align-items:center;justify-content:center;min-height:60px;color:#102A4C;text-decoration:none}
+table.kq-mx .kq-mx-y{display:block;width:26px;height:26px}
 .kq-mx-n{display:block;width:12px;height:2px;margin:0 auto;background:#B9C3CD;border-radius:1px}
 .kq-mx-cn{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.kq-mx tbody tr:is(:hover,:focus-within)>*{background:#EDF1F5}
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(2):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(2),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(3):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(3),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(4):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(4),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(5):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(5),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(6):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(6),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(7):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(7),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(8):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(8),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(9):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(9),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(10),
-.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(11):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(11){background:#EDF1F5}
-.kq-mx a:focus-visible{outline:3px solid #00618D;outline-offset:-3px}
+table.kq-mx tbody tr:is(:hover,:focus-within)>*{background:#EDF1F5}
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(2):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(2),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(3):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(3),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(4):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(4),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(5):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(5),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(6):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(6),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(7):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(7),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(8):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(8),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(9):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(9),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(10):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(10),
+table.kq-mx:has(:is(tbody tr,.kq-mx-ch)>:nth-child(11):is(:hover,:focus-within)) :is(tbody tr,.kq-mx-ch)>:nth-child(11){background:#EDF1F5}
+table.kq-mx a:focus-visible{outline:3px solid #00618D;outline-offset:-3px}
 .kq-mx-note{margin:16px 0 0;font-size:15px;color:#626366}
 /* a channel's figure on its index card */
 .kq-cc-tfig{display:block;margin-top:18px;padding-top:16px;border-top:1px solid #C5CCD3}
@@ -264,18 +267,18 @@ main a[href="/work/creative"]{min-height:44px;display:inline-flex;align-items:ce
 /* phones: one card per capability, its channels as chips */
 .kq-mx-card{background:none;border:0;border-radius:0;overflow:visible;margin-top:28px}
 .kq-mx-scroll{overflow:visible}
-.kq-mx{min-width:0}
-.kq-mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.kq-mx,.kq-mx tbody,.kq-mx tr{display:block}
-.kq-mx tbody tr{margin-top:12px;padding:16px 20px 20px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px}
-.kq-mx tbody tr>*{background:none!important;border:0!important}
-.kq-mx th[scope=row]{display:block;position:static;width:auto}
-.kq-mx th[scope=row] a{min-height:44px;padding:0;font-size:20px}
-.kq-mx td{display:inline-block;margin:8px 6px 0 0}
-.kq-mx td.kq-mx-no{display:none}
-.kq-mx td a{min-height:44px;padding:0 14px;border:1px solid #9AA7B4;border-radius:14px;font-size:15px}
-.kq-mx td a:hover{background:#102A4C;border-color:#102A4C;color:#F8F6F1}
-.kq-mx-y{display:none}
+table.kq-mx{min-width:0}
+table.kq-mx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table.kq-mx,table.kq-mx tbody,table.kq-mx tr{display:block}
+table.kq-mx tbody tr{margin-top:12px;padding:16px 20px 20px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px}
+table.kq-mx tbody tr>*{background:none!important;border:0!important}
+table.kq-mx th[scope=row]{display:block;position:static;width:auto}
+table.kq-mx th[scope=row] a{min-height:44px;padding:0;font-size:20px}
+table.kq-mx td{display:inline-block;margin:8px 6px 0 0}
+table.kq-mx td.kq-mx-no{display:none}
+table.kq-mx td a{min-height:44px;padding:0 14px;border:1px solid #9AA7B4;border-radius:14px;font-size:15px}
+table.kq-mx td a:hover{background:#102A4C;border-color:#102A4C;color:#F8F6F1}
+table.kq-mx .kq-mx-y{display:none}
 .kq-mx-cn{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
 .kq-wr-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
 }
