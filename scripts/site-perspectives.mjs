@@ -47,7 +47,8 @@ const once = (s, from, to, what) => { if (s.split(from).length !== 2) fail(`${wh
   if (sq.length !== 1) fail(`expected one square author thumbnail (the featured article), found ${sq.length}`);
   for (const [tag, slug] of sq) {
     for (const w of [400, 600]) if (!fs.existsSync(path.join(ROOT, "public/assets", `leadership-${slug}-${w}.webp`))) fail(`missing /assets/leadership-${slug}-${w}.webp`);
-    html = once(html, tag, `<img src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="48px" alt="" width="48" height="60" loading="lazy" decoding="async" style="width: 48px; height: 60px; flex: 0 0 auto; display: block; object-fit: cover; background: #E1E9F1">`, "featured author thumbnail");
+    // linked to the author's profile like the article bylines (site-archive.mjs): hidden from screen readers, out of the tab order
+    html = once(html, tag, `<a href="/about/leadership/${slug}" tabindex="-1" aria-hidden="true" style="flex: 0 0 auto; display: block; line-height: 0"><img src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="48px" alt="" width="48" height="60" loading="lazy" decoding="async" style="width: 48px; height: 60px; flex: 0 0 auto; display: block; object-fit: cover; background: #E1E9F1"></a>`, "featured author thumbnail");
   }
   if (/leadership-[a-z-]+-square/.test(html)) fail("a square author crop is still on the page");
 }

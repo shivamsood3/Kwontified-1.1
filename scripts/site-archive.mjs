@@ -260,7 +260,10 @@ fs.writeFileSync(PAGE, html);
   const AUTHORS = { "Elaine Kwon": "elaine-kwon", "Jordan Taylor": "jordan-taylor" };
   const ROLE = "Co-Founder and Managing Partner";
   for (const slug of Object.values(AUTHORS)) for (const w of [400, 600]) if (!fs.existsSync(path.join(ROOT, "public/assets", `leadership-${slug}-${w}.webp`))) fail(`missing /assets/leadership-${slug}-${w}.webp`);
-  const face = (slug, w, ht, cls, lazy) => `<img class="${cls}" src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="${w}px" width="${w}" height="${ht}" alt=""${lazy ? ' loading="lazy"' : ""} decoding="async">`;
+  // the photo links to the author's profile like the name beside it; the name is the link people hear, so the photo's
+  // link is hidden from screen readers and skipped by Tab, and its alt stays empty. Both photos load lazily: on desktop
+  // the byline sits below the first screen, under the hero picture (page harness, round 5).
+  const face = (slug, w, ht, cls) => `<a class="kq-art-pic" href="/about/leadership/${slug}" tabindex="-1" aria-hidden="true"><img class="${cls}" src="/assets/leadership-${slug}-400.webp" srcset="/assets/leadership-${slug}-400.webp 400w, /assets/leadership-${slug}-600.webp 600w" sizes="${w}px" width="${w}" height="${ht}" alt="" loading="lazy" decoding="async"></a>`;
   const ART_CSS = `<style data-kq-art>
 /* articles, news and press releases (scripts/site-archive.mjs): one centred column, the author in the byline and after the text */
 main article[data-art="body"]{max-width:880px;margin-inline:auto}
@@ -268,6 +271,7 @@ main article[data-art="body"] :is(p,li){max-width:none!important}
 @media (min-width:900px){main article[data-art="body"] :is(p,li):not([style*="font-size"]){font-size:19px}} /* about 90 characters a line in the 880px column (design: wider articles, readable lines) */
 main article[data-art="body"]>div:has(>table){width:fit-content;min-width:100%;max-width:min(1312px,100vw - 2 * clamp(20px,4.4vw,64px));margin-left:50%!important;translate:-50% 0}
 .kq-art-by{display:flex;align-items:center;gap:16px}
+.kq-art-pic{flex:none;display:block;line-height:0}
 .kq-art-face{flex:none;display:block;width:48px;height:60px;object-fit:cover;background:#E1E9F1}
 .kq-art-end{max-width:880px;margin:56px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .kq-art-card{box-sizing:border-box;padding:28px;background:#FDFCFA;border:1px solid #D3D9DF}
@@ -292,10 +296,10 @@ main article[data-art="body"]>div:has(>table){width:fit-content;min-width:100%;m
     const by = /(<p\b[^>]*data-art="byline")([^>]*>)([\s\S]*?)(<\/p>)/;
     const b = h.match(by);
     if (!b || !b[3].startsWith("By ") || !b[3].includes(`>${e.author}</a>, ${ROLE}.`)) fail(`${route}: byline is not "By ${e.author}, ${ROLE}. ..."`);
-    h = h.replace(by, (_, p, rest, inner, z) => `${p} class="kq-art-by"${rest}${face(slug, 48, 60, "kq-art-face", false)}<span>${inner}</span>${z}`);
+    h = h.replace(by, (_, p, rest, inner, z) => `${p} class="kq-art-by"${rest}${face(slug, 48, 60, "kq-art-face")}<span>${inner}</span>${z}`);
     const photo = h.match(/<img class="kq-art-photo"[^>]*>/g) || [];
     if (photo.length !== 1) fail(`${route}: expected one author card photo, found ${photo.length}`);
-    h = h.replace(photo[0], () => face(slug, 96, 120, "kq-art-photo", true));
+    h = h.replace(photo[0], () => face(slug, 96, 120, "kq-art-photo"));
     if (!h.includes(`<p class="kq-art-r">${ROLE}</p>`)) fail(`${route}: the author card does not give the role "${ROLE}"`);
     faces++;
     return h;
