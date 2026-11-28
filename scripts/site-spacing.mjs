@@ -11,7 +11,7 @@
 //             clients and Featured in), sibling navigation (.kq-sib) and Where we run it
 //   none      keeps its own padding: heroes and page headers (a section holding the page's <h1>),
 //             the navy closing band, the contact hero, the Work carousel, article headers and bodies,
-//             the on-page navigation bar, the client portal and the Capabilities matrix
+//             the on-page navigation bar and the Capabilities matrix
 //   side gutters clamp(20px, 4.4vw, 64px) for standard and compact (64px at 1440, 20px on phones).
 //
 // The role is written as data-space="..." on the section; scripts/check-spacing.mjs measures it. Where a
@@ -68,7 +68,7 @@ export function role(block, ctx) {
   const cls = attr(open, "class"), id = attr(open, "id"), label = attr(open, "aria-label") + " " + attr(open, "data-kq-label");
   if (/\bkq-(hero|fh|close|ct|car|onpage)\b/.test(cls)) return "none";
   if (/Article header/.test(label) || /data-art="body"/.test(block)) return "none";
-  if (id === "portal" || id === "by-channel") return "none"; // the client portal and the Capabilities matrix keep their own
+  if (id === "by-channel") return "none"; // the Capabilities matrix keeps its own (the client portal section is standard)
   if (/<h1\b/.test(block) && !ctx.only) return "none"; // a page header (a page whose one section is its whole body is standard)
   // a long-form body with full-bleed pictures (a job description): like an article body it keeps its
   // pictures edge to edge; its top and bottom follow the standard scale (data-space-body)
@@ -160,6 +160,8 @@ main [data-space="standard"]>div>div:has(>.kq-pg){align-items:flex-start!importa
 /* the gallery's sticky filter bar sits inside the gutters as a toolbar card (it ran edge to edge) */
 main [data-space="standard"] .kq-gbar{margin-left:0!important;margin-right:0!important;padding-left:12px!important;padding-right:12px!important}
 }
+/* at 320px the channel tiles' 300px column is wider than the page: one column that fits (International channels) */
+@media (max-width:420px){main .kq-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* Why Kwontified hides this picture at 600px and below (site-about.mjs); its empty column no longer leaves the row gap behind */
 @media (max-width:600px){main #operators div:has(>img:only-child){display:none!important}}
 /* Questions sections: Mist ground, Porcelain question cards, the Retail Media layout */

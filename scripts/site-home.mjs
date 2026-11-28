@@ -333,8 +333,12 @@ html{scroll-padding-top:104px}
 @media (max-width:760px){.kq-fh .kq-fh-media{aspect-ratio:2.39/1!important}.kq-fh .kq-fh-text{padding-top:18px!important;padding-bottom:36px!important;overflow-anchor:none}.kq-fh .kq-fh-text,.kq-fh .kq-fh-text>div{gap:14px!important}}
 /* the header and hero text line up with the sections below and with every other page: a 1312px
    column inside the site gutter, clamp(20px, 4.4vw, 64px) (round 2: Home moves from 80px to 64px) */
-.kq-hh>div,.kq-fh .kq-fh-text{max-width:1440px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
-#footer>div{max-width:1312px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
+/* the header and footer rows are content-box (1312px plus the gutters); the hero text is border-box (1440px including them) */
+.kq-hh>div,#footer>div{max-width:1312px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
+.kq-fh .kq-fh-text{max-width:1440px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
+/* Perspectives: the side list may shrink below its 340px basis, so it keeps the 20px gutter at 320px */
+#perspectives div[style*="flex: 1 1 340px"],#perspectives article>div{min-width:0}
+@media (max-width:360px){#perspectives article>img{width:96px!important;height:auto!important}}
 .kq-hm-label{margin:0 0 28px;font-size:15px;line-height:1.5;font-weight:500;color:#775812}
 .kq-hm-after{margin:40px 0 0}
 /* six capabilities */
