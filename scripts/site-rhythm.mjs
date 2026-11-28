@@ -48,7 +48,8 @@ function blocksIn(html, from, to) {
 
 export function ground(blockHtml) {
   const openTag = blockHtml.slice(0, blockHtml.indexOf(">") + 1);
-  if (/aria-label="Article header"/.test(openTag)) return { g: "image", fixed: true };
+  // the article header (hero image, then title) runs into the body; translated pages translate its label, so look for the hero image too
+  if (/(?:aria-label|data-kq-label)="Article header"/.test(openTag) || /class="kq-art-hero"/.test(blockHtml.slice(0, 1500))) return { g: "image", fixed: true };
   const style = (openTag.match(/\bstyle="([^"]*)"/) || [])[1] || "";
   const bg = (style.match(/background(?:-color)?:\s*(#[0-9A-Fa-f]{3,6})\b/) || [])[1];
   if (bg) {
