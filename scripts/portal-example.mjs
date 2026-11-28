@@ -248,11 +248,11 @@ const vc = PRODUCTS[4], SEPC = { lift: 14, redeem: 0.3 };
 const coupon = { base: (vc.sales / DAYS) * 5 };
 coupon.sales = coupon.base * (1 + SEPC.lift / 100); coupon.more = r100(coupon.sales - coupon.base);
 coupon.cost = r100(coupon.sales * 0.1 * SEPC.redeem) + r10(5 + 0.025 * coupon.sales * SEPC.redeem); // discount + Amazon's fee
-// in contribution after product cost: extra sales less Amazon's fees and refunds (their share of
-// Amazon sales) and product cost (22% of selling price), less the coupon's cost
-const margin = 1 - (CCOSTS[0].referral + CCOSTS[0].fulfillment + CCOSTS[0].refunds) / AMZ.sales - 0.22;
+// in contribution as the Contribution headline defines it (before product cost): the extra sales less
+// Amazon's fees and refunds (their share of Amazon sales), less the coupon's cost
+const margin = 1 - (CCOSTS[0].referral + CCOSTS[0].fulfillment + CCOSTS[0].refunds) / AMZ.sales;
 coupon.contrib = r100(coupon.more * margin - coupon.cost);
-check(coupon.more === 8000 && coupon.cost === 2490 && coupon.contrib === 1400, "the coupon recommendation");
+check(margin.toFixed(3) === "0.712" && coupon.more === 8000 && coupon.cost === 2490 && coupon.contrib === 3200, "the coupon recommendation, in contribution before product cost");
 
 // ---- drawing helpers ---------------------------------------------------------------------------------
 // a small line for eight weekly values on a fixed scale from zero, so a small change reads small
@@ -298,14 +298,14 @@ export function portalSection({ section, two, H2, P }) {
   const NAV = [["Sales", "bars", "n1"], ["Advertising", "horn", "n2"], ["Operations", "box", "n3"], ["Products", "list"], ["Reports", "doc"], ["Call notes", "chat"], ["Settings", "gear"]];
   const side = `<div class="kq-pt-side" aria-hidden="true"><p class="kq-pt-brand"><b>KWONTIFIED</b><span>Client portal</span></p>${NAV.map(([label, icon, cls]) => `<p class="kq-pt-nv${cls ? " " + cls : ""}">${ICON[icon]}<span>${label}</span></p>`).join("")}<p class="kq-pt-usr"><i>SU</i><span>Sample user</span></p></div>`;
   const top = `<div class="kq-pt-top"><p class="kq-pt-search" aria-hidden="true">${SEARCH}Search products and reports</p><p class="kq-pt-tag">Illustrative example</p><p class="kq-pt-scope">Sample<span class="xw"> skincare</span> brand</p></div>`;
-  const head = (n, title) => `<div class="kq-pt-trow"><h3 class="kq-pt-h1" id="kq-pt-h${n}">${title}</h3><div class="kq-pt-hd"><p class="kq-pt-asof">Data as of ${ASOF}</p><p class="kq-pt-seg" aria-hidden="true"><span class="on">Month to date</span><span>Quarter to date</span></p><p class="kq-pt-per">${PERIOD}</p></div></div>`;
+  const head = (n, title) => `<div class="kq-pt-trow"><h3 class="kq-pt-h1" id="kq-pt-h${n}">${title}</h3><div class="kq-pt-hd"><p class="kq-pt-asof">Data as of ${ASOF}</p><p class="kq-pt-per">${PERIOD}</p></div></div>`;
 
   // ---- screen 1: Sales -------------------------------------------------------------------------------
   const salesKpis = kpis([
     kpi("Total sales", usd(ALL.sales), `${delta(CHANGE.sales)}<br><span class="pos">${chg(LAST_YEAR)}</span> vs 2025`, spark(WK.sales)),
     kpi("Orders", num(ALL.orders), `Average order ${usd2(aov)}<br>${pct(onTimeRate)} shipped on time`),
     kpi("Forecast to Oct 31", usd(ALL.fc), `${pct((100 * ALL.fc) / ALL.goal)} of the ${usd(ALL.goal)} goal`, goalBar(ALL)),
-    kpi("Contribution", usd(ALL.contrib), `${delta(CHANGE.contrib)}<br>${pct((100 * ALL.contrib) / ALL.sales)} of sales`, spark(WK.contrib)),
+    kpi("Contribution", usd(ALL.contrib), `${delta(CHANGE.contrib)}<br>${pct((100 * ALL.contrib) / ALL.sales)} of sales, before product cost`, spark(WK.contrib)),
   ]);
   // sales by day to Oct 23, then the forecast to Oct 31 (outlined), by channel
   const MAXD = 75000, CHC = ["c0", "c1", "c2"];
@@ -321,7 +321,7 @@ export function portalSection({ section, two, H2, P }) {
   const salesTable = card("Amazon products", `<p class="kq-pt-csub">${PRODUCTS.length} of ${PRODUCT_COUNT} products, ${shownShare}% of Amazon sales</p>`, table("kq-pt-prod", `Amazon products, ${PERIOD}`, "amazon-products",
     [["Product", "Product"], ["Sales", "Sales (USD)"], ["Units", "Units"], ["Conversion", "Conversion (%)"], [`Change<small>vs ${PRIOR}</small>`, `Change vs ${PRIOR} (%)`], ["Share", "Share of Amazon sales (%)"], ["Status", "Status", "st"]],
     BY_SALES.map((p) => `<tr><th scope="row">${p.n}</th>${cell(p.sales, usd(p.sales))}${cell(p.units, num(p.units))}${cell(((100 * p.units) / p.sess).toFixed(1), pct((100 * p.units) / p.sess))}${cell(p.chg.toFixed(1), `<span class="${p.chg >= 0 ? "pos" : "neg"}">${chg(p.chg)}</span>`)}${cell(((100 * p.sales) / AMZ.sales).toFixed(1), pct((100 * p.sales) / AMZ.sales))}<td class="st" data-c="${p.listed ? "Suppressed" : "Live"}">${p.listed ? pill("bad", "Suppressed") : pill("good", "Live")}</td></tr>`).join("")), "kq-pt-prod", "wide");
-  const salesRec = rec(`Run a 10% coupon on the vitamin C serum, Oct 27 to 31: about ${usd(coupon.more)} more sales and ${usd(coupon.contrib)} more contribution after its ${usd(coupon.cost)} cost.`, "Marketplace Operations", "Oct 25");
+  const salesRec = rec(`Run a 10% coupon on the vitamin C serum, Oct 27 to 31: about ${usd(coupon.more)} more sales and ${usd(coupon.contrib)} more contribution after the ${usd(coupon.cost)} discount and fee.`, "Marketplace Operations", "Oct 25");
   const sales = `<section class="kq-pt-sheet kq-pt-v1" aria-labelledby="kq-pt-h1">${head(1, "Sales")}
 ${salesKpis}
 <div class="kq-pt-cols">${salesChart}${goals}</div>
@@ -341,7 +341,7 @@ ${salesRec}</section>`;
   const wkCols = WK.spend.map((s, i) => `<span class="col"><b style="bottom:calc(${h(WK.adSales[i] * 1000, MAXW)} + 2px)">${WK.roas[i].toFixed(2)}x</b><i class="c0" style="height:${h(s * 1000, MAXW)}"></i><i class="c2" style="height:${h(WK.adSales[i] * 1000, MAXW)}"></i></span>`).join("");
   const k = (v) => usd(r100(v * 1000));
   const wkAlt = `Ad spend and ad sales by week, Aug 25 to Oct 19, all channels: spend went from ${k(WK.spend[0])} to ${k(WK.spend[7])} a week and ad sales from ${k(WK.adSales[0])} to ${k(WK.adSales[7])}, a ROAS of ${WK.roas[0].toFixed(2)}x to ${WK.roas[7].toFixed(2)}x.`;
-  const adChart = card("Ad spend and ad sales by week", legend([["c0", "Ad spend"], ["c2", "Ad sales"], ["rl", "ROAS"]]),
+  const adChart = card("Ad spend and ad sales by week, all channels", legend([["c0", "Ad spend"], ["c2", "Ad sales"], ["rl", "ROAS"]]),
     `<div class="kq-pt-chart kq-pt-weeks" role="img" aria-label="${wkAlt}"><div class="kq-pt-plot">${axis(MAXW, [0, 50000, 100000, 150000])}<span class="cols">${wkCols}</span></div><p class="xl">${WK.start.map((s) => `<small>${s}</small>`).join("")}</p></div>`);
   const TC = ["c0", "c1", "c2", "c3"];
   const typeAlt = `Amazon ad spend by ad type: ${TYPES.map(([kk, t]) => `${t} ${usd(typeSpend[kk])}`).join(", ")}.`;
@@ -363,25 +363,25 @@ ${adRec}</section>`;
   // ---- screen 3: Operations, inventory and orders ----------------------------------------------------
   const opsKpis = kpis([
     kpi("Listings live", `${PRODUCT_COUNT - SUPPRESSED_LISTINGS} of ${PRODUCT_COUNT}`, `${cap(WORD[SUPPRESSED_LISTINGS])} suppressed on Amazon`),
-    kpi("Median weeks of cover", medianCover.toFixed(1), `Target ${COVER[0]} to ${COVER[1]} weeks`),
+    kpi("Median weeks of cover", medianCover.toFixed(1), `At the Q4 forecast; target ${COVER[0]} to ${COVER[1]}`),
     kpi("Inbound units", num(inboundUnits), `${cap(WORD[SHIPMENTS.length])} shipments, first due ${SHIPMENTS[0][3]}`),
     kpi("Shipped on time", pct(onTimeRate), `${num(ALL.late)} of ${num(ALL.shipped)} orders late`),
   ]);
   const MAXC = 16, BYC = [...PRODUCTS].sort((a, b) => cover(a) - cover(b));
   const coverAlt = `Weeks of cover by product at the Q4 forecast, target ${COVER[0]} to ${COVER[1]}: ${BYC.map((p) => `${p.n} ${cover(p).toFixed(1)}`).join(", ")}.`;
-  const coverChart = card("Weeks of cover by product", legend([["band", `Target ${COVER[0]} to ${COVER[1]}`], ["low", "At risk"]]),
-    `<div role="img" aria-label="${coverAlt}"><ul class="kq-pt-cover">${BYC.map((p) => `<li><span class="cn">${p.n}</span><span class="cb"><b style="left:${h(COVER[0], MAXC)};width:${h(COVER[1] - COVER[0], MAXC)}"></b><i${cover(p) < COVER[0] ? ' class="low"' : ""} style="width:${h(Math.min(cover(p), MAXC), MAXC)}"></i></span><span class="cv">${cover(p).toFixed(1)}</span></li>`).join("")}</ul></div><p class="xl cx"><small>0</small><small>8</small><small>16 weeks</small></p>`);
+  const coverChart = card("Weeks of cover by product", legend([["band", `Target ${COVER[0]} to ${COVER[1]}`], ["low", `At risk (under ${COVER[0]} weeks)`]]),
+    `<p class="kq-pt-csub">On hand and inbound, at the Q4 forecast</p><div role="img" aria-label="${coverAlt}"><ul class="kq-pt-cover">${BYC.map((p) => `<li><span class="cn">${p.n}</span><span class="cb"><b style="left:${h(COVER[0], MAXC)};width:${h(COVER[1] - COVER[0], MAXC)}"></b><i${cover(p) < COVER[0] ? ' class="low"' : ""} style="width:${h(Math.min(cover(p), MAXC), MAXC)}"></i></span><span class="cv">${cover(p).toFixed(1)}</span></li>`).join("")}</ul></div><p class="xl cx"><small>0</small><small>8</small><small>16 weeks</small></p>`);
   const fulAlt = `Orders by fulfilment status, ${PERIOD}: ${CH.map((c) => `${c.n} ${num(c.onTime)} shipped on time, ${num(c.late)} late, ${num(c.processing)} processing`).join("; ")}.`;
   const FS = [["onTime", "c0", "Shipped on time"], ["late", "late", "Late"], ["processing", "c2", "Processing"]];
   const fulfil = card("Orders by status", legend(FS.map(([, cls, t]) => [cls, t])),
     `<div role="img" aria-label="${fulAlt}"><ul class="kq-pt-goals kq-pt-ful">${CH.map((c) => `<li><p class="gn">${c.n}<small>${num(c.orders)} orders</small></p><span class="kq-pt-stack sm">${FS.map(([kk, cls]) => `<i class="${cls}" style="width:${h(Math.max(c[kk], c.orders * 0.006), c.orders)}"></i>`).join("")}</span><p class="gv">${num(c.late)} late <small>· ${num(c.processing)} processing</small></p></li>`).join("")}</ul></div>`, "", "kq-pt-side2");
   const coverStatus = (p) => (p.listed ? pill("bad", "Suppressed") : cover(p) < COVER[0] ? pill("warn", "At risk") : pill("good", "Healthy"));
   const invTable = card("Inventory on Amazon", "", table("kq-pt-inv", `Inventory by product, ${PERIOD}`, "amazon-inventory",
-    [["Product", "Product"], ["On hand", "On hand (units)"], ["Inbound", "Inbound (units)"], ["Weekly units", "Weekly units"], ["Runs out", "Runs out at Q4 forecast"], ["Status", "Status", "st"]],
-    BY_SALES.map((p) => `<tr><th scope="row">${p.n}</th>${cell(p.on, num(p.on))}${cell(p.inb, p.inb ? `${num(p.inb)} <small>${due(p)}</small>` : "None")}${cell(p.wk, num(p.wk))}${cell(runsOut(p), runsOut(p))}<td class="st" data-c="${p.listed ? "Suppressed" : cover(p) < COVER[0] ? "At risk" : "Healthy"}">${coverStatus(p)}</td></tr>`).join("")), "kq-pt-inv");
+    [["Product", "Product"], ["On hand", "On hand (units)"], ["Inbound", "Inbound (units)|Inbound due"], ["Weekly units", "Weekly units"], ["Runs out<small>at Q4 forecast</small>", "Runs out at Q4 forecast"], ["Status", "Status", "st"]],
+    BY_SALES.map((p) => `<tr><th scope="row">${p.n}</th>${cell(p.on, num(p.on))}${cell(p.inb ? `${p.inb}|${due(p)}` : "|", p.inb ? `${num(p.inb)} <small>${due(p)}</small>` : "None")}${cell(p.wk, num(p.wk))}${cell(runsOut(p), runsOut(p))}<td class="st" data-c="${p.listed ? "Suppressed" : cover(p) < COVER[0] ? "At risk" : "Healthy"}">${coverStatus(p)}</td></tr>`).join("")), "kq-pt-inv");
   const ships = card("Inbound shipments", "", table("kq-pt-ship", "Inbound shipments to Amazon", "inbound-shipments",
     [["Product", "Product"], ["Units", "Units"], ["Status", "Status", ""], ["Due", "Due", "num"]],
-    SHIPMENTS.map(([n, u, s, d]) => `<tr><th scope="row">${n}</th>${cell(u, num(u))}<td>${s}</td>${cell(d, d)}</tr>`).join("")));
+    SHIPMENTS.map(([n, u, s, d]) => `<tr><th scope="row">${n}</th>${cell(u, num(u))}<td>${s}</td>${cell(d, d)}</tr>`).join("")), "kq-pt-ship");
   const opsRec = rec(`Order ${num(order(retinol))} units of retinol serum by ${orderBy(retinol)}. At the Q4 forecast it runs out around ${runsOut(retinol)}, and a week out of stock costs about ${usd(retinolDec)} in sales.`, "Marketplace Operations", "Oct 28");
   const ops = `<section class="kq-pt-sheet kq-pt-v3" aria-labelledby="kq-pt-h3">${head(3, "Operations")}
 ${opsKpis}
@@ -411,14 +411,15 @@ function all(s,r){return [].slice.call((r||f).querySelectorAll(s))}
 function q(s){return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function val(c,a){var d=c.getAttribute(a);return d!==null?d:c.textContent.replace(/\s+/g,' ').replace(/^ | $/g,'')}
 function rows(t){return all('tbody tr',t).filter(function(r){return r.getClientRects().length>0})}
-function csv(t){var out=[all('thead th',t).map(function(c){return val(c,'data-h')})];
-rows(t).forEach(function(r){out.push([].map.call(r.cells,function(c){return val(c,'data-c')}))});
+function cols(cs,a){var o=[];cs.forEach(function(c){o=o.concat(val(c,a).split('|'))});return o}
+function csv(t){var out=[cols(all('thead th',t),'data-h')];
+rows(t).forEach(function(r){out.push(cols([].slice.call(r.cells),'data-c'))});
 return out.map(function(r){return r.map(q).join(',')}).join('\r\n')+'\r\n'}
 all('[data-csv]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-csv'));if(!t)return;
 var name='sample-brand-'+t.getAttribute('data-file')+'.csv',data='﻿'+csv(t),a=document.createElement('a'),say=b.parentNode.parentNode.querySelector('.kq-pt-say');
 try{a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}))}catch(e){a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(data)}
 a.download=name;a.style.display='none';f.appendChild(a);a.click();setTimeout(function(){f.removeChild(a)},0);
-if(say)say.textContent='Downloaded '+name+', '+rows(t).length+' rows'})});
+var n=rows(t).length;if(say)say.textContent='Downloaded '+name+', '+n+(n===1?' row':' rows')})});
 all('button[disabled]').forEach(function(b){b.disabled=false});f.className+=' is-live'})();`;
 
 export const PORTAL_CSS = String.raw`/* the client portal example, in the portal mockups' colours, at a larger type size than the mockups */
@@ -467,9 +468,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt-trow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px}
 .kq-pt-h1{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.01em;color:#102A4C}
 .kq-pt-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.kq-pt-asof{font-size:14px;line-height:20px;color:var(--muted)}
-.kq-pt-seg{display:inline-flex;padding:3px;border-radius:999px;background:#EEF2F4;font-size:14px;line-height:20px}
-.kq-pt-seg span{padding:3px 12px;border-radius:999px;color:#3D4449;white-space:nowrap}.kq-pt-seg .on{background:#FFFFFF;color:#102A4C;font-weight:500;box-shadow:0 1px 2px rgba(10,28,54,.12)}
-.kq-pt-per{color:#3D4449;white-space:nowrap}
+.kq-pt-per{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;background:#EEF2F4;color:#3D4449;white-space:nowrap}
 /* headline numbers */
 .kq-pt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px!important}
 .kq-pt-kpis>li{padding:16px 20px;border:1px solid var(--border);border-radius:10px;min-width:0}
@@ -538,7 +537,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 /* weeks of cover by product */
 .kq-pt-cover{margin-top:16px!important;display:flex;flex-direction:column;gap:13px}
 .kq-pt-cover li{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:12px;align-items:center}
-.kq-pt-cover .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kq-pt-cover .cv{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.kq-pt-cover .cn{line-height:18px}.kq-pt-cover .cv{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .kq-pt-cover .cb{position:relative;display:block;height:12px;border-radius:3px;background:#F1F4F6}
 .kq-pt-cover .cb b{position:absolute;top:0;bottom:0;background:#D3E0E7}
 .kq-pt-cover .cb i{position:absolute;top:2px;bottom:2px;left:0;border-radius:2px;background:#00618D}.kq-pt-cover .cb i.low{background:#C4242A}
@@ -567,7 +566,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt-points{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px 32px;font-size:17px;line-height:1.5}
 .kq-pt-points li{padding-top:14px;border-top:2px solid #102A4C}
 .kq-pt-points strong{display:block;font-weight:500;color:#102A4C}
-@media (max-width:1180px){.kq-pt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-pt-cols,.kq-pt-cols.b{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1890px}}
+@media (max-width:1180px){.kq-pt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-pt-cols,.kq-pt-cols.b{grid-template-columns:minmax(0,1fr)}.kq-pt{contain-intrinsic-block-size:auto 1910px}}
 @media (max-width:900px){.kq-pt{grid-template-columns:minmax(0,1fr)}.kq-pt-side{display:none}.kq-pt-top{padding:0 12px}.kq-pt-sheet{margin:0 8px 8px}}
 @media (max-width:760px){.kq-pt-search{display:none}.kq-pt-top{justify-content:space-between;height:56px}
 .kq-pt-sheet{padding:20px 16px}.kq-pt-h1{font-size:24px}.kq-pt-kpis{gap:8px;margin-top:16px!important}.kq-pt .kv{font-size:26px;line-height:34px}
@@ -578,7 +577,7 @@ export const PORTAL_CSS = String.raw`/* the client portal example, in the portal
 .kq-pt-cover li{grid-template-columns:118px minmax(0,1fr) 36px;gap:8px}.kq-pt .xl.cx{margin:6px 44px 0 126px!important}
 .kq-pt-rec{padding:14px 16px}.kq-pt-rec .who{white-space:normal}
 .kq-pt-sw{font-size:15px;gap:8px}.kq-pt-sw>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.kq-pt-sw label{padding:0 16px}}
-@media (max-width:560px){.kq-pt-kpis{grid-template-columns:minmax(0,1fr)}.kq-pt-goals li{grid-template-columns:minmax(0,1fr)}.kq-pt-goals .gv{grid-column:1;grid-row:auto;text-align:left}.kq-pt .xl.cx{display:none}.kq-pt-plot{height:150px}.kq-pt{contain-intrinsic-block-size:auto 2330px}.kq-pt-days .col>i:last-child{border-radius:2px 2px 0 0}.kq-pt-days .cols{gap:1px}}
+@media (max-width:560px){.kq-pt-kpis{grid-template-columns:minmax(0,1fr)}.kq-pt-goals li{grid-template-columns:minmax(0,1fr)}.kq-pt-goals .gv{grid-column:1;grid-row:auto;text-align:left}.kq-pt .xl.cx{display:none}.kq-pt-plot{height:150px}.kq-pt{contain-intrinsic-block-size:auto 2400px}.kq-pt-days .col>i:last-child{border-radius:2px 2px 0 0}.kq-pt-days .cols{gap:1px}}
 @media (max-width:360px){.kq-pt-days .xl small:nth-child(2){display:none}.kq-pt-scope .xw{display:none}.kq-pt-sheet{padding:18px 12px}.kq-pt-card{padding:14px 12px}.kq-pt-sw{font-size:14px;gap:6px}.kq-pt-sw label{padding:0 12px}.kq-pt-cover li{grid-template-columns:104px minmax(0,1fr) 34px}.kq-pt .xl.cx{margin:6px 42px 0 112px!important}}
 @media (forced-colors:active){.kq-pt-gb,.kq-pt-gb i,.kq-pt-plot .col>i,.kq-pt-leg i,.kq-pt-stack i,.kq-pt-split i,.kq-pt-cover .cb,.kq-pt-cover .cb i,.kq-pt-cover .cb b{forced-color-adjust:none}}
 /* end of the client portal example */
