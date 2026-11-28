@@ -36,15 +36,16 @@
 //
 // 2026-11-28 refinements (design 2026-11-28-site-refinements, items 1, 2, 3, 21, 22): the results
 // end at their three figures (no quote); Featured in is its own full-width Mist band with the 15
-// outlets in five columns (three on phones) and "See all press"; What clients say follows it as
-// its own Ivory section with four quotes in a 2 x 2 grid (QUOTES in site-logos.mjs, the same block
-// Why Kwontified shows). The export's two quotes must still match QUOTES word for word.
+// outlets in five columns (three on phones) and "See all press". The export's two quotes must still
+// match QUOTES word for word.
+// Round 2 (design 2026-11-28-site-refinements-round2, item 7): "What clients say" left Home; the four
+// quotes appear on Why Kwontified only (site-about.mjs, QUOTES in site-logos.mjs).
 //
 // Runs after site-about.mjs and before site-seo.mjs. Fails if a section it expects is missing, renamed or
 // reshaped, so a new export is looked at before this rearranges it.
 import fs from "node:fs";
 import path from "node:path";
-import { QUOTES, quotesBlock, QUOTES_CSS } from "./site-logos.mjs";
+import { QUOTES } from "./site-logos.mjs";
 
 const ROOT = process.cwd();
 const DIR = path.join(ROOT, "public/_kq");
@@ -120,7 +121,8 @@ if (/<source\b|autoplay=/.test(top.replace(/<script>[\s\S]*?<\/script>/g, ""))) 
 // ---- shared markup, in the export's own style ----
 const ARROW = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>';
 const more = (href, label, extra = "") => `<a href="${href}" style="font-size: 16px; padding: 10px 0; display: inline-flex; align-items: center; gap: 10px; text-underline-offset: 5px; align-self: flex-start${extra}">${label}\n${ARROW}</a>`;
-const WRAP = "max-width: 1280px; margin: 0 auto; padding: clamp(64px, 8vw, 120px) clamp(24px, 5.5vw, 80px)";
+// the site scale (round 2): site-spacing.mjs also moves this padding to the section
+const WRAP = "max-width: 1312px; margin: 0 auto; padding: clamp(64px, 9vw, 128px) clamp(20px, 4.4vw, 64px)";
 const H2 = "margin: 0; font-size: 40px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 400; color: #102A4C";
 const esc = (s) => s.replace(/&(?!amp;|#)/g, "&amp;");
 
@@ -291,16 +293,6 @@ if (!press.endsWith("</a>\n</div>\n</section>")) fail("the press section ends di
 if (!read("about.html").includes('id="press-stage-title"')) fail('About no longer has the press list that "See all press" opens');
 
 // =====================================================================================
-// What clients say: its own section after Featured in, four quotes in a 2 x 2 grid
-// =====================================================================================
-const clientsSay = `<section id="clients-say" aria-labelledby="clients-say-title" style="background: #F8F6F1">
-<div style="${WRAP}">
-<h2 id="clients-say-title" style="${H2}; margin-bottom: 48px">What clients say</h2>
-${quotesBlock()}
-</div>
-</section>`;
-
-// =====================================================================================
 // Questions: five. Out: the two that are word for word on /channels, and the two the page
 // already answers in its first screen and its channel list.
 // =====================================================================================
@@ -339,9 +331,15 @@ html{scroll-padding-top:104px}
 /* the hero video's pause button: a navy disc behind the icon, and a visible focus ring */
 .kq-fh-pause:focus-visible{outline:2px solid #DCBF85!important;outline-offset:2px}
 @media (max-width:760px){.kq-fh .kq-fh-media{aspect-ratio:2.39/1!important}.kq-fh .kq-fh-text{padding-top:18px!important;padding-bottom:36px!important;overflow-anchor:none}.kq-fh .kq-fh-text,.kq-fh .kq-fh-text>div{gap:14px!important}}
+/* the header and hero text line up with the sections below and with every other page: a 1312px
+   column inside the site gutter, clamp(20px, 4.4vw, 64px) (round 2: Home moves from 80px to 64px) */
+/* the header and footer rows are content-box (1312px plus the gutters); the hero text is border-box (1440px including them) */
+.kq-hh>div,#footer>div{max-width:1312px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
+.kq-fh .kq-fh-text{max-width:1440px!important;padding-left:clamp(20px,4.4vw,64px)!important;padding-right:clamp(20px,4.4vw,64px)!important}
+/* Perspectives: the side list may shrink below its 340px basis, so it keeps the 20px gutter at 320px */
+#perspectives div[style*="flex: 1 1 340px"],#perspectives article>div{min-width:0}
+@media (max-width:360px){#perspectives article>img{width:96px!important;height:auto!important}}
 .kq-hm-label{margin:0 0 28px;font-size:15px;line-height:1.5;font-weight:500;color:#775812}
-/* What clients say: four quotes, 2 x 2 from 900px (site-logos.mjs QUOTES) */
-${QUOTES_CSS}
 .kq-hm-after{margin:40px 0 0}
 /* six capabilities */
 .kq-hm-caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
@@ -363,18 +361,14 @@ ${QUOTES_CSS}
 #press ul>li :is(img,svg){max-width:100%;height:auto!important}
 #press .kq-hm-seepress{margin-top:32px!important}
 @media (max-width:1079px){#press ul{gap:24px 28px!important}
-.kq-hm-work{--h:min(240px,50vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:-6px calc(-1 * clamp(24px,5.5vw,80px)) -6px -6px;padding:6px clamp(24px,5.5vw,80px) 10px 6px;scroll-padding-left:6px}
+.kq-hm-work{--h:min(240px,50vw);overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:-6px calc(-1 * clamp(20px,4.4vw,64px)) -6px -6px;padding:6px clamp(20px,4.4vw,64px) 6px 6px;scroll-padding-left:6px}
 .kq-hm-work>figure{flex:0 0 auto;width:max(calc(var(--r) * var(--h)),210px);scroll-snap-align:start}
 .kq-hm-work img{width:auto;max-width:100%;height:var(--h)}}
 @media (max-width:1079px) and (hover:none){.kq-hm-work{scrollbar-width:none}.kq-hm-work::-webkit-scrollbar{display:none}}
 @media (max-width:1000px){.kq-hm-caps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){
-main>section:not(#top):not(#finder):not(#contact)>div{padding-top:48px!important;padding-bottom:48px!important}
-/* client logos three to a row; press wordmarks are wide, so two (QA visual-14) */
-#clients ul,#press ul{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px!important}
-#press ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-#clients ul>li,#press ul>li{min-width:0;min-height:48px!important}
-#clients ul>li :is(img,svg),#press ul>li :is(img,svg){max-width:100%;height:auto!important}
+/* section padding and the phone logo grids (three client logos, two press wordmarks to a row) come
+   from site-spacing.mjs (round 2) */
 #results div[style*="margin-bottom: 56px"],.kq-hm-top{margin-bottom:32px!important}
 #results div[style*="gap: 48px 64px"]{gap:28px!important}
 .kq-hm-label{margin-bottom:14px}
@@ -383,7 +377,7 @@ main>section:not(#top):not(#finder):not(#contact)>div{padding-top:48px!important
 /* section headings at the size the inner pages use on a phone (the finder keeps its own) */
 main>section h2[style*="font-size: 40px"]{font-size:30px!important}
 /* six capabilities: one row to swipe, as the creative strip */
-.kq-hm-caps{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:-6px calc(-1 * clamp(24px,5.5vw,80px)) -6px -6px;padding:6px clamp(24px,5.5vw,80px) 10px 6px;scroll-padding-left:6px}
+.kq-hm-caps{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:-6px calc(-1 * clamp(20px,4.4vw,64px)) -6px -6px;padding:6px clamp(20px,4.4vw,64px) 10px 6px;scroll-padding-left:6px}
 .kq-hm-caps::-webkit-scrollbar{display:none}
 .kq-hm-caps>article{flex:0 0 78%;gap:14px;scroll-snap-align:start}
 .kq-hm-caps h3{font-size:22px;margin-bottom:6px}
@@ -399,7 +393,7 @@ section[aria-labelledby="faq-title"] summary{font-size:19px!important;line-heigh
 </style>`;
 
 // ---- put it together ----
-const order = [top, S.clients, results, oneTeam, channels, work, press, clientsSay, S.finder, S.perspectives, faq, S.contact];
+const order = [top, S.clients, results, oneTeam, channels, work, press, S.finder, S.perspectives, faq, S.contact];
 const newMain = "\n\n" + order.join("\n\n") + "\n";
 let out = html.slice(0, start) + newMain + html.slice(b);
 out = once(out, "</head>", CSS + "</head>", "the end of <head>");
@@ -435,8 +429,8 @@ for (const r of ["/why-kwontified", "/capabilities", "/channels", "/work/creativ
 const ids = [...out.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
 if (dup.length) fail(`an id is used twice: ${[...new Set(dup)].join(", ")}`);
-if (count(newMain, "<section") !== 12 || count(newMain, "</section>") !== 12) fail("expected 12 sections");
-if (count(newMain, "<blockquote") !== QUOTES.length || count(clientsSay, "<blockquote") !== QUOTES.length) fail("the quotes must appear only in What clients say");
+if (count(newMain, "<section") !== 11 || count(newMain, "</section>") !== 11) fail("expected 11 sections");
+if (count(newMain, "<blockquote") || /What clients say/.test(newMain)) fail("the client quotes belong on Why Kwontified only");
 
 fs.writeFileSync(path.join(DIR, FILE), out);
-console.log(`site-home: home page rebuilt (12 sections, was 13; ${body.split(" ").length} words, was ${text(main).split(" ").length}; Featured in band, then What clients say with ${QUOTES.length} quotes; 6 capabilities and ${CHANNELS.length} channels linked by name; ${pieces.length} gallery pieces; 5 questions, was 9; "agile omni-channel strategy" ${said} times)`);
+console.log(`site-home: home page rebuilt (11 sections, was 13; ${body.split(" ").length} words, was ${text(main).split(" ").length}; Featured in band (quotes on Why Kwontified only); 6 capabilities and ${CHANNELS.length} channels linked by name; ${pieces.length} gallery pieces; 5 questions, was 9; "agile omni-channel strategy" ${said} times)`);

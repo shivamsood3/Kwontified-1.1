@@ -211,7 +211,8 @@ const CSS = `<style data-kq-capchan>
 /* capability by channel: a card; columns grouped by channel family; a navy check or a faint dash
    in every cell; the hovered row and column tint; the capability column stays put as it scrolls */
 .kq-mx-card{margin-top:40px;background:#FDFCFA;border:1px solid #D3D9DF;border-radius:12px;overflow:hidden}
-.kq-mx-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+/* position: relative keeps the cells' absolutely placed labels inside the scroller, so only it scrolls (the page scrolled sideways at 768) */
+.kq-mx-scroll{overflow-x:auto;overscroll-behavior-x:contain;position:relative}
 /* table.kq-mx: the header's menu button is also .kq-mx, so every rule here names the table */
 table.kq-mx:hover{background:none}
 table.kq-mx{display:table;flex:none;width:100%;min-width:1000px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:auto;border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.3}

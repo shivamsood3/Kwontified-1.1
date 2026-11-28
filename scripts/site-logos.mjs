@@ -14,7 +14,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-// ---- What clients say: the four client quotes (Home and Why Kwontified only) ----
+// ---- What clients say: the four client quotes (Why Kwontified only, since round 2) ----
 // Verbatim, in this order (Jordan, 2026-11-28; design 2026-11-28-site-refinements, Decisions).
 // Vinciguerra and Raggiri are the export's own words; site-home.mjs fails if the export's copy of
 // either quote no longer matches. Each quote has a name, then one line per role ("title, org"),
@@ -81,10 +81,13 @@ function main() {
       const file = `logo-${crypto.createHash("sha256").update(svg).digest("hex").slice(0, 12)}.svg`;
       fs.writeFileSync(path.join(ASSETS, file), svg);
       n++; saved += all.length;
-      return `<img src="/assets/${file}" alt="${name}" width="${Math.round(w)}" height="${Math.round(h)}" loading="lazy" decoding="async" style="width: ${w}px; height: ${h}px; display: inline-block">`;
+      // --kq-lw and --kq-lr (drawn width and width / height) size the logo on phones (site-spacing.mjs)
+      return `<img src="/assets/${file}" alt="${name}" width="${Math.round(w)}" height="${Math.round(h)}" loading="lazy" decoding="async" style="width: ${w}px; height: ${h}px; display: inline-block; --kq-lw: ${w}px; --kq-lr: ${(w / h).toFixed(3)}">`;
     });
     if (n !== expected) fail(`list "${label}": expected ${expected} logos, found ${n}`);
     if (/<svg\b/.test(list)) fail(`list "${label}" still has an inline drawing`);
+    // kq-ll marks a logo list for the phone grid (site-spacing.mjs); kq-ll-press, the wide wordmarks
+    list = list.replace(`<ul aria-label="${label}"`, `<ul aria-label="${label}" class="kq-ll${label.startsWith("Publications") ? " kq-ll-press" : ""}"`);
     html = html.slice(0, start) + list + html.slice(end);
     lists[label] = list + "</ul>";
     moved += n;
@@ -95,16 +98,12 @@ function main() {
   // site-capchan.mjs) leaves a marker where a list goes, because the logo files do not exist
   // until this step has written them. Every page is looked at, so a new step only has to leave
   // the marker; a marker this step does not know stops the build.
-  // On phones those bands use the home page's rule (QA F009, 2026-11-27): three logos to a row, each
-  // at its own drawn size and only shrunk to fit its column. The About, capability and channel
-  // styles capped every logo at 24px tall, so square marks shrank to 24px and wide wordmarks to
-  // 10px, half their size on the home page. This step runs after those steps, so its rule wins.
+  // On phones every logo list uses one grid (site-spacing.mjs, round 2 item 2): three client logos or
+  // two press wordmarks to a row, each at about 70% of its size, 24px between rows and 20px between
+  // columns. The About, capability and channel styles capped every logo at 24px tall (QA F009); this
+  // step runs after them, so its rule lifts that cap and leaves the sizing to the grid.
   const EVEN = `<style data-kq-logos>@media (max-width:760px){
-  div.kq-ab-logowrap.kq-logos>ul{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 14px!important}
-  div.kq-ab-logowrap.kq-logos>ul>li{min-width:0;min-height:48px!important;flex:none!important}
-  div.kq-ab-logowrap.kq-logos>ul>li>img{max-width:100%!important;max-height:none!important;height:auto!important}
-  /* press wordmarks are wide: two to a row on phones so the widest (WSJ, LA Times) stay legible (QA visual-14) */
-  div.kq-ab-logowrap.kq-logos>ul[aria-label^="Publications"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  div.kq-ab-logowrap.kq-logos>ul>li>img{max-height:none!important}
   }</style>`;
   const MARKS = { "<!--kq-logos:clients-->": "Selected clients", "<!--kq-logos:press-->": "Publications that have featured Kwontified" };
   const one = new Map();
