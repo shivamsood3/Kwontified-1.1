@@ -40,7 +40,7 @@ const routes = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "site-routes.j
 
 // ---------------------------------------------------------------- the one list
 const NAV = [
-  { href: "/capabilities", label: "Capabilities", id: "cap", one: "capability", all: "All capabilities", items: [
+  { href: "/capabilities", label: "Capabilities", id: "cap", one: "capability", all: "All Capabilities", items: [
     ["/capabilities/retail-media", "Retail Media and Advertising"],
     ["/capabilities/creative-studio", "Creative Studio"],
     ["/capabilities/marketplace-operations", "Marketplace Operations"],
@@ -48,9 +48,9 @@ const NAV = [
     ["/capabilities/agentic-commerce", "Agentic Commerce"],
     ["/capabilities/revenue-recovery", "Revenue Recovery"],
   ] },
-  { href: "/channels", label: "Channels", id: "ch", one: "channel", all: "All channels", cols: 2, items: [
+  { href: "/channels", label: "Channels", id: "ch", one: "channel", all: "All Channels", cols: 2, items: [
     ["/channels/amazon", "Amazon"],
-    ["/channels/amazon/brand-programs", "Amazon brand programs"],
+    ["/channels/amazon/brand-programs", "Amazon Brand Programs"],
     ["/channels/walmart", "Walmart"],
     ["/channels/target-plus", "Target Plus"],
     ["/channels/temu", "Temu"],
@@ -61,8 +61,8 @@ const NAV = [
     ["/channels/instagram-shop", "Instagram Shop"],
   ] },
   { href: "/work", label: "Work", id: "work", items: [
-    ["/work", "Case studies"],
-    ["/work/creative", "Creative gallery"],
+    ["/work", "Case Studies"],
+    ["/work/creative", "Creative Gallery"],
   ] },
   { href: "/about", label: "About", id: "about", items: [
     ["/about", "About Kwontified"],
@@ -72,6 +72,7 @@ const NAV = [
 ];
 for (const g of NAV) for (const [h] of [[g.href], ...g.items]) if (!routes.has(h)) fail(`${h} is in the menu but is not a page`);
 
+const PLAIN_HEAD = /^(client-sign-in|403|404)\.html$/;
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const CHEVRON = `<svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M1.5 3.5 5 7l3.5-3.5"/></svg>`;
 const ARROW = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M2 8h11M9 4l4 4-4 4"/></svg>`;
@@ -320,6 +321,12 @@ function header(html, route, f) {
     const want = href === sec ? (desk ? "DCBF85" : "102A4C") : desk ? "F8F6F1" : "262524";
     return `<a href="${href}"${mid}style="color: #${want}; text-decoration: none">`;
   });
+  // every word in the navigation bar starts with a capital (Jordan, 2026-11-29); the pages' own headers wrote these
+  // two in sentence case. Only the visible label changes: the footer and page copy keep theirs.
+  for (const [was, now] of [["Client sign-in", "Client Sign-In"], ["Request a review", "Request a Review"]]) {
+    if (!head.includes(`>${was}<`) && !PLAIN_HEAD.test(f)) fail(`${f}: no "${was}" in the header`);
+    head = head.split(`>${was}<`).join(`>${now}<`);
+  }
   // the header button is the current page on the contact page
   if (route === "/contact") head = head.replace(/<a (class="kq-btn" )?href="\/contact"/g, (x) => x.replace("<a ", '<a aria-current="page" '));
   return html.slice(0, a) + head + html.slice(b);
