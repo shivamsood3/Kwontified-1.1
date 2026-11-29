@@ -164,7 +164,24 @@ document.title='Confirm your subscription | Kwontified';})();</script>\n<section
     `<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; max-width: 40em; color: #C9D4DF">Selecting Subscribe sends these details to Mailchimp, which delivers the briefing for us. Every issue comes from newsletter@kwontified.com and has a one-click unsubscribe link. See our <a href="/privacy" style="color: #F8F6F1">Privacy Policy</a>.</p>` +
     `</form>` +
     `<style>.kq-sub-g{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}@media (min-width:600px){.kq-sub-g{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-sub-w{grid-column:1 / -1}}.kq-sub input:focus-visible{outline:3px solid #DCBF85;outline-offset:2px}</style>` +
-    `<script>/* email carried over from the footer form */(function(){var m=/[?&]email=([^&]*)/.exec(location.search);if(!m)return;var e=document.getElementById('mce-EMAIL');if(!e)return;try{e.value=decodeURIComponent(m[1].replace(/\\+/g,' '));}catch(x){return;}var f=document.getElementById('mce-FNAME');if(e.value&&f)f.focus({preventScroll:true});})();</script>`;
+    `<script>/* email carried over from the footer form */(function(){var m=/[?&]email=([^&]*)/.exec(location.search);if(!m)return;var e=document.getElementById('mce-EMAIL');if(!e)return;try{e.value=decodeURIComponent(m[1].replace(/\\+/g,' '));}catch(x){return;}var f=document.getElementById('mce-FNAME');if(e.value&&f)f.focus({preventScroll:true});})();</script>` +
+    // Jordan, 2026-11-29: after signing up the visitor lands on /subscribe/thank-you, on this site. Mailchimp has
+    // no cross-origin answer to read, so the form is sent through its post-json address (the one Mailchimp's own
+    // embedded forms use), which answers by calling a function. Success goes to the thank-you page (with
+    // ?confirm=1 when Mailchimp says a confirmation email was sent); a refusal (already subscribed, bad address)
+    // is shown under the button. Without JavaScript, or if Mailchimp does not answer in 10 s, the form posts to
+    // Mailchimp as before. next.config.ts allows the script from the Mailchimp host.
+    `<script>/* newsletter sign-up: answer read here, thank-you page on this site */(function(){var d=document,f=d.querySelector('form.kq-sub');if(!f||!f.action||f.action.indexOf('/subscribe/post?')<0)return;
+var b=f.querySelector('button[type=submit]'),note=d.createElement('p');note.setAttribute('role','alert');note.style.cssText='margin:16px 0 0;font-size:16px;line-height:1.5;color:#F8F6F1;max-width:40em';note.hidden=true;b.insertAdjacentElement('afterend',note);
+var busy=false;f.addEventListener('submit',function(ev){if(busy||!f.checkValidity||!f.checkValidity())return;ev.preventDefault();busy=true;b.disabled=true;note.hidden=true;
+var q=[],els=f.elements;for(var i=0;i<els.length;i++){var el=els[i];if(el.name&&el.type!=='submit')q.push(encodeURIComponent(el.name)+'='+encodeURIComponent(el.value));}
+var cb='kqMc'+Date.now(),s=d.createElement('script'),done=false,t;
+function plain(){if(done)return;done=true;clearTimeout(t);try{delete window[cb];}catch(x){}busy=true;f.submit();}
+window[cb]=function(r){if(done)return;done=true;clearTimeout(t);try{delete window[cb];}catch(x){}s.remove();
+if(r&&r.result==='success'){location.assign('/subscribe/thank-you'+(/confirm|almost finished/i.test(r.msg||'')?'?confirm=1':''));return;}
+var m=String((r&&r.msg)||'').replace(/<[^>]*>/g,' ').replace(/^\s*\d+\s*-\s*/,'').replace(/\s+/g,' ').trim();
+note.textContent=m||'The sign-up did not go through. Please try again, or write to newsletter@kwontified.com.';note.hidden=false;busy=false;b.disabled=false;};
+s.src=f.action.replace('/subscribe/post?','/subscribe/post-json?')+'&'+q.join('&')+'&c='+cb;s.onerror=plain;t=setTimeout(plain,10000);d.head.appendChild(s);});})();</script>`;
   // the form replaces the third paragraph and the two buttons
   one(/<p style="[^"]*">Every issue comes from newsletter@kwontified\.com[\s\S]*?<\/p><div style="margin-top: 40px;[^"]*">[\s\S]*?<\/div>/g, () => form, "the paragraph and buttons the form replaces");
   if (count(h, 'name="EMAIL"') !== 1 || count(h, 'name="FNAME"') !== 1 || count(h, 'name="LNAME"') !== 1 || count(h, MC_BOT) !== 1) fail("sign-up page: the Mailchimp fields are not all there");
