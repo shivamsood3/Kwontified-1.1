@@ -192,7 +192,8 @@ const google = {
 };
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${siteCsp.scriptHashes.map((h) => `'${h}'`).join(" ")} ${google.script}`,
+  // kwontified.us13.list-manage.com: the newsletter sign-up reads Mailchimp's answer as a script (site-content.mjs, 2b)
+  `script-src 'self' ${siteCsp.scriptHashes.map((h) => `'${h}'`).join(" ")} ${google.script} https://kwontified.us13.list-manage.com`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: ${google.img}`,
   "font-src 'self'",
