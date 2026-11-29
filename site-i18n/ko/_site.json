@@ -63,6 +63,11 @@
    "t": "전체 역량 <1/>"
   },
   {
+   "k": "1dbc1d2a04",
+   "src": "All Capabilities <1/>",
+   "t": "전체 역량 <1/>"
+  },
+  {
    "k": "18e03e2a37",
    "src": "Channels",
    "t": "채널"
@@ -78,6 +83,11 @@
    "t": "Amazon 브랜드 프로그램"
   },
   {
+   "k": "91d19278de",
+   "src": "Amazon Brand Programs",
+   "t": "Amazon 브랜드 프로그램"
+  },
+  {
    "k": "bc440f645c",
    "src": "International",
    "t": "글로벌"
@@ -85,6 +95,11 @@
   {
    "k": "c275df4e71",
    "src": "All channels <1/>",
+   "t": "전체 채널 <1/>"
+  },
+  {
+   "k": "57986d025c",
+   "src": "All Channels <1/>",
    "t": "전체 채널 <1/>"
   },
   {
@@ -103,8 +118,18 @@
    "t": "사례 연구"
   },
   {
+   "k": "43a94b1cd1",
+   "src": "Case Studies",
+   "t": "사례 연구"
+  },
+  {
    "k": "41771bfa85",
    "src": "Creative gallery",
+   "t": "크리에이티브 갤러리"
+  },
+  {
+   "k": "55534b5949",
+   "src": "Creative Gallery",
    "t": "크리에이티브 갤러리"
   },
   {
@@ -158,8 +183,18 @@
    "t": "고객 로그인"
   },
   {
+   "k": "99b38a4b35",
+   "src": "Client Sign-In",
+   "t": "고객 로그인"
+  },
+  {
    "k": "7ccfb0e5c2",
    "src": "Request a review",
+   "t": "검토 요청"
+  },
+  {
+   "k": "5dddf7791c",
+   "src": "Request a Review",
    "t": "검토 요청"
   },
   {
