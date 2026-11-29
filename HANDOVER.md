@@ -308,3 +308,30 @@ Not done on purpose: parallax, scroll-jacking, auto-rotating carousels, custom c
 - Contact form, before go-live: confirm `RESEND_API_KEY` is set in Vercel and send one real request from the deployed site (the team email, the visitor's receipt and the Thank-you page). The form now reports a failed send instead of hiding it, so a missing key is visible to visitors. A booking link on the Thank-you page is planned for later (Jordan, 2026-11-27).
 - Jordan is handling: link sharing on the Google Drive folders, and the 2019 and 2020 archive sheets.
 - The six draft press releases and the two `[DATA NEEDED]` articles can be imported once the sheets are completed and marked Final.
+
+## Hero images at 4K (2026-11-29)
+
+The 25 hero photographs (every `img.kq-hero-img` except Home, which is unchanged) are 3840 px wide in
+`site-src/assets/`. The image ladder in `scripts/site-images.mjs` gained 2400 and 3200 widths, so each hero
+offers 400 to 3840 in its `srcset`. Check R37 in `scripts/check-refine.mjs` guards this.
+
+How they were made (`scripts/hero-4k/`, with tests; `python3 scripts/hero-4k/qa.py --all` runs checks Q1 to Q9):
+
+- **Enlargement.** Each 2000 px original (kept in `scripts/hero-4k/originals/`) was upscaled on Higgsfield
+  (`bytedance_image_upscale`, 4K). The upscaler invents texture on flat walls, leaves tile seams there and
+  redraws small text, so `pipeline.py merge_detail` keeps its picture only where the original has real detail
+  and the upscaler stayed faithful to it. Flat walls and small text (price tags, labels, phone and laptop
+  screens) come from the original.
+- **Coffee cups removed** on About, Analytics, Capabilities, Instagram Shop, Perspectives and Retail Media:
+  a square crop was edited with `gpt_image_2_6` and only a hand-drawn mask was pasted back, matched to the
+  light around it. Leadership keeps its two cups (Jordan's decision). The mug in the Careers welcome box, the
+  homeware on the Target Plus shelf and the tumbler on TikTok Shop were left as products, not cups of coffee.
+- **Real portal screens.** `capture.js` photographs the Sales, Advertising and Operations screens of the
+  portal example on `/why-kwontified`, and `screens.py` fits each to the screen's own edges: Advertising on
+  the Retail Media monitor, Sales on the About laptop and the Analytics monitor, Operations on the
+  Capabilities monitor. They carry the example's "Illustrative example" tag. If the portal example changes,
+  run `capture.js` and `screens.py place` again for those four pictures. Careers keeps its training screen.
+- **Provenance.** The photographs are AI-generated originals from earlier rounds; this round enlarged and
+  retouched them. `scripts/hero-4k/manifest.json` records every job, mask, screen quad and review note.
+  Spend this round: 62 Higgsfield credits (25 upscales, 6 cup edits), Kwontified Team workspace. Two
+  upscales failed on the provider and were resubmitted; whether the failures were charged was not confirmed.

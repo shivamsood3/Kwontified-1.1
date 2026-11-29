@@ -38,7 +38,7 @@ try { sharp = (await import("sharp")).default; } catch (e) {
   fail(`cannot load sharp (${e.code || e.message}). Run npm install (sharp is a dependency in package.json), or set SKIP_IMAGES=1 to build without responsive images.`);
 }
 
-const LADDER = [400, 800, 1200, 1600];
+const LADDER = [400, 800, 1200, 1600, 2400, 3200];
 const QUALITY = 72;
 
 // ---------------------------------------------------------------------------------------------

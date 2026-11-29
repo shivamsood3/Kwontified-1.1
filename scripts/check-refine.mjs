@@ -472,6 +472,23 @@ check("R36", () => {
     walk(document.querySelector('main')); if (!all || haze / all < 0.33) o.push('Haze covers ' + Math.round(100 * haze / (all || 1)) + '% of the light sections'); return o; }`, ["/perspectives", "/work", "/work/creative", "/es/perspectives"], [1440]);
 });
 
+check("R37", () => {
+  // 4K hero images (Jordan, 2026-11-29): every hero photograph in scripts/hero-4k/manifest.json is 3840 px wide in
+  // the built page, offers 2400w, 3200w and 3840w, and every file its srcset names exists
+  const f = [];
+  const man = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/hero-4k/manifest.json"), "utf8")).images;
+  for (const [name, e] of Object.entries(man)) {
+    const h = page(e.page);
+    if (!h) { f.push(`${e.page}: no built page`); continue; }
+    const img = (h.match(new RegExp(`<img\\b[^>]*class="kq-hero-img"[^>]*>`)) || [""])[0];
+    if (!img.includes(name)) { f.push(`${e.page}: hero is not ${name}`); continue; }
+    if (!/\swidth="3840"/.test(img)) f.push(`${e.page}: hero width is not 3840`);
+    for (const w of [2400, 3200, 3840]) if (!img.includes(`${name}-${w}.webp ${w}w`)) f.push(`${e.page}: no ${w}w`);
+    for (const m of img.matchAll(/\/assets\/([\w-]+\.webp)/g)) if (!fs.existsSync(path.join(ROOT, "public/assets", m[1]))) f.push(`${e.page}: ${m[1]} is missing`);
+  }
+  return f;
+});
+
 let bad = 0;
 for (const [id, fails] of results) {
   if (!fails.length) console.log(`PASS ${id}`);
