@@ -375,6 +375,7 @@ for (const r of routes) {
   for (const m of h.matchAll(/["'(]\/assets\/([^"')\s]+)/g)) if (!assetSet.has(m[1])) problems.push(`${r.route}: missing asset ${m[1]}`);
   for (const m of h.matchAll(/href=\\?"(\/[a-z0-9\-/]*)(#[^"\\]*)?\\?"/g)) {
     if (m[1].startsWith("/assets/") || m[1].startsWith("/api/")) continue;
+    if (m[1] === "/403") continue; // the "access restricted" page is a route handler (app/403), not a built page route
     if (!known.has(m[1])) problems.push(`${r.route}: link to unknown route ${m[1]}`);
   }
   if (/[^/]assets\/[0-9a-f]{12}\./.test(h.replace(/\/assets\//g, ""))) problems.push(`${r.route}: unrewritten asset path`);
