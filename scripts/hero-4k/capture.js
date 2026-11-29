@@ -1,6 +1,8 @@
 // node capture.js <sales|advertising|operations> <aspect w/h> <out.png> [viewport width, default 1440]
 // Captures the top of a client portal screen from /why-kwontified at the aspect of the screen it will sit on.
 // BASE_URL defaults to http://localhost:3100. Device scale 3, so the capture is far larger than its placed size.
+// Playwright is installed outside the project and is reachable only through require (NODE_PATH), as in check-spacing.mjs.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require('playwright');
 (async () => {
   const [view, aspect, out, vw] = process.argv.slice(2);
