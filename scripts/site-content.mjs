@@ -179,7 +179,7 @@ var cb='kqMc'+Date.now(),s=d.createElement('script'),done=false,t;
 function plain(){if(done)return;done=true;clearTimeout(t);try{delete window[cb];}catch(x){}busy=true;f.submit();}
 window[cb]=function(r){if(done)return;done=true;clearTimeout(t);try{delete window[cb];}catch(x){}s.remove();
 if(r&&r.result==='success'){location.assign('/subscribe/thank-you'+(/confirm|almost finished/i.test(r.msg||'')?'?confirm=1':''));return;}
-var m=String((r&&r.msg)||'').replace(/<[^>]*>/g,' ').replace(/^\s*\d+\s*-\s*/,'').replace(/\s+/g,' ').trim();
+var m=String((r&&r.msg)||'').replace(/<[^>]*>/g,' ').replace(/^\\s*\\d+\\s*-\\s*/,'').replace(/\\s+/g,' ').trim();
 note.textContent=m||'The sign-up did not go through. Please try again, or write to newsletter@kwontified.com.';note.hidden=false;busy=false;b.disabled=false;};
 s.src=f.action.replace('/subscribe/post?','/subscribe/post-json?')+'&'+q.join('&')+'&c='+cb;s.onerror=plain;t=setTimeout(plain,10000);d.head.appendChild(s);});})();</script>`;
   // the form replaces the third paragraph and the two buttons
