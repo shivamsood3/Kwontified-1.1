@@ -93,10 +93,10 @@ Mailchimp").
 
 ## Step 5. Test
 
-Use addresses you control. Plus-addresses (`jordan+test1@kwontified.com`) arrive in the normal inbox.
+Use an address you control. On Google Workspace, plus-addresses (`yourname+test1@kwontified.com`) arrive in your normal inbox.
 
 1. On the live site, open `/contact` and submit a request with a real first and last name and
-   `jordan+contact1@kwontified.com`. Expect the thank-you page.
+   `yourname+contact1@kwontified.com`. Expect the thank-you page.
 2. **Team email:** within a minute, contact@kwontified.com receives *Marketplace review request: …* with
    every field. Choose Reply: it should be addressed to the test address.
 3. **Visitor email:** the test address receives *We received your marketplace review request*.
