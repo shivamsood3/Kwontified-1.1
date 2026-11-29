@@ -1,6 +1,6 @@
 # Hero images at 4K, without coffee cups, with the current portal screens: design
 
-**Date:** 2026-11-29 · **Author:** Claude with Jordan · **Size:** Project · **Status:** Draft, awaiting approval
+**Date:** 2026-11-29 · **Author:** Claude with Jordan · **Size:** Project · **Status:** Approved by Jordan 2026-11-29 (85 credits, spike first; mapping as proposed; Home untouched; Careers keeps its training screen)
 
 ## Intent
 
