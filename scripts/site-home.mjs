@@ -127,7 +127,7 @@ top = once(top, '<button type="button" aria-label="Pause video" style="position:
 top = once(top, '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M6 3.5V12.5M10 3.5V12.5"></path></svg></button>',
   '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 3.5V12.5M10 3.5V12.5"></path></svg></button>', "hero video: the pause icon");
 if (!top.includes('alt="" aria-hidden="true" fetchpriority="high"></picture><video')) fail("hero: the still is no longer marked decorative");
-if (/<source\b|autoplay=/.test(top.replace(/<script>[\s\S]*?<\/script>/g, ""))) fail("hero video: a source or autoplay is still in the HTML");
+if (/<source\b|autoplay=/.test(top.replace(/<script>[\s\S]*?<\/script>|<picture>[\s\S]*?<\/picture>/g, ""))) fail("hero video: a source or autoplay is still in the HTML");
 
 // ---- shared markup, in the export's own style ----
 const ARROW = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>';
