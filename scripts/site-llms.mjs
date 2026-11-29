@@ -183,7 +183,7 @@ const GROUPS = [
   ["Capabilities", (r) => /^\/capabilities(\/|$)/.test(r)],
   ["Channels", (r) => /^\/channels(\/|$)/.test(r)],
   ["Work", (r) => /^\/work(\/|$)/.test(r)],
-  ["Perspectives", (r) => /^\/perspectives(\/(news|press-releases|\d{4}))?$/.test(r)],
+  ["Perspectives", (r) => /^\/perspectives(\/(news|press-releases|\d{4}))?$/.test(r) || r === "/subscribe"], // and the briefing sign-up page
   ["Policies", (r) => /^\/(accessibility|privacy|terms)$/.test(r)],
   ["Optional", (r) => /^\/perspectives\/./.test(r)],
 ];
