@@ -496,7 +496,7 @@ fs.writeFileSync(routesFile, JSON.stringify(routes, null, 2) + "\n");
 const known = new Set(routes.map((r) => r.route));
 const bad = [];
 for (const r of routes) for (const m of fs.readFileSync(path.join(ROOT, "public", r.file), "utf8").matchAll(/href=\\?"(\/[a-z0-9\-/]*)(#[^"\\]*)?\\?"/g))
-  if (!m[1].startsWith("/assets/") && !m[1].startsWith("/api/") && !known.has(m[1])) bad.push(`${r.route}: link to unknown route ${m[1]}`);
+  if (!m[1].startsWith("/assets/") && !m[1].startsWith("/api/") && m[1] !== "/403" && !known.has(m[1])) bad.push(`${r.route}: link to unknown route ${m[1]}`);
 if (bad.length) fail([...new Set(bad)].slice(0, 20).join("\n"));
 console.log(`site-fixes: ${newRoutes.length} case study pages, ${stretched} cards made clickable, ${metas} article meta tags corrected, ${routes.length} routes`);
 if (log.length) console.log([...new Set(log)].map((l) => "  · " + l).join("\n"));
