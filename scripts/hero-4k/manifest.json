@@ -143,7 +143,7 @@
      "content_verified": "2026-11-29: Sales screen from /why-kwontified (title read at capture); headline figures legible at 200%"
     }
    ],
-   "cups_reviewed": "2026-11-29: cup, steam and shadow gone; glasses intact; desk and wall continue cleanly at 200%",
+   "cups_reviewed": "2026-11-29: cup, steam and shadow gone; desk and wall continue cleanly at 200%. The eyeglasses beside the cup were redrawn by the edit: whole and plausible, but heavier frames than the original",
    "text_regions": []
   },
   "59e15901ac5e": {
@@ -215,26 +215,26 @@
      "occluders": [],
      "quad": [
       [
-       2110.5,
-       636.5
+       2110.0,
+       634.0
       ],
       [
        2762.5,
-       636.5
+       634.0
       ],
       [
        2762.5,
        1036.5
       ],
       [
-       2110.5,
+       2110.0,
        1036.5
       ]
      ],
      "quad_note": "set by hand from 800% crops: the panel sits inside a thin dark line on a silver bezel, and the edge finder is not reliable on that",
      "rectified": [
-      652.0,
-      400.0
+      652.5,
+      402.5
      ],
      "capture": [
       3936,
@@ -242,19 +242,19 @@
      ],
      "placed": [
       [
-       2110.5,
-       636.5
+       2110.0,
+       634.0
       ],
       [
        2762.5,
-       636.5
+       634.0
       ],
       [
        2762.5,
        1036.5
       ],
       [
-       2110.5,
+       2110.0,
        1036.5
       ]
      ],
@@ -391,7 +391,21 @@
       0,
       0
      ],
-     "ring_raw": 5.16
+     "ring_raw": 5.16,
+     "fill": [
+      3575,
+      1060,
+      3725,
+      1125
+     ],
+     "fill_avoid": [
+      [
+       0,
+       0,
+       3840,
+       1035
+      ]
+     ]
     }
    ],
    "screens": [
@@ -469,7 +483,7 @@
      "content_verified": "2026-11-29: Sales screen from /why-kwontified (title read at capture); $1,238,100 total sales legible at 100%"
     }
    ],
-   "cups_reviewed": "2026-11-29: cup and steam gone; a faint knot-like mark remains in the oak where the cup stood",
+   "cups_reviewed": "2026-11-29: cup and steam gone; the leftover shadow mark the reviewer found at 3600-3700, 1075-1110 was filled with the desk's own tone and re-inspected at 200%",
    "text_regions": []
   },
   "93da240c7263": {
