@@ -126,6 +126,65 @@ document.title='Confirm your subscription | Kwontified';})();</script>\n<section
   if (n < 90) fail(`newsletter form hook found on only ${n} pages`);
 }
 
+// ---- 2b. Newsletter sign-up page (Mailchimp; Jordan, 2026-11-29) ----------------------
+// /subscribe carries the Kwontified Marketplace Briefing sign-up form, which posts straight to the
+// Mailchimp audience (the action address, field names and the hidden bot field come from Mailchimp's
+// embed code for the audience; first and last name are required there). It is the site's own markup and
+// styling: Mailchimp's stylesheet, jQuery and validation scripts are not loaded, the browser checks the
+// required fields. The footer form on every page keeps its one email field and opens this page with the
+// address filled in (with or without JavaScript), so nothing is sent to /api/subscribe any more.
+{
+  const MC_ACTION = "https://kwontified.us13.list-manage.com/subscribe/post?u=993072f5a28afc32eca522c55&amp;id=ec34d93f1d&amp;f_id=00d551e9f0";
+  const MC_BOT = "b_993072f5a28afc32eca522c55_ec34d93f1d";
+  let h = P["subscribe--thank-you.html"] || fail("no confirmation page to build the sign-up page from");
+  h = setMeta(h, "Subscribe to the Kwontified Marketplace Briefing", "Sign up for the Kwontified Marketplace Briefing: one email a month on the marketplace changes that matter for brands, and what to do about them.", "/subscribe");
+  const sw = (from, to) => { if (count(h, from) !== 1) fail(`sign-up page: expected one "${from.slice(0, 40)}", found ${count(h, from)}`); h = h.split(from).join(to); };
+  const one = (re, fn, what) => { let k = 0; h = h.replace(re, (...a) => { k++; return fn(...a); }); if (k !== 1) fail(`sign-up page: ${what} matched ${k} times`); };
+  sw('aria-label="Confirmation"', 'aria-label="Newsletter sign-up"');
+  sw(">You’re subscribed.</h1>", ">The Kwontified Marketplace Briefing.</h1>");
+  sw("Thank you. The Kwontified Briefing will reach your inbox once a month.", "One email a month on the marketplace changes that matter for brands.");
+  sw("Each issue covers the marketplace changes that matter, what they mean for your brand and our latest guides. Your first may be a few weeks away, so our three newest articles are below.", "Each issue covers what changed on the marketplaces, what it means for your brand and our latest guides.");
+  one(/<script>\/\* confirm by email \(double opt-in\) \*\/[\s\S]*?<\/script>/g, () => "", "the confirm-by-email script");
+  const L = 'style="display: block; font-size: 15px; line-height: 1.4; color: #F8F6F1; margin-bottom: 8px"';
+  const I = 'style="display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; font: inherit; font-size: 16px; color: #102A4C; background: #FDFCFA; border: 1px solid #C5CCD3; border-radius: 2px"';
+  const field = (id, name, label, type, auto, req, max) =>
+    `<div class="kq-sub-f"><label for="${id}" ${L}>${label}${req ? "" : ' <span style="color: #C9D4DF">(optional)</span>'}</label><input id="${id}" type="${type}" name="${name}" autocomplete="${auto}" maxlength="${max}"${req ? ' required="required"' : ""} ${I}></div>`;
+  // no data-kq-form attribute: the export's runtime cancels the submit of any form that has one
+  const form =
+    `<form class="kq-sub" action="${MC_ACTION}" method="post" style="margin-top: 36px; max-width: 640px">` +
+    `<div class="kq-sub-g">` +
+    field("mce-EMAIL", "EMAIL", "Email address", "email", "email", true, 254).replace('class="kq-sub-f"', 'class="kq-sub-f kq-sub-w"') +
+    field("mce-FNAME", "FNAME", "First name", "text", "given-name", true, 80) +
+    field("mce-LNAME", "LNAME", "Last name", "text", "family-name", true, 80) +
+    field("mce-MMERGE5", "MMERGE5", "Brand name", "text", "organization", false, 120) +
+    field("mce-MMERGE8", "MMERGE8", "Job title", "text", "organization-title", false, 120) +
+    `</div>` +
+    `<div aria-hidden="true" style="position: absolute; left: -5000px"><input type="text" name="${MC_BOT}" tabindex="-1" value="" autocomplete="off"></div>` +
+    `<button type="submit" class="kq-btn" style="margin-top: 28px; background: #DCBF85; color: #102A4C; border: 0; padding: 16px 28px; min-height: 52px; font: inherit; font-size: 18px; font-weight: 500; cursor: pointer">Subscribe</button>` +
+    `<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; max-width: 40em; color: #C9D4DF">Selecting Subscribe sends these details to Mailchimp, which delivers the briefing for us. Every issue comes from newsletter@kwontified.com and has a one-click unsubscribe link. See our <a href="/privacy" style="color: #F8F6F1">Privacy Policy</a>.</p>` +
+    `</form>` +
+    `<style>.kq-sub-g{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}@media (min-width:600px){.kq-sub-g{grid-template-columns:repeat(2,minmax(0,1fr))}.kq-sub-w{grid-column:1 / -1}}.kq-sub input:focus-visible{outline:3px solid #DCBF85;outline-offset:2px}</style>` +
+    `<script>/* email carried over from the footer form */(function(){var m=/[?&]email=([^&]*)/.exec(location.search);if(!m)return;var e=document.getElementById('mce-EMAIL');if(!e)return;try{e.value=decodeURIComponent(m[1].replace(/\\+/g,' '));}catch(x){return;}var f=document.getElementById('mce-FNAME');if(e.value&&f)f.focus({preventScroll:true});})();</script>`;
+  // the form replaces the third paragraph and the two buttons
+  one(/<p style="[^"]*">Every issue comes from newsletter@kwontified\.com[\s\S]*?<\/p><div style="margin-top: 40px;[^"]*">[\s\S]*?<\/div>/g, () => form, "the paragraph and buttons the form replaces");
+  if (count(h, 'name="EMAIL"') !== 1 || count(h, 'name="FNAME"') !== 1 || count(h, 'name="LNAME"') !== 1 || count(h, MC_BOT) !== 1) fail("sign-up page: the Mailchimp fields are not all there");
+  // unlike the confirmation page it is built from, this page is for search results and the sitemap
+  h = h.replace(/<meta name="robots" content="noindex">\n?/, "");
+  if (/<meta name="robots" content="noindex"/.test(h)) fail("sign-up page: still noindex");
+  addPage("/subscribe", h, "ThankYou.html layout (site-content, Mailchimp sign-up)");
+
+  // every footer form opens that page with the address filled in
+  let forms = 0, hooks = 0;
+  for (const f of Object.keys(P)) {
+    if (f === "subscribe.html") continue;
+    P[f] = P[f].replace(/<form data-kq-form="newsletter" method="post" action="\/api\/subscribe"/g, () => { forms++; return '<form data-kq-form="newsletter" method="get" action="/subscribe"'; });
+    // the two spam-brake fields belonged to /api/subscribe; they would only add noise to the address
+    P[f] = P[f].replace(/<div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden"><label for="kq-nl-hp">Leave this field empty<\/label><input id="kq-nl-hp"[^>]*><\/div><input type="hidden" name="t" value="">/g, "");
+    P[f] = P[f].replace(/var b=f\.querySelector\('button\[type="submit"\],button:not\(\[type\]\)'\);if\(b\)b\.disabled=true;\s*var old=f\.parentNode\.querySelector\('\[data-kq-nl-error\]'\);if\(old\)old\.remove\(\);\s*fetch\('\/api\/subscribe'[\s\S]*?note\(f,s===429\?MSG\.wait:MSG\.failed\);\}\);/, () => { hooks++; return "var em=f.querySelector('input[type=\"email\"]');location.assign('/subscribe?email='+encodeURIComponent(em?em.value:''));"; });
+  }
+  if (forms < 90 || hooks < 90) fail(`footer sign-up forms pointed at /subscribe on ${forms} pages, script on ${hooks}`);
+}
+
 // ---- 3. press releases ------------------------------------------------------------------
 const MOVED = {};
 for (const [oldSlug, slug, oldTitle, title, oldLead, lead] of [

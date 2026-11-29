@@ -201,7 +201,8 @@ const csp = [
   `frame-src ${google.frame}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  // the newsletter sign-up page posts to the Mailchimp audience (scripts/site-content.mjs, 2b)
+  "form-action 'self' https://kwontified.us13.list-manage.com",
   "frame-ancestors 'none'",
   ...(CSP_ENFORCE ? ["upgrade-insecure-requests"] : []), // ignored, with a console warning, in a report-only policy
   "report-uri /api/csp-report",
@@ -223,9 +224,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...redirectRules,
-      // the newsletter press release tells readers to subscribe at kwontified.com/subscribe;
-      // the sign-up form is in the footer of every page (temporary, in case a page is added later)
-      { source: "/subscribe", destination: "/perspectives#newsletter-email", permanent: false },
+      // kwontified.com/subscribe (named in the newsletter press release) is now a page of its own: the Mailchimp
+      // sign-up form (scripts/site-content.mjs, 2b), so it is no longer redirected.
       // a translated preview's bare language address opens its Perspectives index, the only translated
       // section (temporary: other sections may be translated later; QA function-r2-02)
       { source: "/:lang(es|fr|ko|zh)", destination: "/:lang/perspectives", permanent: false },

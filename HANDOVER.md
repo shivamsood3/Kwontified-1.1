@@ -268,6 +268,14 @@ Not done on purpose: parallax, scroll-jacking, auto-rotating carousels, custom c
 - Headquarters is written as Atlanta, Georgia (address 7000 Central Parkway, Suite 1100, Atlanta, GA 30328; Atlanta and Sandy Springs are interchangeable for 30328). Changed from Sandy Springs everywhere on the site on 2026-11-26; press datelines read "ATLANTA —". The archive sheets still say Sandy Springs in press datelines; the importer accepts both.
 - Contact address is contact@kwontified.com; press is press@kwontified.com; phone 404.873.9148. sales@kwontified.com is not used: every reference in the archive and on the site was changed to contact@ (2026-11-26).
 
+## Newsletter sign-up through Mailchimp (added 2026-11-29, `scripts/site-content.mjs` section 2b)
+
+- `/subscribe` is the Kwontified Marketplace Briefing sign-up page. Its form posts straight to the Mailchimp audience (`kwontified.us13.list-manage.com`, the address, field names `EMAIL`, `FNAME`, `LNAME`, `MMERGE5` Brand name, `MMERGE8` Job title, and the hidden bot field all come from Mailchimp's embed code for the audience, supplied by Jordan). First and last name are required in the audience, so they are required here.
+- It is the site's own markup and styling. Mailchimp's stylesheet, jQuery and validation scripts are **not** loaded (they add third-party scripts for checks the browser already does); the browser enforces the required fields. After a sign-up the visitor sees Mailchimp's own confirmation page. To send them to `/subscribe/thank-you` instead, set that address as the "thank you" page in the audience's signup form settings in Mailchimp.
+- The footer form on every page keeps its one email field and opens `/subscribe?email=<address>` (with or without JavaScript); the page fills the address in. Nothing posts to `/api/subscribe` any more: that route, its Resend notice and the sheet webhook stay in the code but are unused by the site. `MAILCHIMP-SETUP.md` describes the older API-key route and is not needed for this form.
+- The form has no `data-kq-form` attribute on purpose: the export's runtime cancels the submit of any form that has one.
+- `next.config.ts`: `form-action` allows the Mailchimp host; the old `/subscribe` redirect to the footer form is gone.
+
 ## Haze pages (added 2026-11-28, `scripts/site-rhythm.mjs`)
 
 - On Perspectives, Work and the creative gallery, Haze `#D6E0EA` is the alternate ground in place of Mist (Jordan: more Haze, less Ivory; Ivory to Haze is about 1.24:1, Ivory to Mist 1.14:1). Mist is not used on these pages, and their "Questions" section is Haze with the same Porcelain cards. The list is `HAZE_PAGES` in `site-rhythm.mjs`; add a page there to extend it. Every other page keeps Mist, with Questions sections on Mist.
