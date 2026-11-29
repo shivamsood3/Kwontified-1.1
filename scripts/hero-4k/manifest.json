@@ -169,53 +169,8 @@
      "note": "first job 37adf564 failed on the provider, no charge expected"
     }
    },
-   "cups": [
-    {
-     "crop": [
-      2400,
-      400,
-      1024
-     ],
-     "mask": [
-      [
-       2690,
-       560
-      ],
-      [
-       2920,
-       560
-      ],
-      [
-       2920,
-       895
-      ],
-      [
-       3150,
-       895
-      ],
-      [
-       3150,
-       1085
-      ],
-      [
-       2680,
-       1085
-      ],
-      [
-       2680,
-       895
-      ],
-      [
-       2690,
-       895
-      ]
-     ],
-     "grow": 24,
-     "feather": 16,
-     "status": "pending: crop not yet sent for the edit"
-    }
-   ],
-   "text_regions": []
+   "text_regions": [],
+   "note": "2026-11-29: the two cups stay, by Jordan's decision; this picture is upscaled only"
   },
   "7df4968fc026": {
    "page": "/capabilities",
@@ -226,6 +181,12 @@
      "credits": 2,
      "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132817_4b1fcf52-b490-479e-8ddb-0f83d0345fba.png",
      "note": "first job 043d7eb1 failed on the provider"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "6ccfcdcb-14f3-4805-a6e1-7b2b5ba54977",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_135200_6ccfcdcb-14f3-4805-a6e1-7b2b5ba54977.png"
     }
    },
    "text_regions": [],
@@ -352,9 +313,15 @@
      ],
      "grow": 24,
      "feather": 16,
-     "status": "pending: crop not yet sent for the edit"
+     "ring_raw": 6.29,
+     "ring": 5.49,
+     "shift": [
+      0,
+      0
+     ]
     }
-   ]
+   ],
+   "cups_reviewed": "2026-11-29: cup, spoon, steam and shadow gone; desk edge, grain and wall continue cleanly at 200%; box and tape dispenser unchanged"
   },
   "2e98be5b4883": {
    "page": "/capabilities/agentic-commerce",
