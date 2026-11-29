@@ -1,0 +1,279 @@
+{
+ "note": "See docs/kwontified/specs/2026-11-29-hero-images-4k-design.md. Coordinates are in the 3840 px picture.",
+ "images": {
+  "6eaa44be21fd": {
+   "page": "/about"
+  },
+  "59e15901ac5e": {
+   "page": "/about/careers"
+  },
+  "3ecf45f57131": {
+   "page": "/about/leadership"
+  },
+  "7df4968fc026": {
+   "page": "/capabilities"
+  },
+  "2e98be5b4883": {
+   "page": "/capabilities/agentic-commerce"
+  },
+  "8bbd2d07b028": {
+   "page": "/capabilities/analytics-forecasting"
+  },
+  "93da240c7263": {
+   "page": "/capabilities/creative-studio"
+  },
+  "52d4379ffeb2": {
+   "page": "/capabilities/marketplace-operations"
+  },
+  "5de15c755882": {
+   "page": "/capabilities/retail-media",
+   "cups": [
+    {
+     "crop": [
+      2816,
+      604,
+      1024
+     ],
+     "mask": [
+      [
+       3286,
+       1084
+      ],
+      [
+       3516,
+       1084
+      ],
+      [
+       3516,
+       1164
+      ],
+      [
+       3840,
+       1164
+      ],
+      [
+       3840,
+       1224
+      ],
+      [
+       3516,
+       1224
+      ],
+      [
+       3516,
+       1270
+      ],
+      [
+       3286,
+       1270
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "ring": 5.17,
+     "shift": [
+      0,
+      0
+     ],
+     "fill": [
+      3260,
+      900,
+      3540,
+      1180
+     ],
+     "fill_avoid": [
+      [
+       0,
+       0,
+       3250,
+       1628
+      ],
+      [
+       0,
+       1171,
+       3840,
+       1628
+      ]
+     ]
+    }
+   ],
+   "screens": [
+    {
+     "approx": [
+      [
+       2314,
+       430
+      ],
+      [
+       3213,
+       430
+      ],
+      [
+       3215,
+       925
+      ],
+      [
+       2314,
+       925
+      ]
+     ],
+     "inside": "light",
+     "capture_file": "advertising.png",
+     "occluders": [
+      {
+       "box": [
+        2560,
+        870,
+        3120,
+        960
+       ],
+       "darker": 120
+      }
+     ],
+     "quad": [
+      [
+       2313.16,
+       431.85
+      ],
+      [
+       3201.02,
+       433.59
+      ],
+      [
+       3214.85,
+       922.98
+      ],
+      [
+       2317.58,
+       924.72
+      ]
+     ],
+     "rectified": [
+      892.6,
+      491.2
+     ],
+     "capture": [
+      3936,
+      2166
+     ],
+     "placed": [
+      [
+       2313.16,
+       431.85
+      ],
+      [
+       3201.02,
+       433.59
+      ],
+      [
+       3214.85,
+       922.98
+      ],
+      [
+       2317.58,
+       924.72
+      ]
+     ],
+     "white_before": 253.7,
+     "white_after": 255.0,
+     "black_before": 40.7,
+     "black_after": 43.7,
+     "content_verified": "2026-11-29: Advertising screen from /why-kwontified (title read from the page at capture); $114,940 spend, $502,153 sales, 4.37x ROAS legible at 100%"
+    }
+   ],
+   "text_regions": [
+    [
+     2600,
+     912,
+     3090,
+     1200
+    ],
+    [
+     2262,
+     1020,
+     2392,
+     1212
+    ]
+   ],
+   "cups_reviewed": "2026-11-29: mug and its shadow gone; desk grain, back edge and wall continue with no seam at 200%",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "397d8dbb-8d2f-4074-8e9f-eb8ab0f118be",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_130030_397d8dbb-8d2f-4074-8e9f-eb8ab0f118be.png"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "5b2636e4-54ec-4f4c-b14f-5ccb85c11c81",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_130404_5b2636e4-54ec-4f4c-b14f-5ccb85c11c81.png",
+     "prompt": "see the design doc cup template; mug + shadow on the pale oak desk, lilac plaster wall"
+    }
+   },
+   "text_fallback": [
+    [
+     2600,
+     912,
+     3090,
+     1200
+    ],
+    [
+     2262,
+     1020,
+     2392,
+     1212
+    ]
+   ],
+   "text_reviewed": "2026-11-29: the upscaler garbled the laptop listing and phone text (prices, buttons), so both screens are restored from the original; compared at 100%, wording matches the original"
+  },
+  "f98439cb09f6": {
+   "page": "/capabilities/revenue-recovery"
+  },
+  "5922b4a5b9e8": {
+   "page": "/channels"
+  },
+  "a6b3196d384b": {
+   "page": "/channels/amazon"
+  },
+  "eefc60ddb4a0": {
+   "page": "/channels/amazon/brand-programs"
+  },
+  "45ad7c694fa7": {
+   "page": "/channels/instagram-shop"
+  },
+  "1a182beef860": {
+   "page": "/channels/international"
+  },
+  "fd2b7d5692b0": {
+   "page": "/channels/mercado-libre"
+  },
+  "5ef16efe01ed": {
+   "page": "/channels/target-plus"
+  },
+  "0f74e0651db3": {
+   "page": "/channels/temu"
+  },
+  "228be2ac09e9": {
+   "page": "/channels/tiktok-shop"
+  },
+  "acb66bfee76e": {
+   "page": "/channels/walmart"
+  },
+  "dcd3bca3d0f6": {
+   "page": "/channels/zalando"
+  },
+  "9f13d56fbfcf": {
+   "page": "/perspectives"
+  },
+  "e616fc594524": {
+   "page": "/why-kwontified"
+  },
+  "d1881f12cdf1": {
+   "page": "/work"
+  },
+  "79bfab70550a": {
+   "page": "/work/creative"
+  }
+ }
+}
