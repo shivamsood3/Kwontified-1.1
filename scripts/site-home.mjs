@@ -25,9 +25,9 @@
 // before the pause script ran. This step takes the sources out of the HTML; a small script
 // right after the <video> adds them only when the visitor has no reduced-motion preference
 // and Save-Data is off (with Save-Data the still stays and the button offers Play, which then
-// loads the video). Phones (up to 760px, where the hero is a 2.39:1 band) get their own
-// encode of that band, about 2 MB instead of 5; tablets keep the 1152x648 file and desktops
-// the 1920x1080 one. The pause button gets a navy disc so it holds 3:1 on every frame, and
+// loads the video). Phones (up to 760px, where the hero is a 16:9 band) get a lighter
+// encode of the mobile edit, about 2 MB instead of 5; tablets play the 1152x648 mobile edit and
+// desktops the 1920x1080 desktop edit. The pause button gets a navy disc so it holds 3:1 on every frame, and
 // the hero still is marked decorative (the video carries the description).
 // What this step does not touch otherwise: the hero's headline and text (phones only get a
 // shorter picture and tighter spacing, in CSS); anything inside #finder (moved whole, checked
@@ -91,18 +91,29 @@ const S = {};
 // =====================================================================================
 // Hero video: sources from script only, a phone encode, a visible pause button
 // =====================================================================================
-// [media query, file]: the first that matches is played. 968e153cd060.mp4 is the desktop
-// file cropped to the phone band (1152x482, H.264, about 290 kb/s, 2.0 MB, made with ffmpeg
-// from 8ae56daa0556.mp4); the two export files are kept as they are.
-const HERO_SOURCES = [["(max-width: 760px)", "/assets/968e153cd060.mp4"], ["(max-width: 1199px)", "/assets/53d76f5a7f45.mp4"], ["", "/assets/8ae56daa0556.mp4"]];
+// [media query, file]: the first that matches is played. Jordan, 2026-11-29: phones and tablets play the MOBILE
+// edit of the film (53d76f5a7f45.mp4, 1152x648, framed closer), desktops the desktop edit (8ae56daa0556.mp4,
+// 1920x1080). f77c7e7d8f62.mp4 is the mobile edit encoded lighter for phones (same 1152x648 frames, H.264 crf 30,
+// about 310 kb/s, 2.2 MB instead of 4.9; made with ffmpeg from 53d76f5a7f45.mp4). Until then phones played
+// 968e153cd060.mp4, a crop of the desktop edit, which is no longer used. The two export files are kept as they are.
+const HERO_SOURCES = [["(max-width: 760px)", "/assets/f77c7e7d8f62.mp4"], ["(max-width: 1199px)", "/assets/53d76f5a7f45.mp4"], ["", "/assets/8ae56daa0556.mp4"]];
+// the still that shows until the film plays: the same moment (26.2 s) of the mobile edit, where the mobile edit plays
+const HERO_STILL_M = [["/assets/home-hero-still-m-768.webp", 768], ["/assets/home-hero-still-m-1152.webp", 1152]];
+for (const [src] of HERO_STILL_M) if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`hero still: ${src} is missing`);
 for (const [, src] of HERO_SOURCES) if (!fs.existsSync(path.join(ROOT, "public", src))) fail(`hero video: ${src} is missing`);
 let top = S.top;
+{
+  const still = top.match(/<img class="kq-fh-still"[^>]*>/g) || [];
+  if (still.length !== 1) fail("hero still: expected one img.kq-fh-still");
+  top = top.replace(still[0], `<picture><source media="(max-width: 1199px)" type="image/webp" srcset="${HERO_STILL_M.map(([u, w]) => `${u} ${w}w`).join(", ")}" sizes="100vw">${still[0]}</picture>`);
+}
 top = once(top, '<video autoplay="" muted="" loop="" playsinline="" poster=', '<video muted="" loop="" playsinline="" poster=', "hero video: the <video> attributes");
 top = once(top, '<source media="(max-width: 1199px)" src="/assets/53d76f5a7f45.mp4" type="video/mp4"><source src="/assets/8ae56daa0556.mp4" type="video/mp4"></video>', "</video>", "hero video: the two sources");
 top = once(top, `<script>(function(){var v=document.currentScript.previousElementSibling,m=v.parentNode;if(!v.paused&&v.readyState>2)return;m.classList.add('kq-wait');v.addEventListener('playing',function(){m.classList.remove('kq-wait')},{once:true});})();</script>`,
   `<script>/* hero video sources (scripts/site-home.mjs): added only without reduced motion, and with Save-Data only on Play */
 (function(){var v=document.currentScript.previousElementSibling,m=v.parentNode,d=document,S=${JSON.stringify(HERO_SOURCES)};
 var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches);};
+if(mm('(max-width: 1199px)'))v.poster='/assets/home-hero-still-m-1152.webp';
 if(mm('(prefers-reduced-motion: reduce)'))return;
 function load(auto){if(v.querySelector('source'))return;S.forEach(function(s){var e=d.createElement('source');if(s[0])e.media=s[0];e.src=s[1];e.type='video/mp4';v.appendChild(e);});
 m.classList.add('kq-wait');v.addEventListener('playing',function(){m.classList.remove('kq-wait');},{once:true});v.autoplay=auto;v.load();}
@@ -115,8 +126,8 @@ top = once(top, '<button type="button" aria-label="Pause video" style="position:
   '<button type="button" aria-label="Pause video" class="kq-fh-pause" style="position: absolute; right: 12px; bottom: 10px; width: 44px; height: 44px; background: rgba(16,42,76,0.78); border: 0; border-radius: 50%; color: #F8F6F1;', "hero video: the pause button");
 top = once(top, '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M6 3.5V12.5M10 3.5V12.5"></path></svg></button>',
   '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M6 3.5V12.5M10 3.5V12.5"></path></svg></button>', "hero video: the pause icon");
-if (!top.includes('alt="" aria-hidden="true" fetchpriority="high"><video')) fail("hero: the still is no longer marked decorative");
-if (/<source\b|autoplay=/.test(top.replace(/<script>[\s\S]*?<\/script>/g, ""))) fail("hero video: a source or autoplay is still in the HTML");
+if (!top.includes('alt="" aria-hidden="true" fetchpriority="high"></picture><video')) fail("hero: the still is no longer marked decorative");
+if (/<source\b|autoplay=/.test(top.replace(/<script>[\s\S]*?<\/script>|<picture>[\s\S]*?<\/picture>/g, ""))) fail("hero video: a source or autoplay is still in the HTML");
 
 // ---- shared markup, in the export's own style ----
 const ARROW = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 8H13M9 4L13 8L9 12"></path></svg>';
@@ -330,7 +341,7 @@ html{scroll-padding-top:104px}
    the page by the header's 24px. */
 /* the hero video's pause button: a navy disc behind the icon, and a visible focus ring */
 .kq-fh-pause:focus-visible{outline:2px solid #DCBF85!important;outline-offset:2px}
-@media (max-width:760px){.kq-fh .kq-fh-media{aspect-ratio:2.39/1!important}.kq-fh .kq-fh-text{padding-top:18px!important;padding-bottom:36px!important;overflow-anchor:none}.kq-fh .kq-fh-text,.kq-fh .kq-fh-text>div{gap:14px!important}}
+@media (max-width:760px){.kq-fh .kq-fh-media{aspect-ratio:16/9!important}.kq-fh .kq-fh-text{padding-top:18px!important;padding-bottom:36px!important;overflow-anchor:none}.kq-fh .kq-fh-text,.kq-fh .kq-fh-text>div{gap:14px!important}}
 /* the header and hero text line up with the sections below and with every other page: a 1312px
    column inside the site gutter, clamp(20px, 4.4vw, 64px) (round 2: Home moves from 80px to 64px) */
 /* the header and footer rows are content-box (1312px plus the gutters); the hero text is border-box (1440px including them) */
