@@ -55,10 +55,20 @@ def merge_detail(orig, up, grain=1.4):
     e = Image.fromarray(np.clip(np.hypot(gx, gy) * 12, 0, 255).astype(np.uint8))
     e = e.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.GaussianBlur(8))     # reach 10 px around any edge
     m = np.clip((np.asarray(e, float) - 40) / 50, 0, 1)                           # gradient of ~3.3 to ~7.5 per px
+    # and only where the upscaler was faithful: seen at the original's size, its picture must match the original.
+    # Where it redrew fine detail (small text above all), the original is kept.
+    small = np.asarray(up.resize(orig.size, Image.LANCZOS))
+    f = Image.fromarray((np.clip(qa.ssim_map(np.asarray(orig), small, r=3), 0, 1) * 255).astype(np.uint8))
+    f = f.filter(ImageFilter.GaussianBlur(2)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(3))
+    m = m * np.clip((np.asarray(f, float) / 255 - 0.87) / 0.08, 0, 1)
     m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), float)[..., None] / 255
+    e4 = np.asarray(e.resize((W, H), Image.BICUBIC), float)[..., None]
+    d = np.clip((e4 - 40) / 50, 0, 1)                                              # 1 where the original has detail
+    sharp = np.asarray(orig.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2.0, percent=70, threshold=2))).astype(float)
     flat = np.asarray(orig.filter(ImageFilter.GaussianBlur(1.2)).resize((W, H), Image.BICUBIC)).astype(float)
     flat += np.random.default_rng(11).normal(0, grain, (H, W, 1))                   # fine grain, so flat areas are not plastic
-    out = np.asarray(up).astype(float) * m + flat * (1 - m)
+    keep = sharp * d + flat * (1 - d)                                               # the original: crisp on detail, smooth on flat
+    out = np.asarray(up).astype(float) * m + keep * (1 - m)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
@@ -150,7 +160,23 @@ def paste(name, i, edited):
                     best = (r, dx, dy)
         if best[1] or best[2]:
             ed = Image.fromarray(np.roll(np.roll(np.asarray(ed), best[2], 0), best[1], 1))
-    c["ring"] = round(best[0], 2); c["shift"] = [best[1], best[2]]
+    # light match: the model may relight its picture a little. Measure the smooth difference from the photograph
+    # in a band just outside the mask, carry it across the mask, and add it to the edit, so the patch meets the
+    # photograph at the same brightness and colour all the way round.
+    band = qa.grow(hard, 60) & ~hard
+    a_ed = np.asarray(ed).astype(float)
+    diff = (before.astype(float) - a_ed) * band[..., None]
+    # worked out at 1/8 size so the average reaches right across the mask, then enlarged smoothly
+    q = 8; n8 = s // q
+    small = lambda x: x[:n8 * q, :n8 * q].reshape(n8, q, n8, q).mean((1, 3)).astype(np.float32)
+    sm = lambda x: qa.box_blur(qa.box_blur(qa.box_blur(x, 14), 14), 14)
+    wgt = sm(small(band.astype(np.float32)))
+    corr = np.stack([sm(small(diff[..., k])) for k in range(3)], -1) / np.maximum(wgt[..., None], 1e-5)
+    corr = np.clip(corr, -40, 40)
+    corr = np.stack([np.asarray(Image.fromarray(corr[..., k]).resize((s, s), Image.BICUBIC)) for k in range(3)], -1)
+    ed = Image.fromarray(np.clip(a_ed + corr, 0, 255).astype(np.uint8))
+    c["ring_raw"] = round(best[0], 2)
+    c["ring"] = round(qa.ring_diff(before, np.asarray(ed), hard, 40), 2); c["shift"] = [best[1], best[2]]
     mk = soft_mask((s, s), local, c.get("grow", 24), c.get("feather", 16))
     out = base.copy()
     out.paste(Image.composite(ed, base.crop((x, y, x + s, y + s)), mk), (x, y))
@@ -160,7 +186,7 @@ def paste(name, i, edited):
     if not os.path.exists(os.path.join(d, "base-kept.png")):
         base.save(os.path.join(d, "base-kept.png"))
     save_man(m)
-    print(name, "cup", i, "pasted; ring difference", c["ring"], "shift", c["shift"], "PASS" if c["ring"] <= qa.T["ring"] else "FAIL (re-run the edit)")
+    print(name, "cup", i, "pasted; ring difference", c["ring"], "(before light match", c["ring_raw"], ") shift", c["shift"], "PASS" if c["ring"] <= qa.T["ring"] else "FAIL (re-run the edit)")
 
 
 def finish(name):

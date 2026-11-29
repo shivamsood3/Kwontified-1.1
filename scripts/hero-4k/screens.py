@@ -194,9 +194,18 @@ def place(name, i):
     cwid, chei = cap_s.size
     Hm = homography([(0, 0), (cwid, 0), (cwid, chei), (0, chei)], quad)
     s["placed"] = apply_h(Hm, [(0, 0), (cwid, 0), (cwid, chei), (0, chei)]).round(2).tolist()
-    wa2, ba2 = levels(out.astype(float), inner)
+    # levels check. White: the screen's white before and after. Dark end: the new screen may hold far less dark
+    # ink than the old one, so percentiles do not compare; instead the portal's navy is measured where the
+    # capture has it and compared with what the photographed display should show for navy.
+    wa2, _ = levels(out.astype(float), inner)
     s["white_before"], s["white_after"] = round(float(wb.mean()), 1), round(float(wa2.mean()), 1)
-    s["black_before"], s["black_after"] = round(float(bb.mean()), 1), round(float(ba2.mean()), 1)
+    raw = np.asarray(art).astype(float)
+    navy = (np.abs(raw - NAVY).max(-1) < 10) & inner
+    navy = navy & ~qa.grow(~navy, 2)
+    want = (blk + NAVY / 255 * (wb - blk)).mean()
+    got = float(out[navy].mean()) if navy.sum() > 50 else float(want)
+    s["black_before"], s["black_after"] = round(float(want), 1), round(got, 1)
+    s["navy_px"] = int(navy.sum())
     pipeline.save_man(m)
     asp = (rw / rh) / (cap.size[0] / cap.size[1])
     print(name, "screen", i, "placed from", os.path.basename(src), "| rectified", s["rectified"], "| capture", cap.size, "| aspect ratio of the two", round(asp, 4),

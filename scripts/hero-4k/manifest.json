@@ -2,28 +2,532 @@
  "note": "See docs/kwontified/specs/2026-11-29-hero-images-4k-design.md. Coordinates are in the 3840 px picture.",
  "images": {
   "6eaa44be21fd": {
-   "page": "/about"
+   "page": "/about",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "12b59b18-381a-4a65-b620-61509ba2f5e0",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132309_12b59b18-381a-4a65-b620-61509ba2f5e0.png"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "03ca12d5-7252-4f85-9d04-c6b901848148",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_133501_03ca12d5-7252-4f85-9d04-c6b901848148.png"
+    }
+   },
+   "cups": [
+    {
+     "crop": [
+      2816,
+      300,
+      1024
+     ],
+     "mask": [
+      [
+       3380,
+       440
+      ],
+      [
+       3560,
+       440
+      ],
+      [
+       3560,
+       830
+      ],
+      [
+       3690,
+       830
+      ],
+      [
+       3690,
+       890
+      ],
+      [
+       3385,
+       890
+      ],
+      [
+       3385,
+       760
+      ],
+      [
+       3380,
+       760
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "ring": 4.39,
+     "shift": [
+      0,
+      0
+     ],
+     "ring_raw": 5.9
+    }
+   ],
+   "screens": [
+    {
+     "approx": [
+      [
+       2407,
+       598
+      ],
+      [
+       2828,
+       581
+      ],
+      [
+       2871,
+       861
+      ],
+      [
+       2437,
+       892
+      ]
+     ],
+     "inside": "light",
+     "capture_file": "sales-about.png",
+     "occluders": [],
+     "quad": [
+      [
+       2404.43,
+       598.66
+      ],
+      [
+       2825.9,
+       582.71
+      ],
+      [
+       2863.76,
+       866.17
+      ],
+      [
+       2438.48,
+       895.07
+      ]
+     ],
+     "rectified": [
+      424.0,
+      292.2
+     ],
+     "capture": [
+      3936,
+      2712
+     ],
+     "placed": [
+      [
+       2404.43,
+       598.66
+      ],
+      [
+       2825.9,
+       582.71
+      ],
+      [
+       2863.76,
+       866.17
+      ],
+      [
+       2438.48,
+       895.07
+      ]
+     ],
+     "white_before": 255.0,
+     "white_after": 255.0,
+     "black_before": 44.7,
+     "black_after": 44.7,
+     "navy_px": 0,
+     "content_verified": "2026-11-29: Sales screen from /why-kwontified (title read at capture); headline figures legible at 200%"
+    }
+   ],
+   "cups_reviewed": "2026-11-29: cup, steam and shadow gone; glasses intact; desk and wall continue cleanly at 200%",
+   "text_regions": []
   },
   "59e15901ac5e": {
-   "page": "/about/careers"
+   "page": "/about/careers",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "56e5c59c-cd6c-49f6-bce0-169a90d98f2e",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132259_56e5c59c-cd6c-49f6-bce0-169a90d98f2e.png"
+    }
+   },
+   "text_regions": []
   },
   "3ecf45f57131": {
-   "page": "/about/leadership"
+   "page": "/about/leadership",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "e4610ddf-4dfc-4291-9f6c-8a5eec82c17d",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132813_e4610ddf-4dfc-4291-9f6c-8a5eec82c17d.png",
+     "note": "first job 37adf564 failed on the provider, no charge expected"
+    }
+   },
+   "cups": [
+    {
+     "crop": [
+      2400,
+      400,
+      1024
+     ],
+     "mask": [
+      [
+       2690,
+       560
+      ],
+      [
+       2920,
+       560
+      ],
+      [
+       2920,
+       895
+      ],
+      [
+       3150,
+       895
+      ],
+      [
+       3150,
+       1085
+      ],
+      [
+       2680,
+       1085
+      ],
+      [
+       2680,
+       895
+      ],
+      [
+       2690,
+       895
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "status": "pending: crop not yet sent for the edit"
+    }
+   ],
+   "text_regions": []
   },
   "7df4968fc026": {
-   "page": "/capabilities"
+   "page": "/capabilities",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "4b1fcf52-b490-479e-8ddb-0f83d0345fba",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132817_4b1fcf52-b490-479e-8ddb-0f83d0345fba.png",
+     "note": "first job 043d7eb1 failed on the provider"
+    }
+   },
+   "text_regions": [],
+   "screens": [
+    {
+     "approx": [
+      [
+       2111,
+       637
+      ],
+      [
+       2762,
+       637
+      ],
+      [
+       2762,
+       1036
+      ],
+      [
+       2111,
+       1036
+      ]
+     ],
+     "inside": "light",
+     "capture_file": "operations-capabilities.png",
+     "occluders": [],
+     "quad": [
+      [
+       2110.5,
+       636.5
+      ],
+      [
+       2762.5,
+       636.5
+      ],
+      [
+       2762.5,
+       1036.5
+      ],
+      [
+       2110.5,
+       1036.5
+      ]
+     ],
+     "quad_note": "set by hand from 800% crops: the panel sits inside a thin dark line on a silver bezel, and the edge finder is not reliable on that",
+     "rectified": [
+      652.0,
+      400.0
+     ],
+     "capture": [
+      3936,
+      2415
+     ],
+     "placed": [
+      [
+       2110.5,
+       636.5
+      ],
+      [
+       2762.5,
+       636.5
+      ],
+      [
+       2762.5,
+       1036.5
+      ],
+      [
+       2110.5,
+       1036.5
+      ]
+     ],
+     "white_before": 255.0,
+     "white_after": 255.0,
+     "black_before": 44.7,
+     "black_after": 44.7,
+     "navy_px": 0,
+     "content_verified": "2026-11-29: Operations screen from /why-kwontified (title read at capture); 28 of 31 listings live, 98.9% shipped on time legible at 100%"
+    }
+   ],
+   "cups": [
+    {
+     "crop": [
+      2816,
+      604,
+      1024
+     ],
+     "mask": [
+      [
+       3490,
+       900
+      ],
+      [
+       3680,
+       900
+      ],
+      [
+       3700,
+       1110
+      ],
+      [
+       3730,
+       1150
+      ],
+      [
+       3840,
+       1260
+      ],
+      [
+       3840,
+       1345
+      ],
+      [
+       3495,
+       1345
+      ],
+      [
+       3495,
+       1170
+      ],
+      [
+       3490,
+       1170
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "status": "pending: crop not yet sent for the edit"
+    }
+   ]
   },
   "2e98be5b4883": {
-   "page": "/capabilities/agentic-commerce"
+   "page": "/capabilities/agentic-commerce",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "198b9c43-3aa0-4109-8613-0b5fa82406ce",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132239_198b9c43-3aa0-4109-8613-0b5fa82406ce.png"
+    }
+   },
+   "text_regions": []
   },
   "8bbd2d07b028": {
-   "page": "/capabilities/analytics-forecasting"
+   "page": "/capabilities/analytics-forecasting",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "a1e6debd-d508-4f58-852a-9c2233247cc8",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132327_a1e6debd-d508-4f58-852a-9c2233247cc8.png"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "f9d87b66-2706-4051-9eef-ae71c801fc70",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_133458_f9d87b66-2706-4051-9eef-ae71c801fc70.png"
+    }
+   },
+   "cups": [
+    {
+     "crop": [
+      2816,
+      300,
+      1024
+     ],
+     "mask": [
+      [
+       3365,
+       700
+      ],
+      [
+       3540,
+       700
+      ],
+      [
+       3540,
+       1005
+      ],
+      [
+       3565,
+       1005
+      ],
+      [
+       3600,
+       1150
+      ],
+      [
+       3365,
+       1150
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "ring": 4.12,
+     "shift": [
+      0,
+      0
+     ],
+     "ring_raw": 5.16
+    }
+   ],
+   "screens": [
+    {
+     "approx": [
+      [
+       2325,
+       380
+      ],
+      [
+       3165,
+       380
+      ],
+      [
+       3165,
+       848
+      ],
+      [
+       2325,
+       848
+      ]
+     ],
+     "inside": "light",
+     "capture_file": "sales-analytics.png",
+     "occluders": [],
+     "quad": [
+      [
+       2323.07,
+       379.27
+      ],
+      [
+       3165.31,
+       378.75
+      ],
+      [
+       3158.93,
+       844.96
+      ],
+      [
+       2321.71,
+       846.06
+      ]
+     ],
+     "rectified": [
+      839.7,
+      466.5
+     ],
+     "capture": [
+      3936,
+      2187
+     ],
+     "placed": [
+      [
+       2323.07,
+       379.27
+      ],
+      [
+       3165.31,
+       378.75
+      ],
+      [
+       3158.93,
+       844.96
+      ],
+      [
+       2321.71,
+       846.06
+      ]
+     ],
+     "white_before": 255.0,
+     "white_after": 255.0,
+     "black_before": 44.7,
+     "black_after": 44.7,
+     "navy_px": 8,
+     "content_verified": "2026-11-29: Sales screen from /why-kwontified (title read at capture); $1,238,100 total sales legible at 100%"
+    }
+   ],
+   "cups_reviewed": "2026-11-29: cup and steam gone; a faint knot-like mark remains in the oak where the cup stood",
+   "text_regions": []
   },
   "93da240c7263": {
-   "page": "/capabilities/creative-studio"
+   "page": "/capabilities/creative-studio",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "ad17ea1d-66b0-4e2e-9638-31109802be3d",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132331_ad17ea1d-66b0-4e2e-9638-31109802be3d.png"
+    }
+   },
+   "text_regions": []
   },
   "52d4379ffeb2": {
-   "page": "/capabilities/marketplace-operations"
+   "page": "/capabilities/marketplace-operations",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "1f2dde0e-60c7-468c-8f37-8fcc79b2c08d",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132252_1f2dde0e-60c7-468c-8f37-8fcc79b2c08d.png"
+    }
+   },
+   "text_regions": []
   },
   "5de15c755882": {
    "page": "/capabilities/retail-media",
@@ -176,9 +680,10 @@
      ],
      "white_before": 253.7,
      "white_after": 255.0,
-     "black_before": 40.7,
-     "black_after": 43.7,
-     "content_verified": "2026-11-29: Advertising screen from /why-kwontified (title read from the page at capture); $114,940 spend, $502,153 sales, 4.37x ROAS legible at 100%"
+     "black_before": 45.7,
+     "black_after": 46.8,
+     "content_verified": "2026-11-29: Advertising screen from /why-kwontified (title read from the page at capture); $114,940 spend, $502,153 sales, 4.37x ROAS legible at 100%",
+     "navy_px": 255
     }
    ],
    "text_regions": [
@@ -228,52 +733,309 @@
    "text_reviewed": "2026-11-29: the upscaler garbled the laptop listing and phone text (prices, buttons), so both screens are restored from the original; compared at 100%, wording matches the original"
   },
   "f98439cb09f6": {
-   "page": "/capabilities/revenue-recovery"
+   "page": "/capabilities/revenue-recovery",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "ee598f6d-f954-40c9-89d1-ea20ff844d72",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132403_ee598f6d-f954-40c9-89d1-ea20ff844d72.png"
+    }
+   },
+   "text_regions": []
   },
   "5922b4a5b9e8": {
-   "page": "/channels"
+   "page": "/channels",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "4cf3ed47-8d2a-4995-9b69-52a5f801366c",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132255_4cf3ed47-8d2a-4995-9b69-52a5f801366c.png"
+    }
+   },
+   "text_regions": []
   },
   "a6b3196d384b": {
-   "page": "/channels/amazon"
+   "page": "/channels/amazon",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "f57ce76a-803b-4dbb-94bb-841b08d76dce",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132340_f57ce76a-803b-4dbb-94bb-841b08d76dce.png"
+    }
+   },
+   "text_regions": []
   },
   "eefc60ddb4a0": {
-   "page": "/channels/amazon/brand-programs"
+   "page": "/channels/amazon/brand-programs",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "2ac6df57-59ed-4b37-ae82-ab7aa28f6c36",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132359_2ac6df57-59ed-4b37-ae82-ab7aa28f6c36.png"
+    }
+   },
+   "text_regions": []
   },
   "45ad7c694fa7": {
-   "page": "/channels/instagram-shop"
+   "page": "/channels/instagram-shop",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "dc0edd55-66e5-4951-87b4-bddd71b4bc1e",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132248_dc0edd55-66e5-4951-87b4-bddd71b4bc1e.png"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "526be221-f749-4adb-bffe-cd39647d98a6",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_133458_526be221-f749-4adb-bffe-cd39647d98a6.png"
+    }
+   },
+   "cups": [
+    {
+     "crop": [
+      2816,
+      400,
+      1024
+     ],
+     "mask": [
+      [
+       3080,
+       470
+      ],
+      [
+       3300,
+       470
+      ],
+      [
+       3300,
+       955
+      ],
+      [
+       3345,
+       955
+      ],
+      [
+       3400,
+       1040
+      ],
+      [
+       3400,
+       1125
+      ],
+      [
+       3060,
+       1125
+      ],
+      [
+       3060,
+       955
+      ],
+      [
+       3080,
+       955
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "ring": 4.67,
+     "shift": [
+      0,
+      0
+     ],
+     "ring_raw": 6.58
+    }
+   ],
+   "cups_reviewed": "2026-11-29: cup, steam and shadow gone; marble, tray edge and wall light band continue cleanly at 200%",
+   "text_regions": []
   },
   "1a182beef860": {
-   "page": "/channels/international"
+   "page": "/channels/international",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "32698936-fa76-4b7d-b4f2-2ee4ae1b333a",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132231_32698936-fa76-4b7d-b4f2-2ee4ae1b333a.png"
+    }
+   },
+   "text_regions": []
   },
   "fd2b7d5692b0": {
-   "page": "/channels/mercado-libre"
+   "page": "/channels/mercado-libre",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "c6a3dfb6-a7ec-4a57-a0c3-a11a8404948e",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132406_c6a3dfb6-a7ec-4a57-a0c3-a11a8404948e.png"
+    }
+   },
+   "text_regions": []
   },
   "5ef16efe01ed": {
-   "page": "/channels/target-plus"
+   "page": "/channels/target-plus",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "f8a6916e-fd0c-43ac-8010-69dfa38b52d1",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132305_f8a6916e-fd0c-43ac-8010-69dfa38b52d1.png"
+    }
+   },
+   "text_regions": []
   },
   "0f74e0651db3": {
-   "page": "/channels/temu"
+   "page": "/channels/temu",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "3a8ce2bd-fa5f-42bf-ac26-85dbe83224b5",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132226_3a8ce2bd-fa5f-42bf-ac26-85dbe83224b5.png"
+    }
+   },
+   "text_regions": []
   },
   "228be2ac09e9": {
-   "page": "/channels/tiktok-shop"
+   "page": "/channels/tiktok-shop",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "2d9a552d-2b8d-49a9-9c5b-5091f1a8832b",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132234_2d9a552d-2b8d-49a9-9c5b-5091f1a8832b.png"
+    }
+   },
+   "text_regions": []
   },
   "acb66bfee76e": {
-   "page": "/channels/walmart"
+   "page": "/channels/walmart",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "60ec4e2e-3d52-4968-b97e-70614d71dceb",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132345_60ec4e2e-3d52-4968-b97e-70614d71dceb.png"
+    }
+   },
+   "text_regions": []
   },
   "dcd3bca3d0f6": {
-   "page": "/channels/zalando"
+   "page": "/channels/zalando",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "ddf13eb9-4b5a-40a5-922c-cad556626d2a",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132353_ddf13eb9-4b5a-40a5-922c-cad556626d2a.png"
+    }
+   },
+   "text_regions": []
   },
   "9f13d56fbfcf": {
-   "page": "/perspectives"
+   "page": "/perspectives",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "3640b9b1-9160-4ca9-83da-021000855c2d",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132337_3640b9b1-9160-4ca9-83da-021000855c2d.png"
+    },
+    "cup0": {
+     "model": "gpt_image_2_6",
+     "job": "0a8a949f-de72-4287-91d9-1fd2b4a212c8",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_133458_0a8a949f-de72-4287-91d9-1fd2b4a212c8.png"
+    }
+   },
+   "cups": [
+    {
+     "crop": [
+      2700,
+      1000,
+      1024
+     ],
+     "mask": [
+      [
+       3085,
+       1460
+      ],
+      [
+       3295,
+       1460
+      ],
+      [
+       3295,
+       1700
+      ],
+      [
+       3300,
+       1770
+      ],
+      [
+       3080,
+       1770
+      ],
+      [
+       3085,
+       1700
+      ]
+     ],
+     "grow": 24,
+     "feather": 16,
+     "ring": 8.89,
+     "shift": [
+      0,
+      0
+     ],
+     "ring_raw": 10.38,
+     "ring_reviewed": "2026-11-29: oak desk grain; join inspected at 200%, no seam or tone step visible"
+    }
+   ],
+   "cups_reviewed": "2026-11-29: mug and shadow gone; desk grain and window sheen continue; glasses intact",
+   "text_regions": []
   },
   "e616fc594524": {
-   "page": "/why-kwontified"
+   "page": "/why-kwontified",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "2c3e6cbf-e1b3-4e84-98e1-5e17844113ef",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132356_2c3e6cbf-e1b3-4e84-98e1-5e17844113ef.png"
+    }
+   },
+   "text_regions": []
   },
   "d1881f12cdf1": {
-   "page": "/work"
+   "page": "/work",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "491ff540-e69d-4ef8-9433-1dfa9d3d68bf",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132348_491ff540-e69d-4ef8-9433-1dfa9d3d68bf.png"
+    }
+   },
+   "text_regions": []
   },
   "79bfab70550a": {
-   "page": "/work/creative"
+   "page": "/work/creative",
+   "jobs": {
+    "upscale": {
+     "model": "bytedance_image_upscale",
+     "job": "12864006-f81c-4c55-8a57-34e721449a22",
+     "credits": 2,
+     "result": "https://d8j0ntlcm91z4.cloudfront.net/user_3LCmt6xfX3NawewQzbE1oN6zlIu/hf_20261129_132317_12864006-f81c-4c55-8a57-34e721449a22.png"
+    }
+   },
+   "text_regions": []
   }
  }
 }

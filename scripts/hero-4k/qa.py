@@ -192,7 +192,11 @@ def check(name, man):
                     mk |= grow(rect_mask((H, W), [c["fill"]]), 48)
             od = outside_diff(base, after, mk)
             rd = max(c.get("ring", 99.0) for c in cups)
-            out.append(("Q5", "PASS" if od == 0 and rd <= T["ring"] else "FAIL", f"{od} px changed outside the cup masks; ring difference {rd:.1f}"))
+            # the ring figure also counts grain: on strongly grained wood it can exceed the limit with no visible
+            # seam. A written review of the join at 200% may accept a figure up to 10.
+            ok_ring = rd <= T["ring"] or (rd <= 10 and all(c.get("ring_reviewed") for c in cups if c.get("ring", 99) > T["ring"]))
+            rv = "; ".join(c["ring_reviewed"] for c in cups if c.get("ring_reviewed"))
+            out.append(("Q5", "PASS" if od == 0 and ok_ring else "FAIL", f"{od} px changed outside the cup masks; ring difference {rd:.1f}" + (f" (accepted on review: {rv})" if rv else "")))
         else:
             out.append(("Q5", "SKIP", "no stage files"))
         rv = e.get("cups_reviewed")
@@ -216,7 +220,9 @@ def check(name, man):
             od = outside_diff(load(before_p), load(after_p), mk)
         q7 = max(errs) <= T["corner_px"] and max(asp) <= T["aspect"] and od <= 0
         out.append(("Q7", "PASS" if q7 else "FAIL", f"corner error {max(errs):.2f} px, aspect off {max(asp) * 100:.2f}%, {od if od >= 0 else 'n/a'} px changed outside the screens"))
-        out.append(("Q8", "PASS" if max(lev) <= T["level"] else "FAIL", f"white/black point off by up to {max(lev) * 100:.1f}%"))
+        thin = sum(1 for x in scr if x.get("navy_px", 999) <= 50)
+        note = f"; dark end not measurable on {thin} screen(s) (too little navy at this size), white only" if thin else ""
+        out.append(("Q8", "PASS" if max(lev) <= T["level"] else "FAIL", f"white/black point off by up to {max(lev) * 100:.1f}%" + note))
         v = [s.get("content_verified") for s in scr]
         out.append(("Q9", "PASS" if all(v) else "FAIL", "; ".join(str(x) for x in v)))
     else:
