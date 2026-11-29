@@ -4,7 +4,8 @@ Read this first. It carries over the state of a long chat session with Jordan Ta
 
 ## Where things stand
 
-- Repository: `shivamsood3/kwontified-1.1`. All changes in this handover were made on top of commit `b57b91ceaddd662586d20faf5f9301c2e9810e22` (branch `v1.2-perspectives-and-new-pages`). Check whether the branch has moved before applying.
+- Repository (since 2026-11-29): `jhaytay/Kwontified-Website`, branch `main`. Pushing to `main` deploys to production on Vercel (team `kwontified`, project `kwontified-website-1.3`). The full history came across, including the `site-fixes-archive` and `v1.2-perspectives-and-new-pages` branches.
+- Earlier repository: `shivamsood3/Kwontified-1.1` (Vercel project `kwontified-1.1`). Its Vercel connection could no longer read it after the repository moved, so deploys failed with `git_info_fail`; it is kept as an archive. All changes in this handover were made on top of commit `b57b91ceaddd662586d20faf5f9301c2e9810e22` (branch `v1.2-perspectives-and-new-pages`). Check whether the branch has moved before applying.
 - The work is on branch `site-fixes-archive` (pushed 2026-11-26), based on `v1.2-perspectives-and-new-pages` at `b57b91c`. It supersedes the earlier `kwontified-site-fixes.patch` and `kwontified-site-fixes-v2.patch` files.
 - Nothing in the patch is live. Pre-launch preview: https://kwontified-11.vercel.app (Vercel team `kwontified`).
 - Build: one runner, `scripts/build-all.mjs`. Its `STEPS` list is the only place the order lives: `npm run build:site` runs it, `npm run build` runs it and then `next build`, `npm run dev` runs it and then `next dev`. To add a step, add a line to `STEPS`; never to `package.json`. `node scripts/build-all.mjs --list` prints the order. The runner stops at the first step that fails. A full build takes about three minutes, most of it the image step. Steps, in order:

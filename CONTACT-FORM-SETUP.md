@@ -72,7 +72,7 @@ Without this, email from website@kwontified.com is rejected or lands in spam.
 
 ## Step 4. Add the settings in Vercel
 
-1. Vercel > team **kwontified** > project **kwontified-1.1** > **Settings** > **Environment Variables**.
+1. Vercel > team **kwontified** > project **kwontified-website-1.3** > **Settings** > **Environment Variables**.
 2. Add each of these for **Production**. Mark both keys **Sensitive**.
 
 | Name | Value | Needed? |
