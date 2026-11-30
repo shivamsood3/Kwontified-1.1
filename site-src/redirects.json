@@ -5,7 +5,8 @@
     "patterns: whole old sections, checked after every exact path. source uses Next.js path syntax (:slug for one segment, :slug+ for one or more).",
     "domains: other domains that point at this deployment and should send visitors to kwontified.com, same path (e.g. \"kwontified.net\"). Each must also be added to the Vercel project; a domain set up in Vercel as a redirect domain needs no entry here.",
     "The build fails if a value is not a route, if a key is already a live page, if one key has two values, or if redirects loop.",
-    "Live-site export status (2026-11-27): Squarespace domains received from the owner. The 25 active domains that forward to kwontified.com (amazonads.co, amazonadvertising.co, amazongrowth.co, amazongrowth.solutions, amazoninternational.co, amazonmarketing.co, amazonpricing.co, amazonreviews.co, amazonsalesgrowth.com, amazonseller.co, amazonseller.reviews, amazonsellerhelp.co, amazonsupport.co, amazonvendor.co, amazonvendor.reviews, amazonvendorcentral.co, amazonvendorhelp.co, amazonvendorhelp.com, kwontified.co.uk, kwontified.io, kwontified.jp, kwontified.mx, kwontified.net, kwontified.org, kwontisoft.com; kwontified.co has expired) forward at Squarespace to the home page and keep working when kwontified.com moves to Vercel, so they need no entry in domains. Old page paths from Search Console or GA4 landing pages can still be added to paths; then run: node scripts/check-redirects.mjs <base-url> <file with one URL per line>"
+    "Live-site export status (2026-11-27): Squarespace domains received from the owner. The 25 active domains that forward to kwontified.com (amazonads.co, amazonadvertising.co, amazongrowth.co, amazongrowth.solutions, amazoninternational.co, amazonmarketing.co, amazonpricing.co, amazonreviews.co, amazonsalesgrowth.com, amazonseller.co, amazonseller.reviews, amazonsellerhelp.co, amazonsupport.co, amazonvendor.co, amazonvendor.reviews, amazonvendorcentral.co, amazonvendorhelp.co, amazonvendorhelp.com, kwontified.co.uk, kwontified.io, kwontified.jp, kwontified.mx, kwontified.net, kwontified.org, kwontisoft.com; kwontified.co has expired) forward at Squarespace to the home page and keep working when kwontified.com moves to Vercel, so they need no entry in domains. Old page paths from Search Console or GA4 landing pages can still be added to paths; then run: node scripts/check-redirects.mjs <base-url> <file with one URL per line>",
+    "Live-site sitemap (2026-11-30): all 36 addresses in kwontified.com/sitemap.xml lead to a page. The old case studies (/case-study/...) describe different engagements and figures from the case studies on this site, so they go to the Work index rather than to a case study with other numbers."
   ],
   "paths": {
     "/services/amazon": "/channels/amazon",
@@ -31,7 +32,16 @@
     "/home": "/",
     "/news": "/perspectives/news",
     "/press": "/perspectives/press-releases",
-    "/work/margin-nearly-doubled-by-choosing-listing-types-product": "/work/mercado-libre-margin-nearly-doubled"
+    "/work/margin-nearly-doubled-by-choosing-listing-types-product": "/work/mercado-libre-margin-nearly-doubled",
+    "/services/amazon/brand-programs": "/channels/amazon/brand-programs",
+    "/services/walmart": "/channels/walmart",
+    "/services/zalando": "/channels/zalando",
+    "/services/tiktok-shop": "/channels/tiktok-shop",
+    "/services/instagram": "/channels/instagram-shop",
+    "/solutions/revenue-recovery": "/capabilities/revenue-recovery",
+    "/our-work": "/work",
+    "/terms-of-use": "/terms",
+    "/case-study": "/work"
   },
   "patterns": [
     {
@@ -57,6 +67,10 @@
     {
       "source": "/news/:slug+",
       "destination": "/perspectives/news"
+    },
+    {
+      "source": "/case-study/:slug+",
+      "destination": "/work"
     }
   ],
   "domains": []
