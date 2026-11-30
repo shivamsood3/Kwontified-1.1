@@ -95,7 +95,7 @@ const S = {};
 // edit of the film (53d76f5a7f45.mp4, 1152x648, framed closer), desktops the desktop edit (8ae56daa0556.mp4,
 // 1920x1080). f77c7e7d8f62.mp4 is the mobile edit encoded lighter for phones (same 1152x648 frames, H.264 crf 30,
 // about 310 kb/s, 2.2 MB instead of 4.9; made with ffmpeg from 53d76f5a7f45.mp4). Until then phones played
-// 968e153cd060.mp4, a crop of the desktop edit, which is no longer used. The two export files are kept as they are.
+// 968e153cd060.mp4, a crop of the desktop edit (deleted 2026-11-30). The two export files are kept as they are.
 const HERO_SOURCES = [["(max-width: 760px)", "/assets/f77c7e7d8f62.mp4"], ["(max-width: 1199px)", "/assets/53d76f5a7f45.mp4"], ["", "/assets/8ae56daa0556.mp4"]];
 // the still that shows until the film plays: the same moment (26.2 s) of the mobile edit, where the mobile edit plays
 const HERO_STILL_M = [["/assets/home-hero-still-m-768.webp", 768], ["/assets/home-hero-still-m-1152.webp", 1152]];

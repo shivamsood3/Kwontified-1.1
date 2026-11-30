@@ -12,15 +12,23 @@ import { NextResponse, type NextRequest } from "next/server";
 //    query string kept. Percent-escapes (%C3%A9) are left as they are. Runs after the redirects in
 //    next.config.ts, which match in any letter case, so an old address such as /Services/Amazon
 //    goes straight to its new page in one hop.
+// 3. No page address ends in a slash. Next.js's own trailing-slash redirect ran before the
+//    redirects in next.config.ts, so /accessibility/ took two hops (-> /accessibility -> /privacy;
+//    QA engineering, known item). It is switched off (skipTrailingSlashRedirect) and done here, in
+//    the same hop as the lower-casing. Redirect sources match with or without the slash, so an old
+//    address with one still goes straight to its new page.
 export function proxy(request: NextRequest) {
   if (request.method !== "GET" && request.method !== "HEAD")
     return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } });
-  const { pathname } = request.nextUrl;
-  const lower = pathname.replace(/%[0-9A-Fa-f]{2}|[A-Z]+/g, (m) => (m[0] === "%" ? m : m.toLowerCase()));
+  // the raw address: request.nextUrl drops a trailing slash, so it cannot see one to remove
+  const raw = new URL(request.url);
+  const { pathname } = raw;
+  const lower = pathname
+    .replace(/%[0-9A-Fa-f]{2}|[A-Z]+/g, (m) => (m[0] === "%" ? m : m.toLowerCase()))
+    .replace(/(.)\/+$/, "$1");
   if (lower === pathname) return NextResponse.next();
-  const url = request.nextUrl.clone();
-  url.pathname = lower;
-  return NextResponse.redirect(url, 308);
+  raw.pathname = lower;
+  return NextResponse.redirect(raw, 308);
 }
 
 export const config = {

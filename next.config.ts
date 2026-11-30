@@ -217,6 +217,8 @@ const HASHED_ASSET = "(?:[a-z0-9-]*-)?[0-9a-f]{12}(?:-\\d+)?\\.(?:jpg|jpeg|png|w
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // proxy.ts removes a trailing slash in the same hop as any redirect (one hop, not two)
+  skipTrailingSlashRedirect: true,
   // the 403 and 404 route handlers read the built pages at run time; make sure the files ship with them
   outputFileTracingIncludes: { "/403": ["./public/_kq/403.html"], "/\\[...missing\\]": ["./public/_kq/404.html"] },
   async rewrites() {
