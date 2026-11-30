@@ -57,8 +57,11 @@ export async function toSheet(kind: Kind, row: Record<string, string>) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ...row, secret: process.env.SHEET_WEBHOOK_SECRET || "" }),
   });
-  if (!res.ok) console.error(`[${kind}] sheet webhook answered ${res.status}`);
-  return res.ok;
+  // the Apps Script answers 200 with "forbidden" for a wrong secret, so only its "ok" counts as saved
+  const text = (await res.text().catch(() => "")).trim();
+  const saved = res.ok && text === "ok";
+  if (!saved) console.error(`[${kind}] sheet webhook answered ${res.status} ${redact(text.slice(0, 40))}`);
+  return saved;
 }
 
 export async function toMailchimp(kind: Kind, c: { email: string; firstName?: string; lastName?: string }) {

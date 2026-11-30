@@ -50,7 +50,14 @@ Sheets (owned by jordan@kwontified.com):
 - Newsletter sign-ups: https://docs.google.com/spreadsheets/d/1M0n6BbVqIvCRD_PE8M2tZ_Q2aXztE6CleaSAECRf6J8
 - Contact form requests: https://docs.google.com/spreadsheets/d/1taG-zZP97yaV-RdaycNyoBEr9jB8Oqjcrsgr5nZfdPw
 
-In each sheet: Extensions > Apps Script, paste the script below, set SECRET, then
+**Contact sheet (since 2026-11-30): use `scripts/apps-script/contact-sheet.gs`.** It writes each value under its
+column heading (the sheet's own headings, with Owner, Status and Notes left for the team; the two
+newer fields are added as headings at the end) and emails contact@kwontified.com about each request from the
+account that deploys it, with Reply-To set to the visitor, as the Squarespace form did. With it, the contact form
+works without Resend; set NOTIFY = "" in the script if Resend is switched on later, or the team gets two emails.
+The site counts a row as saved only when the script answers "ok" (a wrong secret is reported to the visitor as a failure).
+
+Newsletter sheet: Extensions > Apps Script, paste the script below, set SECRET, then
 Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone). Put the web
 app URL in `NEWSLETTER_SHEET_WEBHOOK_URL` or `CONTACT_SHEET_WEBHOOK_URL`, and the same
 secret in `SHEET_WEBHOOK_SECRET`.
