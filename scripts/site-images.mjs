@@ -183,13 +183,34 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 }));
 
 // ---------------------------------------------------------------------------------------------
+// Phones with 3x screens (most iPhones, many Androids) asked for 3x files: a 350 px tile took a
+// 1,050 px or larger WebP. Photographs look the same at 2x on those screens, and a 2x file is
+// about half the bytes (Creative Studio on a phone: 1.65 MB of images before this). So every
+// sizes whose phone value scales with the screen gets a first entry for 3x phone screens that
+// asks for two thirds of the slot: times the screen's 3, that is 2x (speed tune-up, 2026-11-30).
+// Fixed-pixel slots (thumbnails, portraits) and every larger screen are unchanged.
+function capPhone(sizes) {
+  if (!sizes) return sizes;
+  const entries = sizes.split(/,\s*(?![^()]*\))/).map((s) => s.trim());
+  let atPhone = entries[entries.length - 1];
+  for (const e of entries.slice(0, -1)) {
+    const m = e.match(/^\(max-width:\s*(\d+)px\)\s+(.+)$/);
+    if (!m) return sizes; // a condition this cannot read: leave the sizes as they are
+    if (390 <= +m[1]) { atPhone = m[2]; break; }
+  }
+  if (!/vw/.test(atPhone)) return sizes;
+  const inner = /^calc\((.*)\)$/.test(atPhone) ? atPhone.slice(5, -1) : atPhone;
+  return `(max-width: 760px) and (min-resolution: 2.5dppx) calc((${inner}) * 2 / 3), ${sizes}`;
+}
+
 let tagged = 0, dimmed = 0, lazied = 0, preloaded = 0;
 for (const f of pages) {
   const { html, imgs } = parsed.get(f);
   let out = "", last = 0, preload = null;
   for (const im of imgs) {
     let tag = im.tag;
-    const { file, sizes } = im;
+    const { file } = im;
+    const sizes = capPhone(im.sizes);
     const own = file ? info[file] : null;
     if (own) {
       const srcset = own.widths.map((w) => `/assets/${file.replace(/\.\w+$/, `-${w}.webp`)} ${w}w`).join(", ");

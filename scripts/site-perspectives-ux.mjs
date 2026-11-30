@@ -222,9 +222,11 @@ var feat=d.querySelector('main section[aria-label="Featured"]'),secs=[].slice.ca
 var have={};[].forEach.call(m.options,function(o){if(o.value)have[o.value]=1;});
 var SLUG={},BACK={};tabs.forEach(function(b){var v=b.getAttribute('data-kq-type'),s=b.getAttribute('data-kq-slug');if(v){SLUG[v]=s;BACK[s]=v;}});
 function fire(){f.dispatchEvent(new Event('change',{bubbles:true}));}
+/* one number formatter for the page: toLocaleString() builds a new one on every call (speed tune-up, 2026-11-30) */
+var NF=null;try{NF=new Intl.NumberFormat(d.documentElement.lang||undefined);}catch(_){}function N(n){return NF?NF.format(n):String(n);}
 /* how many pieces each choice has (kept in data-n so the page's words stay the same from build to build) */
-[].forEach.call(f.querySelectorAll('option[data-n]'),function(o){o.textContent=o.textContent+' ('+(+o.getAttribute('data-n')).toLocaleString()+')';});
-tabs.forEach(function(b){var k=b.getAttribute('data-n');if(!k)return;var s=d.createElement('span');s.textContent=(+k).toLocaleString();b.appendChild(d.createTextNode(' '));b.appendChild(s);});
+[].forEach.call(f.querySelectorAll('option[data-n]'),function(o){o.textContent=o.textContent+' ('+N(+o.getAttribute('data-n'))+')';});
+tabs.forEach(function(b){var k=b.getAttribute('data-n');if(!k)return;var s=d.createElement('span');s.textContent=N(+k);b.appendChild(d.createTextNode(' '));b.appendChild(s);});
 function label(sel){var o=sel.options[sel.selectedIndex];return o?o.textContent.replace(/\\s*\\(\\d[\\d,.]*\\)\\s*$/,''):'';}
 
 /* Year and Month drive the export's own Month field; a year alone is filtered in pass() */
@@ -254,7 +256,7 @@ s.hidden=!(ok&&(vis||!active));if(!s.hidden)n+=vis;});
 /* the featured article is a result like any other: it stays when it matches, and counts */
 var fi=feat&&feat.querySelector('[data-date]'),fok=!!fi&&!fi.hidden&&(ty.selectedIndex<1||ty.value===BACK.articles);
 if(feat)feat.hidden=active&&!fok;if(active&&fok)n++;
-cnt.textContent=active&&d.querySelector('main[data-kq-more]')?T('Searching the full archive\\u2026'):active?(n?(n===1?T('{n} result'):T('{n} results')).replace('{n}',n.toLocaleString()):T('No results. Try fewer filters or a different keyword.')):'';
+cnt.textContent=active&&d.querySelector('main[data-kq-more]')?T('Searching the full archive\\u2026'):active?(n?(n===1?T('{n} result'):T('{n} results')).replace('{n}',N(n)):T('No results. Try fewer filters or a different keyword.')):'';
 if(clr)clr.hidden=!active;
 tabs.forEach(function(b){b.setAttribute('aria-pressed',(b.getAttribute('data-kq-type')||'')===(ty.selectedIndex>0?ty.value:'')?'true':'false');});
 chips.textContent='';

@@ -117,7 +117,7 @@ if(mm('(max-width: 1199px)'))v.poster='/assets/home-hero-still-m-1152.webp';
 if(mm('(prefers-reduced-motion: reduce)'))return;
 function load(auto){if(v.querySelector('source'))return;S.forEach(function(s){var e=d.createElement('source');if(s[0])e.media=s[0];e.src=s[1];e.type='video/mp4';v.appendChild(e);});
 m.classList.add('kq-wait');v.addEventListener('playing',function(){m.classList.remove('kq-wait');},{once:true});v.autoplay=auto;v.load();}
-var c=navigator.connection;if(!(c&&c.saveData)){load(true);return;}
+var c=navigator.connection;if(!(c&&c.saveData)){/* start the film once the page has loaded and the browser is idle, so it does not compete with the page for the main thread (speed tune-up, 2026-11-30); the still shows until then */var go=function(){if(window.requestIdleCallback)requestIdleCallback(function(){load(true);},{timeout:2000});else setTimeout(function(){load(true);},200);};if(d.readyState==='complete')go();else window.addEventListener('load',go,{once:true});return;}
 /* Save-Data: the still stays; the button shows Play and loads the video when pressed */
 m.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button'))load(false);},true);
 d.addEventListener('DOMContentLoaded',function(){try{v.dispatchEvent(new Event('pause'));}catch(_){}});
